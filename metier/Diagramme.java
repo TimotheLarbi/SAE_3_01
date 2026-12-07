@@ -25,6 +25,15 @@ public class Diagramme
     public List<Class> getEnsClass()    { return this.ensClass;         }
     public List<Lien>  getEnsLiens()    { return this.ensLiens;         }
     public Class       getClass(int id) { return this.ensClass.get(id); }
+    
+    public Class       getClasseParId(String id)
+    {
+        for(Class c : this.ensClass)
+            if(c.getId().equals(id))
+                return c;
+
+        return null;
+    }
 
     public boolean ajouterClasse(Class classe)
     {
