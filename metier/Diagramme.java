@@ -21,9 +21,10 @@ public class Diagramme
         this.pcs      = new PropertyChangeSupport(this);
     }
 
-    public String      getNom()      { return this.nom;      }
-    public List<Class> getEnsClass() { return this.ensClass; }
-    public List<Lien>  getEnsLiens() { return this.ensLiens; }
+    public String      getNom()         { return this.nom;              }
+    public List<Class> getEnsClass()    { return this.ensClass;         }
+    public List<Lien>  getEnsLiens()    { return this.ensLiens;         }
+    public Class       getClass(int id) { return this.ensClass.get(id); }
 
     public boolean ajouterClasse(Class classe)
     {
