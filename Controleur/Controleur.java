@@ -1,4 +1,4 @@
-import metier.Diagramme;
+package controleur ;
 
 public class Controleur 
 {
@@ -13,13 +13,10 @@ public class Controleur
 	 *  Guetters
 	 *-----------------*/
 
-	public Diagramme getDiagramme()
-	{
-		return this.diagramme;
-	}
+	public Diagramme getDiagramme() { return this.diagramme; }
 
 	/*------------------*
-	 *  Guetters
+	 * Setters
 	 *-----------------*/
 
 	public void setDiagramme(Diagramme diagramme)
