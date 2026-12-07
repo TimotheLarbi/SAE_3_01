@@ -37,5 +37,5 @@ public class Methode
     public void setNbParametre       (int      nbParametre       ) { this.nbParametre       = nbParametre       ;}
     public void setEstVisible        (boolean  estVisible        ) { this.estVisible        = estVisible        ;}
 
-    public boolean ajoutParametreMethode ( String parametre) { this.parametreMethode[this.nbParametre ++] = parametre ;}
+    public void ajoutParametreMethode ( String parametre) { this.parametreMethode[this.nbParametre ++] = parametre ;}
 }
