@@ -4,22 +4,48 @@ import java.util.ArrayList;
 
 public class Class 
 {
-	private String              nom;
+	private String  id;
+	private String  nom;
+	private String  stereotype;
+	private boolean estAbstraite;
+	private int     x;
+	private int     y;
+	private boolean afficherAttributs;
+	private boolean afficherMethodes;
+
 	private ArrayList<Methode>  methode;
 	private ArrayList<Attribut> attribut;
 
-	public Class(String nom)
+	public Class(String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
-		this.nom      = nom;
+		this.id                = id;
+		this.nom               = nom;
+		this.stereotype        = stereotype;
+		this.estAbstraite      = estAbstraite;
+		this.x                 = x;
+		this.y                 = y;
+		this.afficherAttributs = afficherAttributs;
+		this.afficherMethodes  = afficherMethodes;
+
 		this.methode  = new ArrayList<Methode> ();
 		this.attribut = new ArrayList<Attribut>();
 	}
 
+	public String   getId()                 { return this.id;                   }
 	public String   getNom()                { return this.nom;                  }
+	public String   getStereotype()         { return this.stereotype;           }
+	public boolean  getEstAbstraite()       { return this.estAbstraite;         }
+	public int      getX()                  { return this.x;                    }
+	public int      getY()                  { return this.y;                    }
+	public boolean  getAfficherAttributs()  { return this.afficherAttributs;    }
+	public boolean  getAfficherMethodes()   { return this.afficherMethodes;     }
 	public Methode  getMethode (int indice) { return this.methode .get(indice); }
 	public Attribut getAttribut(int indice) { return this.attribut.get(indice); }
 	public int      getNbMethode()          { return this.methode .size();      }
 	public int      getNbAttribut()         { return this.attribut.size();      }
+
+	public void setX(int x) { this.x = x; }
+	public void setY(int y) { this.y = y; }
 
 	public void ajouterMethode(Methode methode)
 	{
