@@ -30,18 +30,31 @@ public class Controleur
 	}
 	public boolean chargerDiagramme ( File fichier)
 	{
-		lire(fichier) ;
+		lire(fichier) ; // TODO : a revoir 
 	}
+
+
 
 	public void ajouterClass (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
 		this.diagramme.ajouterClasse(new Class(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
 	}
-	public void ajouterClass   ( Class c ) { this.diagramme.ajouterClasse(c) ;}
+	public void ajouterClass       ( Class c )              { this.diagramme.ajouterClasse(c) ;}
 
-	public void ajouterMethode ( Class c , Methode m ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m); }
+	public void ajouterMethode     ( Class c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m); }
 
-	public void ajouterAttribut ( Class c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
+	public void ajouterAttribut    ( Class c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
+
+	public void ajouterLien        () { }
+
+	public void supprimerClass     ( Class c )              { this.diagramme.supprimerClasse(c) ;}                            // TODO : ajouter supprimerClasse( Class c ) dans diagramme
+
+	public void supprimerMethode   ( Class c , Methode m )  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m); } // TODO : ajouter supprimerAttribut( Class c ) dans CLass
+
+	public void supprimerAttribut  ( Class c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); } // TODO : ajouter supprimerAttribut( Class c ) dans CLass
+
+	public void supprimerLien      ( Lien l ) { }
+
 
 	public void deplacerClass ( Class c , int x , int y )
 	{
