@@ -15,9 +15,11 @@ public class Class
 		this.attribut = new ArrayList<Attribut>();
 	}
 
-	public String   getNom()                { return this.nom; }
-	public Methode  getMethode(int indice)  { return this.methode .get(indice); }
+	public String   getNom()                { return this.nom;                  }
+	public Methode  getMethode (int indice) { return this.methode .get(indice); }
 	public Attribut getAttribut(int indice) { return this.attribut.get(indice); }
+	public int      getNbMethode()          { return this.methode .size();      }
+	public int      getNbAttribut()         { return this.attribut.size();      }
 
 	public void ajouterMethode(Methode methode)
 	{
