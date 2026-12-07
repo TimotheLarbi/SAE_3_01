@@ -1,0 +1,50 @@
+
+<!ELEMENT diagramme (classe*, lien*)>
+<!ATTLIST diagramme
+    nom CDATA #REQUIRED
+>
+
+<!ELEMENT classe (attribut*, methode*)>
+<!ATTLIST diagramme
+    id                ID             #REQUIRED
+    nom               CDATA          #REQUIRED
+    stereotype        CDATA          #IMPLIED
+    abstraite         (true | false) "false"
+    x                 CDATA          #REQUIRED
+    y                 CDATA          #REQUIRED
+    afficherAttributs (true | false) "true"
+    afficherMethodes  (true | false) "true"
+>
+
+<!ELEMENT attribut EMPTY>
+<!ATTLIST diagramme
+    nom        CDATA                                 #REQUIRED
+    type       CDATA                                 #REQUIRED
+    visibilite (public | private | protege |package) "public"
+    statique   (true | false)                        "false"
+    afficher   (true | false)                        "true"
+>
+
+<!ELEMENT methode (parametre*)>
+<!ATTLIST diagramme
+    nom        CDATA                                 #REQUIRED
+    typeRetour CDATA                                 #IMPLIED
+    visibilite (public | private | protege |package) "public"
+    statique   (true | false)                        "false"
+    abstraite  (true | false)                        "false"
+    affiche    (true | false)                        "true"
+>
+
+<!ELEMENT parametre EMPTY>
+<!ATTLIST diagramme
+    nom  CDATA #REQUIRED
+    type CDATA #REQUIRED
+>
+
+<!ELEMENT lien EMPTY>
+<!ATTLIST diagramme
+    type (association | heritage | implementation) #REQUIRED
+    source IDREF #REQUIRED
+    cible IDREF #REQUIRED
+    sens (aucun | source_vers_cible |)
+>
