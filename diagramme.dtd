@@ -43,8 +43,13 @@
 
 <!ELEMENT lien EMPTY>
 <!ATTLIST diagramme
-    type (association | heritage | implementation) #REQUIRED
-    source IDREF #REQUIRED
-    cible IDREF #REQUIRED
-    sens (aucun | source_vers_cible |)
+    type              (association | heritage | implementation)                #REQUIRED
+    source            IDREF                                                    #REQUIRED
+    cible             IDREF                                                    #REQUIRED
+    sens              (aucun | source_vers_cible | cible_vers_source | double) "aucun"
+    multSource        CDATA                                                    #IMPLIED
+    multCible         CDATA                                                    #IMPLIED
+    roleSource        CDATA                                                    #IMPLIED
+    roleCible         CDATA                                                    #IMPLIED
+    classeAssociation CDATA                                                    #IMPLIED
 >
