@@ -2,7 +2,7 @@ package metier;
 
 public class Methode 
 {
-    private String   stereotypeMethode ;
+    private String   visibiliteMethode ;
     private String   nomMethode ;
     private String[] parametreMethode ;
     private String   retourMethode ;
@@ -11,9 +11,9 @@ public class Methode
    
     private boolean  estVisible ;
 
-    public Methode( String stereotypeMethode , String nomMethode , String[] parametreMethode , String retourMethode , int nbParametre , boolean estVisible  )
+    public Methode( String visibiliteMethode , String nomMethode , String[] parametreMethode , String retourMethode , int nbParametre , boolean estVisible  )
     {
-        this.stereotypeMethode = stereotypeMethode ;
+        this.visibiliteMethode = visibiliteMethode ;
         this.nomMethode        = nomMethode ;
         this.parametreMethode  = parametreMethode ;
         this.retourMethode     = retourMethode ;
@@ -23,14 +23,14 @@ public class Methode
         this.estVisible        = estVisible ;
     }
 
-    public String   getStereotypeMethode () { return this.stereotypeMethode ;}
+    public String   getVisibiliteMethode () { return this.visibiliteMethode ;}
     public String   getNomString         () { return this.nomMethode ;}
     public String[] getParametreMethode  () { return this.parametreMethode ;}
     public String   getRetourMethode     () { return this.retourMethode ;}
     public int      getNbParametre       () { return this.nbParametre ;}
     public boolean  estVisible           () { return this.estVisible ;}
 
-    public void setStereotypeMethode (String   stereotypeMethode ) { this.stereotypeMethode = stereotypeMethode ;}
+    public void setvisibiliteMethode (String   visibiliteMethode ) { this.visibiliteMethode = visibiliteMethode ;}
     public void setNomString         (String   nomMethode        ) { this.nomMethode        = nomMethode        ;}
     public void setParametreMethode  (String[] parametreMethode  ) { this.parametreMethode  = parametreMethode  ;}
     public void setRetourMethode     (String   retourMethode     ) { this.retourMethode     = retourMethode     ;}
