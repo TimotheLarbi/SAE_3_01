@@ -22,7 +22,8 @@
     type       CDATA                                 #REQUIRED
     visibilite (public | private | protege |package) "public"
     statique   (true | false)                        "false"
-    afficher   (true | false)                        "true"
+    affiche    (true | false)                        "true"
+    final      (true | false)                        "false"
 >
 
 <!ELEMENT methode (parametre*)>
