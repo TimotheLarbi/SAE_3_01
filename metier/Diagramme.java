@@ -11,25 +11,37 @@ public class Diagramme
     private String                nom;
     private List<Class>           ensClass;
     private List<Lien>            ensLiens;
+    private List<Chemin>          ensChemins;
     private PropertyChangeSupport pcs;
 
     public Diagramme(String nom)
     {
-        this.nom      = nom;
-        this.ensClass = new ArrayList<Class>();
-        this.ensLiens = new ArrayList<Lien>();
-        this.pcs      = new PropertyChangeSupport(this);
+        this.nom        = nom;
+        this.ensClass   = new ArrayList<Class>();
+        this.ensLiens   = new ArrayList<Lien>();
+        this.ensChemins = new ArrayList<Chemin>();
+        this.pcs        = new PropertyChangeSupport(this);
     }
 
-    public String      getNom()         { return this.nom;              }
-    public List<Class> getEnsClass()    { return this.ensClass;         }
-    public List<Lien>  getEnsLiens()    { return this.ensLiens;         }
-    public Class       getClasse(int id) { return this.ensClass.get(id); }
+    public String       getNom()          { return this.nom;              }
+    public List<Class>  getEnsClass()     { return this.ensClass;         }
+    public List<Lien>   getEnsLiens()     { return this.ensLiens;         }
+    public List<Chemin> getEnsChemins()   { return this.ensChemins;       }
+    public Class        getClasse(int id) { return this.ensClass.get(id); }
     
     public Class       getClasseParId(String id)
     {
         for(Class c : this.ensClass)
             if(c.getId().equals(id))
+                return c;
+
+        return null;
+    }
+
+    public Chemin getChemin(Lien lien)
+    {
+        for(Chemin c : this.ensChemins)
+            if(c.getLien().equals(lien))
                 return c;
 
         return null;
@@ -70,6 +82,22 @@ public class Diagramme
         this.notifierChangement();
 
         return true;
+    }
+
+    public void recalculerChemins()
+    {
+        List<Chemin> nouveauxChemins = new ArrayList<Chemin>();
+
+        for(Lien lien : this.ensLiens)
+        {
+            Chemin chemin = new Chemin(lien);
+
+            chemin.calculer(this.ensClass, nouveauxChemins);
+            nouveauxChemins.add(chemin);
+        }
+
+        this.ensChemins = nouveauxChemins;
+        this.notifierChangement();
     }
 
     public void ajouterObservateur(PropertyChangeListener ecouteur)

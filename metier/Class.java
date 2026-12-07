@@ -10,6 +10,8 @@ public class Class
 	private boolean estAbstraite;
 	private int     x;
 	private int     y;
+	private int     largeur;
+	private int     hauteur;
 	private boolean afficherAttributs;
 	private boolean afficherMethodes;
 
@@ -24,6 +26,8 @@ public class Class
 		this.estAbstraite      = estAbstraite;
 		this.x                 = x;
 		this.y                 = y;
+		this.largeur           = 0;
+		this.hauteur           = 0;
 		this.afficherAttributs = afficherAttributs;
 		this.afficherMethodes  = afficherMethodes;
 
@@ -37,6 +41,8 @@ public class Class
 	public boolean  getEstAbstraite()       { return this.estAbstraite;         }
 	public int      getX()                  { return this.x;                    }
 	public int      getY()                  { return this.y;                    }
+	public int      getLargeur()            { return this.largeur;              }
+	public int      getHauteur()            { return this.hauteur;              }
 	public boolean  getAfficherAttributs()  { return this.afficherAttributs;    }
 	public boolean  getAfficherMethodes()   { return this.afficherMethodes;     }
 	public Methode  getMethode (int indice) { return this.methode .get(indice); }
@@ -46,6 +52,12 @@ public class Class
 
 	public void setX(int x) { this.x = x; }
 	public void setY(int y) { this.y = y; }
+
+	public void setDimensions(int largeur, int hauteur)
+	{
+		this.largeur = largeur;
+		this.hauteur = hauteur;
+	}
 
 	public void ajouterMethode(Methode methode)
 	{
