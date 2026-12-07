@@ -1,6 +1,9 @@
 package controleur ;
 
 import java.io.File;
+import java.io.IOException;
+
+import org.jdom2.JDOMException;
 
 import metier.* ;
 import metier.Class;
@@ -28,9 +31,23 @@ public class Controleur
 	{
 		this.diagramme = diagramme;
 	}
-	public boolean chargerDiagramme ( File fichier)
+	
+	public boolean chargerDiagramme(File fichier)
 	{
-		lire(fichier) ; // TODO : a revoir 
+
+		try
+		{
+			this.diagramme = new LecteurXML().lire(fichier);
+
+			return true;
+		}
+		catch (JDOMException | IOException e)
+		{
+			System.out.println("Erreur : " + e.getMessage());
+
+			return false;
+		}
+
 	}
 
 
