@@ -24,7 +24,7 @@ public class Diagramme
     public String      getNom()         { return this.nom;              }
     public List<Class> getEnsClass()    { return this.ensClass;         }
     public List<Lien>  getEnsLiens()    { return this.ensLiens;         }
-    public Class       getClass(int id) { return this.ensClass.get(id); }
+    public Class       getClasse(int id) { return this.ensClass.get(id); }
     
     public Class       getClasseParId(String id)
     {
