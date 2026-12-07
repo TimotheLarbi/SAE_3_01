@@ -1,5 +1,7 @@
 package controleur ;
 
+import metier.* ;
+
 public class Controleur 
 {
     private Diagramme diagramme;
