@@ -1,6 +1,9 @@
 package controleur ;
 
+import java.io.File;
+
 import metier.* ;
+import metier.Class;
 
 public class Controleur 
 {
@@ -25,6 +28,27 @@ public class Controleur
 	{
 		this.diagramme = diagramme;
 	}
+	public boolean chargerDiagramme ( File fichier)
+	{
+		lire(fichier) ;
+	}
+
+	public void ajouterClass (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	{
+		this.diagramme.ajouterClasse(new Class(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
+	}
+	public void ajouterClass   ( Class c ) { this.diagramme.ajouterClasse(c) ;}
+
+	public void ajouterMethode ( Class c , Methode m ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m); }
+
+	public void ajouterAttribut ( Class c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
+
+	public void deplacerClass ( Class c , int x , int y )
+	{
+		c.setX(x);
+		c.setY(y);
+	}
+	
 	
 	public static void main(String[] args)
 	{
