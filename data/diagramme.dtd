@@ -5,7 +5,7 @@
 >
 
 <!ELEMENT classe (attribut*, methode*)>
-<!ATTLIST diagramme
+<!ATTLIST classe
     id                ID             #REQUIRED
     nom               CDATA          #REQUIRED
     stereotype        CDATA          #IMPLIED
@@ -17,7 +17,7 @@
 >
 
 <!ELEMENT attribut EMPTY>
-<!ATTLIST diagramme
+<!ATTLIST attribut
     nom        CDATA                                 #REQUIRED
     type       CDATA                                 #REQUIRED
     visibilite (public | private | protege |package) "public"
@@ -26,7 +26,7 @@
 >
 
 <!ELEMENT methode (parametre*)>
-<!ATTLIST diagramme
+<!ATTLIST methode
     nom        CDATA                                 #REQUIRED
     typeRetour CDATA                                 #IMPLIED
     visibilite (public | private | protege |package) "public"
@@ -36,13 +36,13 @@
 >
 
 <!ELEMENT parametre EMPTY>
-<!ATTLIST diagramme
+<!ATTLIST parametre
     nom  CDATA #REQUIRED
     type CDATA #REQUIRED
 >
 
 <!ELEMENT lien EMPTY>
-<!ATTLIST diagramme
+<!ATTLIST lien
     type              (association | heritage | implementation)                #REQUIRED
     source            IDREF                                                    #REQUIRED
     cible             IDREF                                                    #REQUIRED
