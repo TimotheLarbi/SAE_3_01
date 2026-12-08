@@ -1,4 +1,4 @@
-package controleur ;
+package Controleur ;
 
 import java.io.File;
 import java.io.IOException;
@@ -7,16 +7,18 @@ import java.util.List;
 
 import org.jdom2.JDOMException;
 
-import metier.* ;
+import metier.*;
 import metier.Class;
+import IHM.*;
 
-public class controleur 
+public class Controleur 
 {
+	private Frame frame;
     private Diagramme diagramme;
 
-	public controleur()
+	public Controleur()
 	{
-		
+		this.frame = new Frame(this);
 	}
 
 	/*------------------*
