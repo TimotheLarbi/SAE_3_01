@@ -22,7 +22,7 @@ public class Frame extends JFrame
 	private PanelGraphique panelGraphique;
 
 	private PanelParametrage panelParametrage;
-	private PanelGraphique   panelGraphique;
+
 
 	public Frame(Controleur ctrl)
 	{
@@ -37,15 +37,9 @@ public class Frame extends JFrame
 
 		this.setJMenuBar(this.creerMenuBar());
 
-<<<<<<< HEAD
 		this.panelParametrage = new PanelParametrage(this);
 		this.panelGraphique   = new PanelGraphique(this);
-=======
-		this.add(new PanelParametrage(this), BorderLayout.WEST);
 
-		this.panelGraphique = new PanelGraphique(this);
-		this.add(this.panelGraphique, BorderLayout.CENTER);
->>>>>>> 63e60fd18d9b93e1354e08ce1a56d37ee33dde9d
 
 		this.add(this.panelParametrage , BorderLayout.WEST);
 		this.add(this.panelGraphique , BorderLayout.CENTER );
