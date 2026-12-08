@@ -1,6 +1,6 @@
 package SAE_3_01.IHM;
 
-import SAE_3_01.Controleur.Controleur;
+import SAE_3_01.Controleur;
 import SAE_3_01.IHM.PanelArbre;
 
 import javax.swing.JFrame;
