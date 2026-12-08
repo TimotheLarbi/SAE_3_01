@@ -17,6 +17,7 @@ public class Controleur
 
 	public Controleur()
 	{
+		this.diagramme = new Diagramme(null) ;
 		this.frame = new Frame(this);
 	}
 

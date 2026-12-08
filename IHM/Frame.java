@@ -28,12 +28,14 @@ public class Frame extends JFrame
 		this.setLocationRelativeTo(null);
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		this.setVisible(true);
+		
 
 		this.setJMenuBar(this.creerMenuBar());
 
 		this.add(new PanelParametrage(this), BorderLayout.WEST);
 		this.add(new PanelGraphique(this), BorderLayout.CENTER);
+
+		this.setVisible(true);
 	}
 
 	private JMenuBar creerMenuBar()

@@ -23,11 +23,11 @@ public class Diagramme
         this.pcs        = new PropertyChangeSupport(this);
     }
 
-    public String       getNom()           { return this.nom;              }
-    public List<Classe>  getEnsClass()     { return this.ensClass;         }
-    public List<Lien>   getEnsLiens()      { return this.ensLiens;         }
-    public List<Chemin> getEnsChemins()    { return this.ensChemins;       }
-    public Classe        getClasse(int id) { return this.ensClass.get(id); }
+    public String       getNom()           { return this.nom;             }
+    public List<Classe> getEnsClass()      { return this.ensClass;        }
+    public List<Lien>   getEnsLiens()      { return this.ensLiens;        }
+    public List<Chemin> getEnsChemins()    { return this.ensChemins;      }
+    public Classe       getClasse(int id)  { return this.ensClass.get(id);}
     
     public Classe       getClasseParId(String id)
     {
