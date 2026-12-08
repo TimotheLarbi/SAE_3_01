@@ -1,4 +1,4 @@
-package SAE_3_01;
+package Controleur;
 
 import java.io.File;
 import java.io.IOException;
@@ -7,8 +7,8 @@ import java.util.List;
 
 import org.jdom2.JDOMException;
 
-import SAE_3_01.metier.*;
-import SAE_3_01.IHM.*;
+import metier.*;
+import IHM.*;
 
 public class Controleur 
 {

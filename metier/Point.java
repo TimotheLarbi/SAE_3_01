@@ -1,4 +1,4 @@
-package SAE_3_01.metier;
+package metier;
 
 public record Point(int x, int y)
 {
