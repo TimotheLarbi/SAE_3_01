@@ -2,6 +2,8 @@ package controleur ;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jdom2.JDOMException;
 
@@ -71,6 +73,27 @@ public class controleur
 	{
 		c.setX(x);
 		c.setY(y);
+	}
+
+
+	public List<List<String>> getArbre()
+	{
+		List<List<String>> arbre = new ArrayList<>();
+
+		for (Class c : this.diagramme.getEnsClass())
+		{
+			List<String> lignes = new ArrayList<>();
+			lignes.add(c.getNom());
+
+			for (int i = 0 ; i < c.getNbAttribut() ; i++)
+				lignes.add(c.getAttribut(i).getNomAttribut());
+
+			for (int i = 0 ; i < c.getNbMethode() ; i++)
+				lignes.add(c.getMethode(i).getNomString());
+
+			arbre.add(lignes);
+		}
+		return arbre;
 	}
 	
 	
