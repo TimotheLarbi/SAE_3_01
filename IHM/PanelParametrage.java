@@ -1,4 +1,4 @@
-package SAE_3_01.IHM;
+package IHM;
 
 import javax.swing.*;
 import java.awt.*;

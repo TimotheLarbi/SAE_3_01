@@ -1,4 +1,4 @@
-package SAE_3_01.IHM;
+package IHM;
 
 import java.awt.BorderLayout;
 import java.util.FormatFlagsConversionMismatchException;

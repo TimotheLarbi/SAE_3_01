@@ -1,7 +1,7 @@
-package SAE_3_01.IHM;
+package IHM;
 
-import SAE_3_01.Controleur;
-import SAE_3_01.IHM.PanelParametrage;
+import Controleur.Controleur;
+import IHM.PanelParametrage;
 
 import javax.swing.JFrame;
 import javax.swing.JMenu;

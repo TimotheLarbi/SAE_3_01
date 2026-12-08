@@ -1,4 +1,4 @@
-package SAE_3_01.metier;
+package metier;
 
 import java.io.File;
 import java.io.IOException;
