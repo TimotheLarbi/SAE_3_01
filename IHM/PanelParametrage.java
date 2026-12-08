@@ -39,19 +39,23 @@ public class PanelParametrage extends JPanel
         return panel;
     }
 
-    public JPanel panelMilieux ( Frame frameMere )
+    public JPanel panelMilieux( Frame frameMere )
     {
-        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-		this.setOpaque(false);
+        JPanel panel = new JPanel();
 
-		this.frameMere = frameMere;
+        panel.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+		panel.setOpaque(false);
+
 
 		for (List<String> classe : frameMere.getControleur().getArbre())
 		{
 			for (String ligne : classe)
-				this.add(new JLabel(ligne));
+				panel.add(new JLabel(ligne));
 
-			this.add(Box.createVerticalGlue());
+			panel.add(Box.createVerticalGlue());
 		}
+
+        return panel;
+
     }
 }
