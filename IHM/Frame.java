@@ -1,7 +1,7 @@
 package SAE_3_01.IHM;
 
 import SAE_3_01.Controleur;
-import SAE_3_01.IHM.PanelArbre;
+import SAE_3_01.IHM.PanelParametrage;
 
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -32,8 +32,8 @@ public class Frame extends JFrame
 
 		this.setJMenuBar(this.creerMenuBar());
 
-		this.add(new PanelArbre(this.ctrl), BorderLayout.WEST);
-		this.add(new PanelGraphique(this.ctr))
+		this.add(new PanelParametrage(), BorderLayout.WEST);
+		this.add(new PanelGraphique(this.ctr)) ;
 	}
 
 	private JMenuBar creerMenuBar()

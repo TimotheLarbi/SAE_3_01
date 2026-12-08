@@ -5,7 +5,6 @@ import java.util.FormatFlagsConversionMismatchException;
 
 import javax.swing.JPanel;
 
-import SAE_3_01.Controleur;
 
 public class PanelGraphique extends JPanel
 {

@@ -5,8 +5,6 @@ import java.awt.*;
 
 import java.util.List;
 
-import SAE_3_01.Controleur;
-
 public class PanelParametrage extends JPanel  
 {
     public JLabel    txtNomCadre ;
@@ -48,7 +46,7 @@ public class PanelParametrage extends JPanel
 
 		this.frameMere = frameMere;
 
-		for (List<String> classe : frameMere.getControleur.getArbre())
+		for (List<String> classe : frameMere.getControleur().getArbre())
 		{
 			for (String ligne : classe)
 				this.add(new JLabel(ligne));
