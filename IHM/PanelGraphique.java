@@ -21,9 +21,13 @@ public class PanelGraphique extends JPanel
 		this.panelOptions   = new PanelOptions  (frameMere);
 		this.panelOutils    = new PanelOutils   (frameMere);
 
-		this.add(this.panelDiagramme, BorderLayout.CENTER);
-		this.add(this.panelOptions  , BorderLayout.EAST  );
-		this.add(this.panelOutils   , BorderLayout.SOUTH );
+		JPanel panelCentre = new JPanel(new BorderLayout());
+
+		panelCentre.add(this.panelDiagramme, BorderLayout.CENTER);
+		panelCentre.add(this.panelOutils   , BorderLayout.SOUTH );
+
+		this.add(panelCentre      , BorderLayout.CENTER);
+		this.add(this.panelOptions, BorderLayout.EAST  );
 	}
 
 	public PanelDiagramme getPanelDiagramme() { return this.panelDiagramme; }
