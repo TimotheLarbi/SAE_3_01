@@ -32,8 +32,8 @@ public class PanelModification extends JPanel  implements ActionListener
 			System.out.println(this.frameMere.getControleur().getDiagramme().getEnsClasse().size());
 
 			this.setLayout(new GridLayout(10, 2));
-			this.setPreferredSize(new Dimension(0, 60));
-			this.setBorder(BorderFactory.createTitledBorder("Outils"));
+			this.setPreferredSize(new Dimension(100, 200));
+			this.setBorder(BorderFactory.createTitledBorder("Modifications"));
 
 			
 
