@@ -103,6 +103,7 @@ public class LecteurXML
         EnumSens     sens = EnumSens    .valueOf(element.getAttributeValue("sens").toUpperCase());
 
         String idAssociation = element.getAttributeValue("classeAssociation");
+
         Classe association   = null;
 
         if (idAssociation != null)
