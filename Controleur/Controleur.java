@@ -50,7 +50,7 @@ public class Controleur
 		}
 	}
 
-	public void ajouterClass (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	public void ajouterClass      (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
 		this.diagramme.ajouterClasse(new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
 	}

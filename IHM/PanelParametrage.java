@@ -16,6 +16,7 @@ public class PanelParametrage extends JPanel
     
     public PanelParametrage ( Frame frameMere )
     {
+        this.frameMere = frameMere;
         this.setLayout(new BorderLayout(10, 10));
 
         this.add(this.panelNord() , BorderLayout.NORTH ) ;

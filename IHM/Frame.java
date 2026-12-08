@@ -8,6 +8,10 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+import java.io.File;
 
 import java.awt.BorderLayout;
 import java.awt.Cursor;
@@ -57,6 +61,7 @@ public class Frame extends JFrame
 		JMenuItem menuOuvrirFichier = new JMenuItem("Ouvrir un fichier...");
 		menuOuvrirFichier.setMnemonic('O');
 		menuOuvrirFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, KeyEvent.CTRL_DOWN_MASK));
+		menuOuvrirFichier.addActionListener(e -> this.ouvrirFichier());		
 		menuFichier.add(menuOuvrirFichier);
 
 		menuFichier.addSeparator();
@@ -102,6 +107,21 @@ public class Frame extends JFrame
 		menuBar.add(menuAide);
 
 		return menuBar;
+	}
+
+	private void ouvrirFichier()
+	{
+		JFileChooser fileChooser = new JFileChooser(".");
+		fileChooser.setDialogTitle("Ouvrir un diagramme UML");
+
+		int resultat = fileChooser.showOpenDialog(this);
+
+		if (resultat == JFileChooser.APPROVE_OPTION)
+		{
+			File fichierSelectionne = fileChooser.getSelectedFile();
+			
+			this.ctrl.chargerDiagramme(fichierSelectionne);
+		}
 	}
 
 	public Controleur getControleur()
