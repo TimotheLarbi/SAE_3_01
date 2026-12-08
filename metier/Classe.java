@@ -2,7 +2,7 @@ package metier;
 
 import java.util.ArrayList;
 
-public class Class 
+public class Classe
 {
 	private String  id;
 	private String  nom;
@@ -18,7 +18,7 @@ public class Class
 	private ArrayList<Methode>  methode;
 	private ArrayList<Attribut> attribut;
 
-	public Class(String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	public Classe(String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
 		this.id                = id;
 		this.nom               = nom;
@@ -41,7 +41,7 @@ public class Class
 	public int      getX()                  { return this.x;                    }
 	public int      getY()                  { return this.y;                    }
 	public int      getLargeur()            { return this.largeur;              }
-	public int      getHauteur()            { return Class.hauteur;             }
+	public int      getHauteur()            { return Classe.hauteur;            }
 	public boolean  getAfficherAttributs()  { return this.afficherAttributs;    }
 	public boolean  getAfficherMethodes()   { return this.afficherMethodes;     }
 	public Methode  getMethode (int indice) { return this.methode .get(indice); }

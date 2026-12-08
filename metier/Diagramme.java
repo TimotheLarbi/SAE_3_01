@@ -9,7 +9,7 @@ import java.beans.PropertyChangeSupport;
 public class Diagramme 
 {
     private String                nom;
-    private List<Class>           ensClass;
+    private List<Classe>           ensClass;
     private List<Lien>            ensLiens;
     private List<Chemin>          ensChemins;
     private PropertyChangeSupport pcs;
@@ -17,21 +17,21 @@ public class Diagramme
     public Diagramme(String nom)
     {
         this.nom        = nom;
-        this.ensClass   = new ArrayList<Class>();
+        this.ensClass   = new ArrayList<Classe>();
         this.ensLiens   = new ArrayList<Lien>();
         this.ensChemins = new ArrayList<Chemin>();
         this.pcs        = new PropertyChangeSupport(this);
     }
 
-    public String       getNom()          { return this.nom;              }
-    public List<Class>  getEnsClass()     { return this.ensClass;         }
-    public List<Lien>   getEnsLiens()     { return this.ensLiens;         }
-    public List<Chemin> getEnsChemins()   { return this.ensChemins;       }
-    public Class        getClasse(int id) { return this.ensClass.get(id); }
+    public String       getNom()           { return this.nom;              }
+    public List<Classe>  getEnsClass()     { return this.ensClass;         }
+    public List<Lien>   getEnsLiens()      { return this.ensLiens;         }
+    public List<Chemin> getEnsChemins()    { return this.ensChemins;       }
+    public Classe        getClasse(int id) { return this.ensClass.get(id); }
     
-    public Class       getClasseParId(String id)
+    public Classe       getClasseParId(String id)
     {
-        for(Class c : this.ensClass)
+        for(Classe c : this.ensClass)
             if(c.getId().equals(id))
                 return c;
 
@@ -47,11 +47,11 @@ public class Diagramme
         return null;
     }
 
-    public boolean ajouterClasse(Class classe)
+    public boolean ajouterClasse(Classe classe)
     {
         if(classe == null) return false;
 
-        for(Class c : this.ensClass)
+        for(Classe c : this.ensClass)
             if(c.getNom().equals(classe.getNom()))
                 return false;
 
@@ -60,15 +60,13 @@ public class Diagramme
         return true;
     }
 
-    public void supprimerClasse(Class classe)
+    public void supprimerClasse(Classe classe)
     {
-        
-        for(Class c : this.ensClass)
+        for(Classe c : this.ensClass)
             if(c.getNom().equals(classe.getNom()))
                  this.ensClass.remove(classe);
                 
         this.notifierChangement();
-
     }
 
     public boolean ajouterLien(Lien lien)

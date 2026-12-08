@@ -10,13 +10,13 @@ public class Pile
     
     public Pile () 
     {
-        this.pile = new ArrayList<Object>;
+        this.pile = new ArrayList<Object>();
         this.nbrElementPile = 0 ;
     }
 
     public void vider()
     {
-        this.pile = new ArrayList<Object>;
+        this.pile = new ArrayList<Object>();
         this.nbrElementPile = 0 ;
     }
 

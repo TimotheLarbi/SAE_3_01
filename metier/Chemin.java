@@ -32,10 +32,10 @@ public class Chemin
      * Calcule les points du chemin entre la source et la cible du lien.
      * Les parametres serviront aux etapes suivantes (evitement).
      */
-        public void calculer(List<Class> classes, List<Chemin> cheminsDejaCalcules)
+    public void calculer(List<Classe> classes, List<Chemin> cheminsDejaCalcules)
     {
-        Class source = this.lien.source();
-        Class cible  = this.lien.cible();
+        Classe source = this.lien.source();
+        Classe cible  = this.lien.cible();
 
         // ecart vertical et horizontal entre les class
         int ecartH = Math.max(cible.getX() - (source.getX() + source.getLargeur()), source.getX() - (cible.getX() + cible.getLargeur()));
@@ -77,7 +77,7 @@ public class Chemin
     }
 
 
-    private boolean chercherRoute(Class source, Class cible, List<Class> classes, List<Chemin> chemins, boolean horizontal, boolean eviterChemins)
+    private boolean chercherRoute(Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean horizontal, boolean eviterChemins)
     {
         List<Integer> candidats;
 
@@ -103,7 +103,7 @@ public class Chemin
     }
 
 
-    private List<Integer> candidatsHorizontaux(Class source, Class cible)
+    private List<Integer> candidatsHorizontaux(Classe source, Classe cible)
     {
         boolean sourceAGauche = source.getX() + source.getLargeur() < cible.getX();
 
@@ -138,7 +138,7 @@ public class Chemin
         return candidats;
     }
 
-    private List<Integer> candidatsVerticaux(Class source, Class cible)
+    private List<Integer> candidatsVerticaux(Classe source, Classe cible)
     {
         boolean sourceEnHaut = source.getY() + source.getHauteur() < cible.getY();
 
@@ -176,7 +176,7 @@ public class Chemin
     /**
      * Escalier horizontal, vertical, horizontal.
      */
-    private void routeHorizontale(Class source, Class cible, int xMilieu, List<Chemin> chemins)
+    private void routeHorizontale(Classe source, Classe cible, int xMilieu, List<Chemin> chemins)
     {
         this.points.clear();
 
@@ -198,7 +198,7 @@ public class Chemin
     /**
      * Escalier vertical, horizontal, vertical.
      */
-    private void routeVerticale(Class source, Class cible, int yMilieu, List<Chemin> chemins)
+    private void routeVerticale(Classe source, Classe cible, int yMilieu, List<Chemin> chemins)
     {
         this.points.clear();
 
@@ -220,7 +220,7 @@ public class Chemin
     /**
      * Ligne provisoire entre les centres des deux classes.
      */
-    private void routeDirecte(Class source, Class cible)
+    private void routeDirecte(Classe source, Classe cible)
     {
         this.points.clear();
         
@@ -228,7 +228,7 @@ public class Chemin
         ajouterPoint(new Point(cible.getX()  + cible.getLargeur()  / 2, cible.getY()  + cible.getHauteur()  / 2));
     }
 
-    private void routeBoucle(Class classe, List<Chemin> chemins)
+    private void routeBoucle(Classe classe, List<Chemin> chemins)
     {
         this.points.clear();
 
@@ -249,7 +249,7 @@ public class Chemin
         ajouterPoint(new Point(xDroite,          yHaut + taille));
     }
 
-        private int compterAttaches(Class classe, boolean comparerX, int valeur, List<Chemin> chemins)
+    private int compterAttaches(Classe classe, boolean comparerX, int valeur, List<Chemin> chemins)
     {
         int nb = 0;
 
@@ -278,11 +278,11 @@ public class Chemin
         return Math.max(debut + marge, Math.min(debut + longueur - marge, position));
     }
 
-    private boolean traverseUneClass(List<Point> trace, Class source, Class cible, List<Class> classes)
+    private boolean traverseUneClass(List<Point> trace, Classe source, Classe cible, List<Classe> classes)
     {
         for(int cpt = 1; cpt < trace.size(); cpt++)
         {
-            for(Class classe : classes)
+            for(Classe classe : classes)
             {
                 if(classe != source && classe != cible && segmentCoupe(trace.get(cpt-1), trace.get(cpt), classe))
                     return true;
@@ -322,7 +322,7 @@ public class Chemin
         return xMax1 >= xMin2 && xMin1 <= xMax2 && yMax1 >= yMin2 && yMin1 <= yMax2;
     }
 
-    private boolean segmentCoupe(Point a, Point b, Class classe)
+    private boolean segmentCoupe(Point a, Point b, Classe classe)
     {
         
         int gauche = classe.getX() - MARGE;
