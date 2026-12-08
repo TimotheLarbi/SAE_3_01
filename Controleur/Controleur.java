@@ -56,12 +56,12 @@ public class Controleur
 	{
 		this.diagramme.ajouterClasse(new Class(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
 	}
-	public void ajouterClass       ( Class c )              { this.diagramme.ajouterClasse(c) ;}
+	public void ajouterClasse       ( Class c )              { this.diagramme.ajouterClasse(c) ;}
 	public void ajouterMethode     ( Class c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m); }
 	public void ajouterAttribut    ( Class c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
 	public void ajouterLien        () { }
 
-	public void supprimerClass     ( Class c )              { this.diagramme.supprimerClasse(c) ;}                            // TODO : ajouter supprimerClasse( Class c ) dans diagramme
+	public void supprimerClasse     ( Class c )              { this.diagramme.supprimerClasse(c) ;}                            // TODO : ajouter supprimerClasse( Class c ) dans diagramme
 	public void supprimerMethode   ( Class c , Methode m )  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m); } // TODO : ajouter supprimerAttribut( Class c ) dans CLass
 	public void supprimerAttribut  ( Class c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); } // TODO : ajouter supprimerAttribut( Class c ) dans CLass
 	public void supprimerLien      ( Lien l ) { }

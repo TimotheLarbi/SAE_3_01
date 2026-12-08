@@ -60,6 +60,17 @@ public class Diagramme
         return true;
     }
 
+    public void supprimerClasse(Class classe)
+    {
+        
+        for(Class c : this.ensClass)
+            if(c.getNom().equals(classe.getNom()))
+                 this.ensClass.remove(classe);
+                
+        this.notifierChangement();
+
+    }
+
     public boolean ajouterLien(Lien lien)
     {
         if(lien == null || this.ensLiens.contains(lien)) return false;
