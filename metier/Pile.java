@@ -14,6 +14,18 @@ public class Pile
         this.nbrElementPile = 0 ;
     }
 
+    public void vider()
+    {
+        this.pile = new ArrayList<Object>;
+        this.nbrElementPile = 0 ;
+    }
+
+    public boolean estVide()
+    {
+        if ( this.nbrElementPile == 0 ) return true ;
+        return false ;
+    }
+
     public Object depiler ()
     {
         Object objet ;
@@ -24,31 +36,22 @@ public class Pile
         return objet  ;
     }
 
-    public void vider()
-    {
-
-    }
-
-    public void estVide()
-    {
-
-    }
-
     public void empiler ( Object objet )
     {
         this.pile.add( objet ) ;
         this.nbrElementPile ++ ;
     }
 
-    private void decomposeur( String res )
+    private boolean estActionValide(String res)  // TODO : methode qui verifie l action depiler 
+    {
+
+        return true ;
+    }
+
+    private void decomposeur( String res ) // TODO : methode qui fait l action depiler 
     {
 
     }
 
-    private boolean estActionValide(String res)
-    {
-
-    }
-
-
+    
 }
