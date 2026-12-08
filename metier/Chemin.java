@@ -23,10 +23,10 @@ public class Chemin
         this.points.add(point);
     }
 
-    public void calculer(List<Class> classes, List<Chemin> cheminsDejaCalcules)
+    public void calculer(List<Classe> classes, List<Chemin> cheminsDejaCalcules)
     {
-        Class source = this.lien.source();
-        Class cible  = this.lien.cible();
+        Classe source = this.lien.source();
+        Classe cible  = this.lien.cible();
 
         this.points.clear();
 
@@ -41,17 +41,17 @@ public class Chemin
             routeDirecte(source, cible);
     }
 
-    private void routeHorizontale(Class source, Class cible)
+    private void routeHorizontale(Classe source, Classe cible)
     {
         
     }
 
-    private void routeVerticale(Class source, Class cible)
+    private void routeVerticale(Classe source, Classe cible)
     {
         
     }
 
-    private void routeDirecte(Class source, Class cible)
+    private void routeDirecte(Classe source, Classe cible)
     {
         
     }

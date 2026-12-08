@@ -1,6 +1,6 @@
 package SAE_3_01.metier;
 
-public record Lien(EnumTypeLien type, Class source, Class cible, EnumSens sens, String multSource, String multCible, String roleSource, String roleCible, Class classeAssociation)
+public record Lien(EnumTypeLien type, Classe source, Classe cible, EnumSens sens, String multSource, String multCible, String roleSource, String roleCible, Classe classeAssociation)
 {
     public Lien
     {
