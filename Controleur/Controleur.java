@@ -17,6 +17,7 @@ public class Controleur
 
 	public Controleur()
 	{
+		this.diagramme = new Diagramme(null) ;
 		this.frame = new Frame(this);
 	}
 
@@ -49,7 +50,7 @@ public class Controleur
 		}
 	}
 
-	public void ajouterClass (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	public void ajouterClass      (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
 		this.diagramme.ajouterClasse(new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
 	}
@@ -73,7 +74,7 @@ public class Controleur
 	{
 		List<List<String>> arbre = new ArrayList<>();
 
-		for (Classe c : this.diagramme.getEnsClass())
+		for (Classe c : this.diagramme.getEnsClasse())
 		{
 			List<String> lignes = new ArrayList<>();
 			lignes.add(c.getNom());

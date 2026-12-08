@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+<diagramme nom="Diagramme de test complet - gestion de bibliothèque">
+
+    <!-- Classes principales -->
+    <classe id="Personne" nom="Personne" stereotype="abstract" abstraite="true"
+            x="80" y="80" afficherAttributs="true" afficherMethodes="true">
+        <attribut nom="id" type="int" visibilite="private" statique="false" affiche="true" final="true"/>
+        <attribut nom="nom" type="String" visibilite="private"/>
+        <attribut nom="email" type="String" visibilite="protege"/>
+        <attribut nom="NB_PERSONNES" type="int" visibilite="package" statique="true" final="true"/>
+        <methode nom="Personne" visibilite="public">
+            <parametre nom="nom" type="String"/>
+            <parametre nom="email" type="String"/>
+        </methode>
+        <methode nom="getNom" typeRetour="String" visibilite="public"/>
+        <methode nom="setEmail" typeRetour="void" visibilite="public">
+            <parametre nom="email" type="String"/>
+        </methode>
+        <methode nom="afficherIdentite" typeRetour="String" visibilite="protege" abstraite="true"/>
+    </classe>
+
+    <classe id="Adherent" nom="Adherent" stereotype="entity" x="380" y="70">
+        <attribut nom="numeroAdherent" type="String" visibilite="private"/>
+        <attribut nom="dateInscription" type="LocalDate" visibilite="private"/>
+        <attribut nom="actif" type="boolean" visibilite="private"/>
+        <methode nom="emprunter" typeRetour="boolean" visibilite="public">
+            <parametre nom="livre" type="Livre"/>
+        </methode>
+        <methode nom="rendre" typeRetour="void" visibilite="public">
+            <parametre nom="livre" type="Livre"/>
+        </methode>
+        <methode nom="afficherIdentite" typeRetour="String" visibilite="public"/>
+    </classe>
+
+    <classe id="Bibliothecaire" nom="Bibliothecaire" stereotype="entity" x="380" y="340">
+        <attribut nom="matricule" type="String" visibilite="private"/>
+        <methode nom="inscrire" typeRetour="Adherent" visibilite="public">
+            <parametre nom="nom" type="String"/>
+            <parametre nom="email" type="String"/>
+        </methode>
+        <methode nom="enregistrerRetour" typeRetour="void" visibilite="public">
+            <parametre nom="emprunt" type="Emprunt"/>
+        </methode>
+    </classe>
+
+    <classe id="Livre" nom="Livre" stereotype="entity" x="720" y="70">
+        <attribut nom="isbn" type="String" visibilite="private" final="true"/>
+        <attribut nom="titre" type="String" visibilite="private"/>
+        <attribut nom="disponible" type="boolean" visibilite="private"/>
+        <methode nom="estDisponible" typeRetour="boolean" visibilite="public"/>
+        <methode nom="changerDisponibilite" typeRetour="void" visibilite="package">
+            <parametre nom="disponible" type="boolean"/>
+        </methode>
+    </classe>
+
+    <classe id="Emprunt" nom="Emprunt" stereotype="entity" x="720" y="340">
+        <attribut nom="dateEmprunt" type="LocalDate" visibilite="private"/>
+        <attribut nom="dateRetourPrevue" type="LocalDate" visibilite="private"/>
+        <attribut nom="dateRetourEffective" type="LocalDate" visibilite="private" affiche="false"/>
+        <methode nom="estEnRetard" typeRetour="boolean" visibilite="public"/>
+        <methode nom="calculerPenalite" typeRetour="double" visibilite="public"/>
+    </classe>
+
+    <classe id="Catalogue" nom="Catalogue" stereotype="service" x="1080" y="70"
+            afficherAttributs="true" afficherMethodes="true">
+        <attribut nom="livres" type="List&lt;Livre&gt;" visibilite="private"/>
+        <attribut nom="VERSION" type="String" visibilite="public" statique="true" final="true"/>
+        <methode nom="rechercherParTitre" typeRetour="List&lt;Livre&gt;" visibilite="public">
+            <parametre nom="motCle" type="String"/>
+        </methode>
+        <methode nom="ajouterLivre" typeRetour="void" visibilite="public">
+            <parametre nom="livre" type="Livre"/>
+        </methode>
+        <methode nom="supprimerLivre" typeRetour="boolean" visibilite="public">
+            <parametre nom="isbn" type="String"/>
+        </methode>
+    </classe>
+
+    <classe id="Payable" nom="Payable" stereotype="interface" x="1080" y="340"
+            afficherAttributs="false" afficherMethodes="true">
+        <methode nom="calculerMontant" typeRetour="double" visibilite="public" abstraite="true"/>
+    </classe>
+
+    <classe id="Amende" nom="Amende" stereotype="entity" x="1380" y="340">
+        <attribut nom="montant" type="double" visibilite="private"/>
+        <attribut nom="reglee" type="boolean" visibilite="private"/>
+        <methode nom="calculerMontant" typeRetour="double" visibilite="public"/>
+        <methode nom="payer" typeRetour="void" visibilite="public"/>
+    </classe>
+
+    <!-- Héritage -->
+    <lien type="heritage" source="Adherent" cible="Personne" sens="source_vers_cible"/>
+    <lien type="heritage" source="Bibliothecaire" cible="Personne" sens="source_vers_cible"/>
+
+    <!-- Associations avec rôles et multiplicités -->
+    <lien type="association" source="Adherent" cible="Emprunt"
+          sens="double" multSource="1" multCible="0..*" roleSource="adherent" roleCible="emprunts"/>
+    <lien type="association" source="Livre" cible="Emprunt"
+          sens="double" multSource="1" multCible="0..*" roleSource="livre" roleCible="historique"/>
+    <lien type="association" source="Bibliothecaire" cible="Emprunt"
+          sens="source_vers_cible" multSource="1" multCible="0..*" roleSource="responsable" roleCible="empruntsGeres"/>
+    <lien type="association" source="Catalogue" cible="Livre"
+          sens="aucun" multSource="1" multCible="0..*" roleSource="catalogue" roleCible="livres"/>
+    <lien type="association" source="Emprunt" cible="Amende"
+          sens="cible_vers_source" multSource="0..1" multCible="0..1" roleSource="amende" roleCible="emprunt"/>
+
+    <!-- Implémentation d'interface -->
+    <lien type="implementation" source="Amende" cible="Payable" sens="source_vers_cible"/>
+
+</diagramme>

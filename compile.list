@@ -1,3 +1,6 @@
+-cp
+lib/jdom-2.0.6.jar
+
 ./metier/Attribut.java
 ./metier/Chemin.java
 ./metier/Classe.java
@@ -10,7 +13,7 @@
 ./metier/Methode.java
 ./metier/Point.java
 
-./Controleur.java
+./Controleur/Controleur.java
 
 ./ihm/Frame.java
 ./ihm/PanelGraphique.java

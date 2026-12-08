@@ -1,10 +1,15 @@
-package SAE_3_01.metier;
+package metier;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Chemin
 {
+    private static final int MARGE  = 10;
+    private static final int PAS    = 10;
+    private static final int ESPACE = 20;
+    private static final int BOUCLE = 20;
+    
     private Lien        lien;
     private List<Point> points;
 
@@ -23,36 +28,314 @@ public class Chemin
         this.points.add(point);
     }
 
+    /**
+     * Calcule les points du chemin entre la source et la cible du lien.
+     * Les parametres serviront aux etapes suivantes (evitement).
+     */
     public void calculer(List<Classe> classes, List<Chemin> cheminsDejaCalcules)
     {
         Classe source = this.lien.source();
         Classe cible  = this.lien.cible();
 
-        this.points.clear();
-
+        // ecart vertical et horizontal entre les class
         int ecartH = Math.max(cible.getX() - (source.getX() + source.getLargeur()), source.getX() - (cible.getX() + cible.getLargeur()));
         int ecartV = Math.max(cible.getY() - (source.getY() + source.getHauteur()), source.getY() - (cible.getY() + cible.getHauteur()));
 
-        if(ecartH > 0 && ecartH >= ecartV)
-            routeHorizontale(source, cible);
-        else if(ecartV > 0)
-            routeVerticale(source, cible);
+        //selectionne le plus grand ecart else les class se chevauchent ou lien sur la même class
+        if(source == cible)
+        {
+            this.routeBoucle(source, cheminsDejaCalcules);
+        }
+        else if(ecartH <= 0 && ecartV <= 0)
+        {
+            this.routeDirecte(source, cible);
+        }
         else
-            routeDirecte(source, cible);
+        {
+            boolean horizontalDabord = ecartH >= ecartV;
+            boolean autreAxe = (horizontalDabord ? ecartV : ecartH) > 0;
+
+            boolean libre = this.chercherRoute(source, cible, classes, cheminsDejaCalcules, horizontalDabord, true);
+
+            if(!libre && autreAxe)
+                libre = this.chercherRoute(source, cible, classes, cheminsDejaCalcules, !horizontalDabord, true);
+
+            if(!libre)
+                libre = this.chercherRoute(source, cible, classes, cheminsDejaCalcules, horizontalDabord, false);
+
+            if(!libre && autreAxe)
+                libre = this.chercherRoute(source, cible, classes, cheminsDejaCalcules, !horizontalDabord, false);
+
+            if(!libre)
+            {
+                if(horizontalDabord)
+                    this.routeHorizontale(source, cible, this.candidatsHorizontaux(source, cible).get(0), cheminsDejaCalcules);
+                else
+                    this.routeVerticale(source, cible, this.candidatsVerticaux(source, cible).get(0), cheminsDejaCalcules);
+            }
+        }
     }
 
-    private void routeHorizontale(Classe source, Classe cible)
+
+    private boolean chercherRoute(Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean horizontal, boolean eviterChemins)
     {
-        
+        List<Integer> candidats;
+
+        if(horizontal)
+            candidats = this.candidatsHorizontaux(source, cible);
+        else
+            candidats = this.candidatsVerticaux(source, cible);
+
+        for(int position : candidats)
+        {
+            if(horizontal)
+                this.routeHorizontale(source, cible, position, chemins);
+            else
+                this.routeVerticale(source, cible, position, chemins);
+
+            boolean classeTraversee = this.traverseUneClass(this.points, source, cible, classes);
+            boolean cheminCroise    = eviterChemins && this.croiseUnChemin(this.points, chemins);
+
+            if(!classeTraversee && !cheminCroise)
+                return true;
+        }
+        return false;
     }
 
-    private void routeVerticale(Classe source, Classe cible)
+
+    private List<Integer> candidatsHorizontaux(Classe source, Classe cible)
     {
-        
+        boolean sourceAGauche = source.getX() + source.getLargeur() < cible.getX();
+
+        int xDepart  = sourceAGauche ? source.getX() + source.getLargeur() : source.getX();
+        int xArrivee = sourceAGauche ? cible.getX() : cible.getX() + cible.getLargeur();
+
+        int xMilieu = (xDepart + xArrivee) / 2;
+
+        int xMin = Math.min(xDepart, xArrivee) + MARGE;
+        int xMax = Math.max(xDepart, xArrivee) - MARGE;
+
+        List<Integer> candidats = new ArrayList<Integer>();
+
+        for(int decalage = 0; xMilieu - decalage >= xMin || xMilieu + decalage <= xMax; decalage += PAS)
+        {
+            if(xMilieu + decalage <= xMax)
+            {
+                candidats.add(xMilieu + decalage);
+            }
+
+            if(decalage > 0 && xMilieu - decalage >= xMin)
+            {
+                candidats.add(xMilieu - decalage);
+            }
+        }
+
+        if(candidats.isEmpty())
+        {
+            candidats.add(xMilieu);
+        }
+
+        return candidats;
     }
 
+    private List<Integer> candidatsVerticaux(Classe source, Classe cible)
+    {
+        boolean sourceEnHaut = source.getY() + source.getHauteur() < cible.getY();
+
+        int yDepart  = sourceEnHaut ? source.getY() + source.getHauteur() : source.getY();
+        int yArrivee = sourceEnHaut ? cible.getY() : cible.getY() + cible.getHauteur();
+
+        int yMilieu = (yDepart + yArrivee) / 2;
+
+        int yMin = Math.min(yDepart, yArrivee) + MARGE;
+        int yMax = Math.max(yDepart, yArrivee) - MARGE;
+
+        List<Integer> candidats = new ArrayList<Integer>();
+
+        for(int decalage = 0; yMilieu - decalage >= yMin || yMilieu + decalage <= yMax; decalage += PAS)
+        {
+            if(yMilieu + decalage <= yMax)
+            {
+                candidats.add(yMilieu + decalage);
+            }
+
+            if(decalage > 0 && yMilieu - decalage >= yMin)
+            {
+                candidats.add(yMilieu - decalage);
+            }
+        }
+
+        if(candidats.isEmpty())
+        {
+            candidats.add(yMilieu);
+        }
+
+        return candidats;
+    }
+
+    /**
+     * Escalier horizontal, vertical, horizontal.
+     */
+    private void routeHorizontale(Classe source, Classe cible, int xMilieu, List<Chemin> chemins)
+    {
+        this.points.clear();
+
+        boolean sourceAGauche = source.getX() + source.getLargeur() < cible.getX();
+
+        int xDepart  = sourceAGauche ? source.getX() + source.getLargeur() : source.getX();
+        int xArrivee = sourceAGauche ? cible.getX() : cible.getX() + cible.getLargeur();
+
+        int yDepart  = this.positionAttache(source.getY(), source.getHauteur(), this.compterAttaches(source, true, xDepart,  chemins));
+        int yArrivee = this.positionAttache(cible.getY(),  cible.getHauteur(),  this.compterAttaches(cible,  true, xArrivee, chemins));
+
+        ajouterPoint(new Point(xDepart,  yDepart ));
+        ajouterPoint(new Point(xMilieu,  yDepart ));
+        ajouterPoint(new Point(xMilieu,  yArrivee));
+        ajouterPoint(new Point(xArrivee, yArrivee));
+
+    }
+
+    /**
+     * Escalier vertical, horizontal, vertical.
+     */
+    private void routeVerticale(Classe source, Classe cible, int yMilieu, List<Chemin> chemins)
+    {
+        this.points.clear();
+
+        boolean sourceEnHaut = source.getY() + source.getHauteur() < cible.getY();
+
+        int yDepart  = sourceEnHaut ? source.getY() + source.getHauteur() : source.getY();
+        int yArrivee = sourceEnHaut ? cible.getY() : cible.getY() + cible.getHauteur();
+
+        int xDepart  = this.positionAttache(source.getX(), source.getLargeur(), this.compterAttaches(source, false, yDepart,  chemins));
+        int xArrivee = this.positionAttache(cible.getX(),  cible.getLargeur(),  this.compterAttaches(cible,  false, yArrivee, chemins));
+
+        ajouterPoint(new Point(xDepart,  yDepart ));
+        ajouterPoint(new Point(xDepart,  yMilieu ));
+        ajouterPoint(new Point(xArrivee, yMilieu ));
+        ajouterPoint(new Point(xArrivee, yArrivee));
+    }
+
+
+    /**
+     * Ligne provisoire entre les centres des deux classes.
+     */
     private void routeDirecte(Classe source, Classe cible)
     {
+        this.points.clear();
         
+        ajouterPoint(new Point(source.getX() + source.getLargeur() / 2, source.getY() + source.getHauteur() / 2));
+        ajouterPoint(new Point(cible.getX()  + cible.getLargeur()  / 2, cible.getY()  + cible.getHauteur()  / 2));
     }
+
+    private void routeBoucle(Classe classe, List<Chemin> chemins)
+    {
+        this.points.clear();
+
+        int nbBoucles = 0;
+
+        for(Chemin chemin : chemins)
+            if(chemin.getLien().source() == classe && chemin.getLien().cible() == classe)
+                nbBoucles++;
+
+        int taille  = BOUCLE * (nbBoucles + 1);
+        int xDroite = classe.getX() + classe.getLargeur();
+        int yHaut   = classe.getY();
+
+        ajouterPoint(new Point(xDroite - taille, yHaut         ));
+        ajouterPoint(new Point(xDroite - taille, yHaut - taille));
+        ajouterPoint(new Point(xDroite + taille, yHaut - taille));
+        ajouterPoint(new Point(xDroite + taille, yHaut + taille));
+        ajouterPoint(new Point(xDroite,          yHaut + taille));
+    }
+
+    private int compterAttaches(Classe classe, boolean comparerX, int valeur, List<Chemin> chemins)
+    {
+        int nb = 0;
+
+        for(Chemin chemin : chemins)
+        {
+            Point premier = chemin.getPoint(0);
+            Point dernier = chemin.getPoint(chemin.getNbPoint() - 1);
+
+            boolean boucle = chemin.getLien().source() == chemin.getLien().cible();
+
+            if(!boucle && chemin.getLien().source() == classe && (comparerX ? premier.x() : premier.y()) == valeur)
+                nb++;
+            if(!boucle && chemin.getLien().cible() == classe && (comparerX ? dernier.x() : dernier.y()) == valeur)
+                nb++;
+        }
+        return nb;
+    }
+
+    private int positionAttache(int debut, int longueur, int nbAttaches)
+    {
+        int marge    = Math.min(MARGE, longueur / 2);
+        int decalage = (nbAttaches + 1) / 2 * ESPACE;
+        int milieu   = debut + longueur / 2;
+        int position = nbAttaches % 2 == 1 ? milieu + decalage : milieu - decalage;
+
+        return Math.max(debut + marge, Math.min(debut + longueur - marge, position));
+    }
+
+    private boolean traverseUneClass(List<Point> trace, Classe source, Classe cible, List<Classe> classes)
+    {
+        for(int cpt = 1; cpt < trace.size(); cpt++)
+        {
+            for(Classe classe : classes)
+            {
+                if(classe != source && classe != cible && segmentCoupe(trace.get(cpt-1), trace.get(cpt), classe))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean croiseUnChemin(List<Point> trace, List<Chemin> chemins)
+    {
+        for(int cpt = 1; cpt < trace.size(); cpt++)
+        {
+            for(Chemin chemin : chemins)
+            {
+                for(int cpt2 = 1; cpt2 < chemin.getNbPoint(); cpt2++)
+                {
+                    if(segmentsSeCoupent(trace.get(cpt-1), trace.get(cpt),chemin.getPoint(cpt2-1), chemin.getPoint(cpt2)))
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean segmentsSeCoupent(Point a, Point b, Point c, Point d)
+    {
+        int xMin1 = Math.min(a.x(), b.x());
+        int xMax1 = Math.max(a.x(), b.x());
+        int yMin1 = Math.min(a.y(), b.y());
+        int yMax1 = Math.max(a.y(), b.y());
+
+        int xMin2 = Math.min(c.x(), d.x());
+        int xMax2 = Math.max(c.x(), d.x());
+        int yMin2 = Math.min(c.y(), d.y());
+        int yMax2 = Math.max(c.y(), d.y());
+
+        return xMax1 >= xMin2 && xMin1 <= xMax2 && yMax1 >= yMin2 && yMin1 <= yMax2;
+    }
+
+    private boolean segmentCoupe(Point a, Point b, Classe classe)
+    {
+        
+        int gauche = classe.getX() - MARGE;
+        int droite = classe.getX() + classe.getLargeur() + MARGE;
+        int haut   = classe.getY() - MARGE;
+        int bas    = classe.getY() + classe.getHauteur() + MARGE;
+
+        int xMin = Math.min(a.x(), b.x());
+        int xMax = Math.max(a.x(), b.x());
+        int yMin = Math.min(a.y(), b.y());
+        int yMax = Math.max(a.y(), b.y());
+
+        return xMax > gauche && xMin < droite && yMax > haut && yMin < bas;
+    }
+
 }

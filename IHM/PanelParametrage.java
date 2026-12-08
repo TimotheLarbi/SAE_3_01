@@ -16,10 +16,13 @@ public class PanelParametrage extends JPanel
     
     public PanelParametrage ( Frame frameMere )
     {
+        this.frameMere = frameMere;
         this.setLayout(new BorderLayout(10, 10));
 
         this.add(this.panelNord() , BorderLayout.NORTH ) ;
         this.add(this.panelMilieux(frameMere) ) ;
+
+        this.setVisible(true);
     }
 
     public JPanel panelNord ()
@@ -43,7 +46,7 @@ public class PanelParametrage extends JPanel
     {
         JPanel panel = new JPanel();
 
-        panel.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 		panel.setOpaque(false);
 
 

@@ -8,8 +8,10 @@ import java.beans.PropertyChangeSupport;
 
 public class Diagramme 
 {
+    private static final int ECART_MIN = 20;
+
     private String                nom;
-    private List<Classe>           ensClass;
+    private List<Classe>           ensClasse;
     private List<Lien>            ensLiens;
     private List<Chemin>          ensChemins;
     private PropertyChangeSupport pcs;
@@ -17,21 +19,21 @@ public class Diagramme
     public Diagramme(String nom)
     {
         this.nom        = nom;
-        this.ensClass   = new ArrayList<Classe>();
+        this.ensClasse   = new ArrayList<Classe>();
         this.ensLiens   = new ArrayList<Lien>();
         this.ensChemins = new ArrayList<Chemin>();
         this.pcs        = new PropertyChangeSupport(this);
     }
 
-    public String       getNom()           { return this.nom;              }
-    public List<Classe>  getEnsClass()     { return this.ensClass;         }
-    public List<Lien>   getEnsLiens()      { return this.ensLiens;         }
-    public List<Chemin> getEnsChemins()    { return this.ensChemins;       }
-    public Classe        getClasse(int id) { return this.ensClass.get(id); }
+    public String       getNom()           { return this.nom;             }
+    public List<Classe> getEnsClasse()      { return this.ensClasse;        }
+    public List<Lien>   getEnsLiens()      { return this.ensLiens;        }
+    public List<Chemin> getEnsChemins()    { return this.ensChemins;      }
+    public Classe       getClasse(int id)  { return this.ensClasse.get(id);}
     
     public Classe       getClasseParId(String id)
     {
-        for(Classe c : this.ensClass)
+        for(Classe c : this.ensClasse)
             if(c.getId().equals(id))
                 return c;
 
@@ -51,22 +53,50 @@ public class Diagramme
     {
         if(classe == null) return false;
 
-        for(Classe c : this.ensClass)
+        for(Classe c : this.ensClasse)
             if(c.getNom().equals(classe.getNom()))
                 return false;
 
-        this.ensClass.add(classe);
+        this.ensClasse.add(classe);
         this.notifierChangement();
         return true;
     }
 
     public void supprimerClasse(Classe classe)
     {
-        for(Classe c : this.ensClass)
+        for(Classe c : this.ensClasse)
             if(c.getNom().equals(classe.getNom()))
-                 this.ensClass.remove(classe);
+                 this.ensClasse.remove(classe);
                 
         this.notifierChangement();
+    }
+
+    public boolean deplacerClass(Classe classe, int x, int y)
+    {
+        if(classe == null || !this.ensClasse.contains(classe)) return false;
+        if(this.tropProche(classe, x, y))                      return false;
+
+        classe.setX(x);
+        classe.setY(y);
+
+        this.recalculerChemins();
+
+        return true;
+    }
+
+    public boolean tropProche(Classe classe, int x, int y)
+    {
+        for(Classe autre : this.ensClasse)
+        {
+            if(autre != classe)
+            {
+                int ecartH = Math.max(autre.getX() - (x + classe.getLargeur()), x - (autre.getX() + autre.getLargeur()));
+                int ecartV = Math.max(autre.getY() - (y + classe.getHauteur()), y - (autre.getY() + autre.getHauteur()));
+
+                if(ecartH < ECART_MIN && ecartV < ECART_MIN) return true;
+            }
+        }
+        return false;
     }
 
     public boolean ajouterLien(Lien lien)
@@ -101,7 +131,7 @@ public class Diagramme
         {
             Chemin chemin = new Chemin(lien);
 
-            chemin.calculer(this.ensClass, nouveauxChemins);
+            chemin.calculer(this.ensClasse, nouveauxChemins);
             nouveauxChemins.add(chemin);
         }
 
