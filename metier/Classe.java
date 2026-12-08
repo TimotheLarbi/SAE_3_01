@@ -2,7 +2,7 @@ package metier;
 
 import java.util.ArrayList;
 
-public class Classe 
+public class Classe
 {
 	private String  id;
 	private String  nom;

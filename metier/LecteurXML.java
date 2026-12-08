@@ -22,7 +22,7 @@ public class LecteurXML
 
         for (Element elementClasse : racine.getChildren("classe"))
         {
-            Class classe = lireClasse(elementClasse);
+            Classe classe = lireClasse(elementClasse);
 
             if (!diagramme.ajouterClasse(classe))
             {
@@ -43,9 +43,9 @@ public class LecteurXML
         return diagramme;
     }
 
-    private Class lireClasse(Element element) throws JDOMException
+    private Classe lireClasse(Element element) throws JDOMException
     {
-        Class classe = new Class(element.getAttributeValue("id"),
+        Classe classe = new Classe(element.getAttributeValue("id"),
                                  element.getAttributeValue("nom"),
                                  element.getAttributeValue("stereotype"),
                                  Boolean.parseBoolean(element.getAttributeValue("abstraite")),
@@ -103,7 +103,7 @@ public class LecteurXML
         EnumSens     sens = EnumSens    .valueOf(element.getAttributeValue("sens").toUpperCase());
 
         String idAssociation = element.getAttributeValue("classeAssociation");
-        Class  association   = null;
+        Classe association   = null;
 
         if (idAssociation != null)
         {
