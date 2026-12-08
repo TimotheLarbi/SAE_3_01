@@ -74,7 +74,7 @@ public class Controleur
 	{
 		List<List<String>> arbre = new ArrayList<>();
 
-		for (Classe c : this.diagramme.getEnsClass())
+		for (Classe c : this.diagramme.getEnsClasse())
 		{
 			List<String> lignes = new ArrayList<>();
 			lignes.add(c.getNom());
