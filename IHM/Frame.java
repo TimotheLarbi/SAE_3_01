@@ -1,6 +1,7 @@
 package IHM;
 
 import Controleur.Controleur;
+import IHM.PanelArbre;
 
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -8,6 +9,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 
+import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
@@ -30,6 +32,8 @@ public class Frame extends JFrame
 
 		this.setJMenuBar(this.creerMenuBar());
 
+		this.add(new PanelArbre(this.ctrl), BorderLayout.WEST);
+		this.add(new PanelGraphique(this.ctr))
 	}
 
 	private JMenuBar creerMenuBar()
@@ -96,5 +100,10 @@ public class Frame extends JFrame
 		menuBar.add(menuAide);
 
 		return menuBar;
+	}
+
+	public Controleur getControleur()
+	{
+		return this.ctrl;
 	}
 }

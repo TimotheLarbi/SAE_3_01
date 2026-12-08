@@ -13,17 +13,16 @@ import javax.swing.JLabel;
 
 public class PanelArbre extends JPanel 
 {
-	private Controleur ctrl;
+	private Frame frameMere;
 
-
-	public PanelArbre(Controleur ctrl)
+	public PanelArbre(Frame frameMere)
 	{
 		this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		this.setOpaque(false);
 
-		this.ctrl = ctrl;
+		this.frameMere = frameMere;
 
-		for (List<String> classe : ctrl.getArbre())
+		for (List<String> classe : frameMere.getControleur.getArbre())
 		{
 			for (String ligne : classe)
 				this.add(new JLabel(ligne));
