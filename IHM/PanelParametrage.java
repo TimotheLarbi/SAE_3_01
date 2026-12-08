@@ -3,18 +3,23 @@ package SAE_3_01.IHM;
 import javax.swing.*;
 import java.awt.*;
 
+import java.util.List;
+
 public class PanelParametrage extends JPanel  
 {
-    JLabel    txtNomCadre ;
-    JButton   btnAjouter ;
-    JButton   btnModifier ;
-    JButton   btnActualiser ;
+    public JLabel    txtNomCadre ;
+    public JButton   btnAjouter ;
+    public JButton   btnModifier ;
+    public JButton   btnActualiser ;
+
+    private Frame frameMere;
     
-    public PanelParametrage ()
+    public PanelParametrage ( Frame frameMere )
     {
         this.setLayout(new BorderLayout(10, 10));
 
         this.add(this.panelNord() , BorderLayout.NORTH ) ;
+        this.add(this.panelMilieux(frameMere) ) ;
     }
 
     public JPanel panelNord ()
@@ -32,5 +37,25 @@ public class PanelParametrage extends JPanel
         panel.add(this.btnActualiser) ;
 
         return panel;
+    }
+
+    public JPanel panelMilieux( Frame frameMere )
+    {
+        JPanel panel = new JPanel();
+
+        panel.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+		panel.setOpaque(false);
+
+
+		for (List<String> classe : frameMere.getControleur().getArbre())
+		{
+			for (String ligne : classe)
+				panel.add(new JLabel(ligne));
+
+			panel.add(Box.createVerticalGlue());
+		}
+
+        return panel;
+
     }
 }
