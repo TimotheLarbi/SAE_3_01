@@ -11,7 +11,7 @@ public class Diagramme
     private static final int ECART_MIN = 20;
 
     private String                nom;
-    private List<Classe>           ensClasse;
+    private List<Classe>          ensClasse;
     private List<Lien>            ensLiens;
     private List<Chemin>          ensChemins;
     private PropertyChangeSupport pcs;
@@ -19,14 +19,14 @@ public class Diagramme
     public Diagramme(String nom)
     {
         this.nom        = nom;
-        this.ensClasse   = new ArrayList<Classe>();
+        this.ensClasse  = new ArrayList<Classe>();
         this.ensLiens   = new ArrayList<Lien>();
         this.ensChemins = new ArrayList<Chemin>();
         this.pcs        = new PropertyChangeSupport(this);
     }
 
     public String       getNom()           { return this.nom;             }
-    public List<Classe> getEnsClasse()      { return this.ensClasse;        }
+    public List<Classe> getEnsClasse()     { return this.ensClasse;       }
     public List<Lien>   getEnsLiens()      { return this.ensLiens;        }
     public List<Chemin> getEnsChemins()    { return this.ensChemins;      }
     public Classe       getClasse(int id)  { return this.ensClasse.get(id);}

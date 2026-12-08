@@ -41,6 +41,7 @@ public class Controleur
 		try
 		{
 			this.diagramme = new LecteurXML().lire(fichier);
+			this.frame.getPanelParametrage().majArbre();
 			return true;
 		}
 		catch (JDOMException | IOException e)
