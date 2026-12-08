@@ -83,10 +83,13 @@ public class PanelParametrage extends JPanel
 
     public void afficherAttribut(Classe classe)
     {
+        JLabel lblAttributs = new JLabel("        └──  Attributs" );
+        lblAttributs.setFont(lblAttributs.getFont().deriveFont(Font.BOLD));
+        this.panelArbre.add(lblAttributs) ;
         
         for (Attribut attr : classe.getEnsAttribut())
         {
-            JLabel lblAttr = new JLabel("        ├── " + attr.getNomAttribut() + " : " + attr.getRetourAttribut());
+            JLabel lblAttr = new JLabel("                ├── " + attr.getNomAttribut() + " : " + attr.getRetourAttribut());
             // lblAttr.addMouseListener(...);
             this.panelArbre.add(lblAttr);
         }
@@ -95,9 +98,13 @@ public class PanelParametrage extends JPanel
 
     public void afficherMethode(Classe classe)
     {
+        JLabel lblMethode = new JLabel("        └──  Methodes" );
+        lblMethode.setFont(lblMethode.getFont().deriveFont(Font.BOLD));
+        this.panelArbre.add(lblMethode) ;
+
         for (Methode meth : classe.getEnsMethode())
         {
-            JLabel lblAttr = new JLabel("        ├── " + meth.getNomString() + " : " + meth.getNomString());
+            JLabel lblAttr = new JLabel("                ├── " + meth.getNomString() + " : " + meth.getNomString());
             // lblAttr.addMouseListener(...);
             this.panelArbre.add(lblAttr);
         }
