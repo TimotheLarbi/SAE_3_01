@@ -32,7 +32,7 @@ public class Frame extends JFrame
 
 		this.setJMenuBar(this.creerMenuBar());
 
-		this.add(new PanelArbre(this), BorderLayout.WEST);
+		this.add(new PanelParametrage(this), BorderLayout.WEST);
 		this.add(new PanelGraphique(this), BorderLayout.CENTER);
 	}
 
