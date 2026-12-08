@@ -1,7 +1,6 @@
 package IHM;
 
 import Controleur.Controleur;
-import IHM.PanelParametrage;
 
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -9,7 +8,6 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 import java.io.File;
 
@@ -68,19 +66,20 @@ public class Frame extends JFrame
 
 		JMenuItem menuEnrFichier = new JMenuItem("Enregistrer");
 		menuEnrFichier.setMnemonic('E');
-		menuEnrFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, KeyEvent.CTRL_DOWN_MASK));
+		menuEnrFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK));
 		menuFichier.add(menuEnrFichier);
 		
 		JMenuItem menuEnrSousFichier = new JMenuItem("Enregistrer sous...");
-		menuEnrSousFichier.setMnemonic('S');
-		menuEnrSousFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK));
+		menuEnrSousFichier.setMnemonic('E');
+		menuEnrSousFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
 		menuFichier.add(menuEnrSousFichier);
 
 		menuBar.add(menuFichier);
 
 		// Menu Edition
 		JMenu menuEdition = new JMenu("Édition");
-		menuEdition.setMnemonic('E');
+		menuEdition.setMnemonic(KeyEvent.VK_E);
+		menuEdition.setDisplayedMnemonicIndex(0);
 		menuEdition.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
 		JMenuItem menuEditAnnuler = new JMenuItem("Annuler");
@@ -90,19 +89,20 @@ public class Frame extends JFrame
 
 		JMenuItem menuEditRefaire = new JMenuItem("Refaire");
 		menuEditRefaire.setMnemonic('R');
-		menuEditRefaire.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, KeyEvent.CTRL_DOWN_MASK));
+		menuEditRefaire.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
 		menuEdition.add(menuEditRefaire);
 
 		menuBar.add(menuEdition);
 
 		// Menu Aide
 		JMenu menuAide = new JMenu("Aide");
-		menuAide.setMnemonic('H');
+		menuAide.setMnemonic('A');
 		menuAide.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
 		JMenuItem menuDoc = new JMenuItem("Documentation");
 		menuDoc.setMnemonic('D');
 		menuDoc.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_D, KeyEvent.CTRL_DOWN_MASK));
+		menuAide.add(menuDoc);
 
 		menuBar.add(menuAide);
 
