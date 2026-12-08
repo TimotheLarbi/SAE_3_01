@@ -55,15 +55,22 @@ public class Controleur
 	{
 		this.diagramme.ajouterClasse(new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
 	}
-	public void ajouterClasse     ( Classe c )              { this.diagramme.ajouterClasse(c) ;}
-	public void ajouterMethode    ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
-	public void ajouterAttribut   ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
-	public void ajouterLien       () { }
+	public void   ajouterClasse     ( Classe c )              { this.diagramme.ajouterClasse(c) ;}
+	public void   ajouterMethode    ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
+	public void   ajouterAttribut   ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
+	public void   ajouterLien       () { }
 
-	public void supprimerClasse   ( Classe c )              { this.diagramme.supprimerClasse(c) ;}
-	public void supprimerMethode  ( Classe c , Methode m )  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
-	public void supprimerAttribut ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
-	public void supprimerLien     ( Lien l ) { }
+	public void   supprimerClasse  ( Classe c )              { this.diagramme.supprimerClasse(c) ;}
+	public void   supprimerMethode ( Classe c , Methode m )  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
+	public void   supprimerAttribut( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
+	public void   supprimerLien    ( Lien l ) { }
+	public int    getNbClasse      ()                        { return this.diagramme.getEnsClasse().size();                   }
+	public String getNomClasse     (int indice)              { return this.diagramme.getClasse(indice).getNom();              }
+	public int    getXClasse       (int indice)              { return this.diagramme.getClasse(indice).getX();                }
+	public int    getYClasse       (int indice)              { return this.diagramme.getClasse(indice).getY();                }
+	public int    getLargeurClasse (int indice)              { return this.diagramme.getClasse(indice).getLargeur();          }
+	public int    getHauteurClasse (int indice)              { return this.diagramme.getClasse(indice).getHauteur();          }
+	public void   setLargeurClasse (int indice, int largeur) { this.diagramme.getClasse(indice).setDimensions(largeur);       }
 
 	public void deplacerClass ( Classe c , int x , int y )
 	{
@@ -90,6 +97,88 @@ public class Controleur
 		}
 		return arbre;
 	}
+
+	public String getStereotypeClasse(int indice)
+	{
+		String stereotype = this.diagramme.getClasse(indice).getStereotype();
+
+		if(stereotype == null)
+			return "";
+
+		return stereotype;
+	}
+
+	public List<String> getLignesAttributs(int indice)
+	{
+		Classe       classe    = this.diagramme.getClasse(indice);
+		List<String> lignes    = new ArrayList<String>();
+		boolean      incomplet = false;
+
+		for(int cpt = 0; cpt < classe.getNbAttribut(); cpt++)
+		{
+			Attribut attribut = classe.getAttribut(cpt);
+
+			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+				lignes.add(this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut());
+			else
+				incomplet = true;
+		}
+
+		if(incomplet)
+			lignes.add("...");
+
+		return lignes;
+	}
+
+	public List<String> getLignesMethodes(int indice)
+	{
+		Classe       classe    = this.diagramme.getClasse(indice);
+		List<String> lignes    = new ArrayList<String>();
+		boolean      incomplet = false;
+
+		for(int cpt = 0; cpt < classe.getNbMethode(); cpt++)
+		{
+			Methode methode = classe.getMethode(cpt);
+
+			if(classe.getAfficherMethodes() && methode.estVisible())
+			{
+				String ligne = this.symbole(methode.getVisibiliteMethode()) + " " + methode.getNomString() + "(";
+
+				for(int i = 0; i < methode.getNbParametre(); i++)
+				{
+					if(i > 0)
+						ligne += ", ";
+
+					ligne += methode.getParametreMethode()[i];
+				}
+
+				ligne += ")";
+
+				if(methode.getRetourMethode() != null)
+					ligne += " : " + methode.getRetourMethode();
+
+				lignes.add(ligne);
+			}
+			else
+				incomplet = true;
+		}
+
+		if(incomplet)
+			lignes.add("...");
+
+		return lignes;
+	}
+
+	private String symbole(String visibilite)
+	{
+		if(visibilite == null)           return "+";
+		if(visibilite.equals("private")) return "-";
+		if(visibilite.equals("protege")) return "#";
+		if(visibilite.equals("package")) return "~";
+
+		return "+";
+	}
+
 	
 	public static void main(String[] args)
 	{

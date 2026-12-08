@@ -6,10 +6,10 @@ import javax.swing.JPanel;
 
 public class PanelGraphique extends JPanel
 {
-	private Frame          frameMere;
-	private PanelDiagramme panelDiagramme;
-	private PanelOptions   panelOptions;
-	private PanelOutils    panelOutils;
+	private Frame             frameMere;
+	private PanelDiagramme    panelDiagramme;
+	private PanelModification panelModification;
+	private PanelOutils       panelOutils;
 
 	public PanelGraphique(Frame frameMere)
 	{
@@ -17,20 +17,25 @@ public class PanelGraphique extends JPanel
 
 		this.setLayout(new BorderLayout());
 
-		this.panelDiagramme = new PanelDiagramme(frameMere);
-		this.panelOptions   = new PanelOptions  (frameMere);
-		this.panelOutils    = new PanelOutils   (frameMere);
+		this.panelDiagramme    = new PanelDiagramme   (frameMere);
+		this.panelModification = new PanelModification(frameMere);
+		this.panelOutils       = new PanelOutils      (frameMere);
 
 		JPanel panelCentre = new JPanel(new BorderLayout());
 
 		panelCentre.add(this.panelDiagramme, BorderLayout.CENTER);
 		panelCentre.add(this.panelOutils   , BorderLayout.SOUTH );
 
-		this.add(panelCentre      , BorderLayout.CENTER);
-		this.add(this.panelOptions, BorderLayout.EAST  );
+		this.add(panelCentre            , BorderLayout.CENTER);
+		this.add(this.panelModification , BorderLayout.EAST  );
 	}
 
-	public PanelDiagramme getPanelDiagramme() { return this.panelDiagramme; }
-	public PanelOptions   getPanelOptions  () { return this.panelOptions;   }
-	public PanelOutils    getPanelOutils   () { return this.panelOutils;    }
+	public void actualiser()
+	{
+		this.panelDiagramme.actualiser();
+	}
+
+	public PanelDiagramme    getPanelDiagramme   () { return this.panelDiagramme;    }
+	public PanelModification getPanelModification() { return this.panelModification; }
+	public PanelOutils       getPanelOutils      () { return this.panelOutils;       }
 }
