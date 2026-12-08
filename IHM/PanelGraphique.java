@@ -10,7 +10,7 @@ public class PanelGraphique extends JPanel implements ActionListener
 {
 	private Frame          frameMere;
 	private PanelDiagramme panelDiagramme;
-	private PanelModification   panelOptions;
+	private PanelModification   panelModification;
 	private PanelOutils    panelOutils;
 
 	private JButton ouvrePanelOutil;
@@ -21,9 +21,9 @@ public class PanelGraphique extends JPanel implements ActionListener
 
 		this.setLayout(new BorderLayout());
 
-		this.panelDiagramme = new PanelDiagramme(frameMere);
-		this.panelOptions   = new PanelModification  (frameMere);
-		this.panelOutils    = new PanelOutils   (frameMere,-1);
+		this.panelDiagramme    = new PanelDiagramme(frameMere);
+		this.panelModification = new PanelModification  (frameMere);
+		this.panelOutils       = new PanelOutils   (frameMere);
 
 		JPanel panelCentre = new JPanel(new BorderLayout());
 
@@ -37,19 +37,24 @@ public class PanelGraphique extends JPanel implements ActionListener
 		
 
 		this.add(panelCentre      , BorderLayout.CENTER);
-		this.add(this.panelOptions, BorderLayout.EAST  );
+		this.add(this.panelModification, BorderLayout.EAST  );
 	}
 
-	public PanelDiagramme getPanelDiagramme() { return this.panelDiagramme; }
-	public PanelModification   getPanelOptions  () { return this.panelOptions;   }
-	public PanelOutils    getPanelOutils   () { return this.panelOutils;    }
+	public PanelDiagramme    getPanelDiagramme   () { return this.panelDiagramme;    }
+	public PanelModification getPanelModification() { return this.panelModification; }
+	public PanelOutils       getPanelOutils      () { return this.panelOutils;       }
+
+	public void actualiser()
+	{
+		this.panelDiagramme.actualiser();
+	}
 
 
 	public void actionPerformed(ActionEvent e)
 	{
 		if (e.getSource() == this.ouvrePanelOutil)
 		{
-			this.panelOutils = new PanelOutils(this.frameMere, 0);
+			this.panelOutils = new PanelOutils(this.frameMere);
 			this.add(this.panelOutils, BorderLayout.EAST);
 			this.repaint();
 		}

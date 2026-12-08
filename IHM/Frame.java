@@ -19,6 +19,7 @@ import java.awt.event.KeyEvent;
 public class Frame extends JFrame
 {
 	private Controleur ctrl;
+	private PanelGraphique panelGraphique;
 
 	public Frame(Controleur ctrl)
 	{
@@ -30,12 +31,13 @@ public class Frame extends JFrame
 		this.setLocationRelativeTo(null);
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		
 
 		this.setJMenuBar(this.creerMenuBar());
 
 		this.add(new PanelParametrage(this), BorderLayout.WEST);
-		this.add(new PanelGraphique(this), BorderLayout.CENTER);
+
+		this.panelGraphique = new PanelGraphique(this);
+		this.add(this.panelGraphique, BorderLayout.CENTER);
 
 		this.setVisible(true);
 	}
@@ -119,8 +121,9 @@ public class Frame extends JFrame
 		if (resultat == JFileChooser.APPROVE_OPTION)
 		{
 			File fichierSelectionne = fileChooser.getSelectedFile();
-			
-			this.ctrl.chargerDiagramme(fichierSelectionne);
+
+			if(this.ctrl.chargerDiagramme(fichierSelectionne))
+				this.panelGraphique.actualiser();
 		}
 	}
 
