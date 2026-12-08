@@ -23,13 +23,12 @@ public class Frame extends JFrame
 
 	private PanelParametrage panelParametrage;
 
-
 	public Frame(Controleur ctrl)
 	{
 		this.ctrl = ctrl;
 
 		this.setTitle("FrameUML");
-		this.setSize(900, 600);
+		this.setSize(1100, 600);
 		this.setMinimumSize(new Dimension(600, 300));
 		this.setLocationRelativeTo(null);
 
@@ -39,7 +38,6 @@ public class Frame extends JFrame
 
 		this.panelParametrage = new PanelParametrage(this);
 		this.panelGraphique   = new PanelGraphique(this);
-
 
 		this.add(this.panelParametrage , BorderLayout.WEST);
 		this.add(this.panelGraphique , BorderLayout.CENTER );
@@ -127,9 +125,9 @@ public class Frame extends JFrame
 		if (resultat == JFileChooser.APPROVE_OPTION)
 		{
 			File fichierSelectionne = fileChooser.getSelectedFile();
-
-			if(this.ctrl.chargerDiagramme(fichierSelectionne))
-				this.panelGraphique.actualiser();
+			
+			this.ctrl.chargerDiagramme(fichierSelectionne);
+			this.setTitle("FrameUML - " + fichierSelectionne.getName());
 		}
 	}
 
