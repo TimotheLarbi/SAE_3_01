@@ -1,0 +1,19 @@
+# Fichiers compilés Java
+bin/
+*.class
+*.jar
+
+# Documentation générée
+doc/
+
+# Configuration des IDE
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
