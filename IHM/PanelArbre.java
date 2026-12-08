@@ -1,4 +1,4 @@
-package IHM;
+package SAE_3_01.IHM;
 
 import java.util.List;
 
@@ -6,7 +6,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
-import controleur.Controleur;
+import SAE_3_01.controleur.Controleur;
 
 import javax.swing.JLabel;
 

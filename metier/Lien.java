@@ -1,4 +1,4 @@
-package metier;
+package SAE_3_01.metier;
 
 public record Lien(EnumTypeLien type, Class source, Class cible, EnumSens sens, String multSource, String multCible, String roleSource, String roleCible, Class classeAssociation)
 {
