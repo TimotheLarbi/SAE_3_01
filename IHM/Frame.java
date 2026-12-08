@@ -19,6 +19,10 @@ import java.awt.event.KeyEvent;
 public class Frame extends JFrame
 {
 	private Controleur ctrl;
+	private PanelGraphique panelGraphique;
+
+	private PanelParametrage panelParametrage;
+	private PanelGraphique   panelGraphique;
 
 	public Frame(Controleur ctrl)
 	{
@@ -30,15 +34,18 @@ public class Frame extends JFrame
 		this.setLocationRelativeTo(null);
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		
 
 		this.setJMenuBar(this.creerMenuBar());
 
-		this.add(new PanelParametrage(this), BorderLayout.WEST);
-		this.add(new PanelGraphique(this), BorderLayout.CENTER);
+		this.panelParametrage = new PanelParametrage(this);
+		this.panelGraphique   = new PanelGraphique(this);
 
+		this.add(this.panelParametrage , BorderLayout.WEST);
+		this.add(this.panelGraphique , BorderLayout.CENTER );
 		this.setVisible(true);
 	}
+
+	public PanelParametrage getPanelParametrage () { return this.panelParametrage ; }
 
 	private JMenuBar creerMenuBar()
 	{
@@ -120,7 +127,6 @@ public class Frame extends JFrame
 		{
 			File fichierSelectionne = fileChooser.getSelectedFile();
 			
-			this.setTitle("FrameUML - " + fichierSelectionne.getName());
 			this.ctrl.chargerDiagramme(fichierSelectionne);
 		}
 	}
