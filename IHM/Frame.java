@@ -22,7 +22,6 @@ public class Frame extends JFrame
 	private PanelGraphique panelGraphique;
 
 	private PanelParametrage panelParametrage;
-	private PanelGraphique   panelGraphique;
 
 	public Frame(Controleur ctrl)
 	{

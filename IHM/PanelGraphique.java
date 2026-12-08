@@ -18,7 +18,7 @@ public class PanelGraphique extends JPanel
 		this.setLayout(new BorderLayout());
 
 		this.panelDiagramme    = new PanelDiagramme   (frameMere);
-		this.panelModification = new PanelModification(frameMere);
+		this.panelModification = new PanelModification(frameMere, -1);
 		this.panelOutils       = new PanelOutils      (frameMere);
 
 		JPanel panelCentre = new JPanel(new BorderLayout());

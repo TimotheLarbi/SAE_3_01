@@ -24,7 +24,7 @@ public class PanelParametrage extends JPanel
         this.setLayout(new BorderLayout());
         this.setPreferredSize(new Dimension(280, 0));
 
-        this.add(this.panelNord()           , BorderLayout.NORTH);
+        this.add(this.panelNord()  , BorderLayout.NORTH );
         this.add(this.panelMilieu(), BorderLayout.CENTER);
 
         this.setVisible(true);
@@ -33,7 +33,7 @@ public class PanelParametrage extends JPanel
     public JPanel panelNord()
     {
         JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setLayout(new GridLayout(2, 1));
         panel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
         this.txtNomCadre   = new JLabel ("Explorateur du diagramme");
@@ -41,10 +41,13 @@ public class PanelParametrage extends JPanel
         this.btnModifier   = new JButton("Modifier");
         this.btnActualiser = new JButton("Actualiser");
 
+        JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        panelBoutons.add(this.btnAjouter);
+        panelBoutons.add(this.btnModifier);
+        panelBoutons.add(this.btnActualiser);
+
         panel.add(this.txtNomCadre);
-        panel.add(this.btnAjouter);
-        panel.add(this.btnModifier);
-        panel.add(this.btnActualiser);
+        panel.add(panelBoutons);
 
         return panel;
     }
