@@ -8,11 +8,11 @@ import org.jdom2.JDOMException;
 import metier.* ;
 import metier.Class;
 
-public class Controleur 
+public class controleur 
 {
     private Diagramme diagramme;
 
-	public Controleur()
+	public controleur()
 	{
 		
 	}
@@ -76,6 +76,6 @@ public class Controleur
 	
 	public static void main(String[] args)
 	{
-		new Controleur();
+		new controleur();
 	}
 }
