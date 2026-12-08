@@ -127,6 +127,7 @@ public class Frame extends JFrame
 			File fichierSelectionne = fileChooser.getSelectedFile();
 			
 			this.ctrl.chargerDiagramme(fichierSelectionne);
+			this.panelGraphique.actualiser();
 			this.setTitle("FrameUML - " + fichierSelectionne.getName());
 		}
 	}
