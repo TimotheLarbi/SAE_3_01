@@ -6,11 +6,11 @@ import java.awt.Dimension;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 
-public class PanelOptions extends JPanel
+public class PanelModification extends JPanel
 {
 	private Frame frameMere;
 
-	public PanelOptions(Frame frameMere)
+	public PanelModification(Frame frameMere)
 	{
 		this.frameMere = frameMere;
 

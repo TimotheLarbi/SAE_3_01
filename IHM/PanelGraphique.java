@@ -8,7 +8,7 @@ public class PanelGraphique extends JPanel
 {
 	private Frame          frameMere;
 	private PanelDiagramme panelDiagramme;
-	private PanelOptions   panelOptions;
+	private PanelModification   panelOptions;
 	private PanelOutils    panelOutils;
 
 	public PanelGraphique(Frame frameMere)
@@ -18,7 +18,7 @@ public class PanelGraphique extends JPanel
 		this.setLayout(new BorderLayout());
 
 		this.panelDiagramme = new PanelDiagramme(frameMere);
-		this.panelOptions   = new PanelOptions  (frameMere);
+		this.panelOptions   = new PanelModification  (frameMere);
 		this.panelOutils    = new PanelOutils   (frameMere);
 
 		JPanel panelCentre = new JPanel(new BorderLayout());
@@ -31,6 +31,6 @@ public class PanelGraphique extends JPanel
 	}
 
 	public PanelDiagramme getPanelDiagramme() { return this.panelDiagramme; }
-	public PanelOptions   getPanelOptions  () { return this.panelOptions;   }
+	public PanelModification   getPanelOptions  () { return this.panelOptions;   }
 	public PanelOutils    getPanelOutils   () { return this.panelOutils;    }
 }
