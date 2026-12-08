@@ -1,4 +1,4 @@
-package metier;
+package SAE_3_01.metier;
 
 public class Attribut 
 {
