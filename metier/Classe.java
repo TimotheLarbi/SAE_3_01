@@ -44,6 +44,8 @@ public class Classe
 	public int      getHauteur()            { return Classe.hauteur;            }
 	public boolean  getAfficherAttributs()  { return this.afficherAttributs;    }
 	public boolean  getAfficherMethodes()   { return this.afficherMethodes;     }
+	public ArrayList<Methode>  getEnsMethode () { return this.methode ; }
+	public ArrayList<Attribut> getEnsAttribut () { return this.attribut ; }
 	public Methode  getMethode (int indice) { return this.methode .get(indice); }
 	public Attribut getAttribut(int indice) { return this.attribut.get(indice); }
 	public int      getNbMethode()          { return this.methode .size();      }
