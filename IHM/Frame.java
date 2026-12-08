@@ -25,7 +25,7 @@ public class Frame extends JFrame
 		this.ctrl = ctrl;
 
 		this.setTitle("FrameUML");
-		this.setSize(900, 600);
+		this.setSize(1100, 600);
 		this.setMinimumSize(new Dimension(600, 300));
 		this.setLocationRelativeTo(null);
 
@@ -120,6 +120,7 @@ public class Frame extends JFrame
 		{
 			File fichierSelectionne = fileChooser.getSelectedFile();
 			
+			this.setTitle("FrameUML - " + fichierSelectionne.getName());
 			this.ctrl.chargerDiagramme(fichierSelectionne);
 		}
 	}
