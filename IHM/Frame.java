@@ -7,11 +7,13 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
+import javax.swing.UIManager;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JSplitPane;
 
 import java.io.File;
-
+import java.util.Locale;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -123,7 +125,7 @@ public class Frame extends JFrame
 
 	private void ouvrirFichier()
 	{
-		JFileChooser fileChooser = new JFileChooser(".");
+		JFileChooser fileChooser = new JFileChooser("./data");
 		fileChooser.setDialogTitle("Ouvrir un diagramme UML");
 
 		int resultat = fileChooser.showOpenDialog(this);
