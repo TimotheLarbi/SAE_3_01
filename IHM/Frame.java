@@ -7,15 +7,12 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
-import javax.swing.UIManager;
-import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JSplitPane;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import java.io.File;
-import java.util.Locale;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -36,7 +33,14 @@ public class Frame extends JFrame
 		this.setMinimumSize(new Dimension(600, 300));
 		this.setLocationRelativeTo(null);
 
-		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+		this.addWindowListener(new java.awt.event.WindowAdapter()
+		{
+			public void windowClosing(java.awt.event.WindowEvent e)
+			{
+				fermerFenetre();
+			}
+		});
 
 		this.setJMenuBar(this.creerMenuBar());
 
@@ -236,6 +240,26 @@ public class Frame extends JFrame
 
 	private void fermerFenetre()
 	{
+		if(this.ctrl.estFichierModifie() == false)
+		{
+			Object[] options = {"Enregistrer et quitter", "Annuler", "Ne pas enregistrer" };
+			int choix = JOptionPane.showOptionDialog(
+					this, 
+					"Le fichier " + this.ctrl.getFichierCourant().getName() + " contient des modifications non enregistré \n\n" +
+					"Voulez vous enregistrer avant de quitter ?", 
+					"Veuillez confirmez...", 
+					JOptionPane.DEFAULT_OPTION, 
+					JOptionPane.QUESTION_MESSAGE,
+					null, options, options[0]
+				);
+			
+				switch(choix)
+				{
+					case 0  -> this.enregistrerFichier();
+					case 2  -> { }
+					default -> { return; }
+				}
+		}
 		this.dispose();
 	}
 

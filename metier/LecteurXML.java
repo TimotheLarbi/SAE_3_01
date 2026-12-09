@@ -200,7 +200,7 @@ public class LecteurXML
 		finally
 		{
 			Files.deleteIfExists(fichierTemporaire);
-			this.ctrl.setModifie(false);
+			this.ctrl.setFichierModifie(false);
 		}
 	}
 

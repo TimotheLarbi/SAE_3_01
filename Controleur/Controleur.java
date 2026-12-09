@@ -18,7 +18,7 @@ public class Controleur
 	private LecteurXML lecteur;
 
 	private File    fichierCourant;
-	private boolean modifie;
+	private boolean fichierModifie;
 
 	public Controleur()
 	{
@@ -31,8 +31,8 @@ public class Controleur
 	 *  Guetters
 	 *-----------------*/
 
-	public Diagramme getDiagramme() { return this.diagramme; }
-	public boolean   estModifie  () { return this.modifie;   }
+	public Diagramme getDiagramme     () { return this.diagramme; }
+	public boolean   estFichierModifie() { return this.fichierModifie;   }
 
 	/*------------------*
 	 * Setters
@@ -49,6 +49,7 @@ public class Controleur
 		{
 			this.diagramme = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
+			System.out.println("fichier ouvert");
 			this.frame.getPanelParametrage().majArbre();
 		}
 		catch (JDOMException e)
@@ -96,7 +97,7 @@ public class Controleur
 	public int    getLargeurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getLargeur();             }
 	public int    getHauteurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getHauteur();             }
 	public boolean getEstAbstraiteClasse(int indice)                        { return this.diagramme.getClasse(indice).getEstAbstraite();        }
-  public void   setModifie         (boolean val)                          { this.modifie = val;                                               }
+    public void   setFichierModifie     (boolean val)                          { this.fichierModifie = val;                                        }
 	public void   setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 
 	public void deplacerClass ( Classe c , int x , int y )
