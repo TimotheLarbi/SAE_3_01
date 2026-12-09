@@ -30,12 +30,18 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final double ANGLE_POINTE = Math.PI / 6;
 
     private Controleur ctrl;
-	private double decalageX;
-	private double decalageY;
-	private double zoom = 1.0;
-	private int dernierX;
-	private int dernierY;
-	private boolean deplacementEnCours;
+	private double     decalageX;
+	private double     decalageY;
+	private double     zoom = 1.0;
+	private int        dernierX;
+	private int        dernierY;
+	private boolean    deplacementEnCours;
+	private boolean    modeSelection;
+	private int        indiceDeplace;
+	private int        ecartX;
+	private int        ecartY;
+	private int        departX;
+	private int        departY;
 
 	public PanelDiagramme(Frame frameMere)
 	{
@@ -44,36 +50,97 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.setBackground(Color.WHITE);
         this.addMouseListener(this);
         this.addMouseMotionListener(this);
+		this.modeSelection = true;
+		this.indiceDeplace = -1;
 		this.addMouseWheelListener(this);
 	}
 
-    public void mousePressed(MouseEvent e)
+        public void mousePressed(MouseEvent e)
     {
         if(e.getButton() != MouseEvent.BUTTON1) return;
 
-        this.dernierX = e.getX();
-        this.dernierY = e.getY();
-        this.deplacementEnCours = true;
-        this.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if(this.modeSelection)
+        {
+            int xSouris = (int) Math.round((e.getX() - this.decalageX) / this.zoom);
+            int ySouris = (int) Math.round((e.getY() - this.decalageY) / this.zoom);
+
+            this.indiceDeplace = this.classeSous(xSouris, ySouris);
+
+            if(this.indiceDeplace != -1)
+            {
+                this.ecartX  = xSouris - this.ctrl.getXClasse(this.indiceDeplace);
+                this.ecartY  = ySouris - this.ctrl.getYClasse(this.indiceDeplace);
+                this.departX = this.ctrl.getXClasse(this.indiceDeplace);
+                this.departY = this.ctrl.getYClasse(this.indiceDeplace);
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
+            }
+        }
+        else
+        {
+            this.dernierX = e.getX();
+            this.dernierY = e.getY();
+            this.deplacementEnCours = true;
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
     }
 
     public void mouseDragged(MouseEvent e)
     {
-        if(!this.deplacementEnCours) return;
+        if(this.deplacementEnCours)
+        {
+            this.decalageX += e.getX() - this.dernierX;
+            this.decalageY += e.getY() - this.dernierY;
+            this.dernierX   = e.getX();
+            this.dernierY   = e.getY();
+            this.repaint();
+        }
+        else if(this.indiceDeplace != -1)
+        {
+            int x = (int) Math.round((e.getX() - this.decalageX) / this.zoom) - this.ecartX;
+            int y = (int) Math.round((e.getY() - this.decalageY) / this.zoom) - this.ecartY;
 
-        this.decalageX += e.getX() - this.dernierX;
-        this.decalageY += e.getY() - this.dernierY;
-        this.dernierX = e.getX();
-        this.dernierY = e.getY();
-        this.repaint();
+            if(!this.ctrl.deplacerClasse(this.indiceDeplace, x, y))
+            {
+                if(!this.ctrl.deplacerClasse(this.indiceDeplace, x, this.ctrl.getYClasse(this.indiceDeplace)))
+                    this.ctrl.deplacerClasse(this.indiceDeplace, this.ctrl.getXClasse(this.indiceDeplace), y);
+            }
+
+            this.repaint();
+        }
     }
 
     public void mouseReleased(MouseEvent e)
     {
         if(e.getButton() != MouseEvent.BUTTON1) return;
 
+        if(this.indiceDeplace != -1)
+        {
+            int indice = this.indiceDeplace;
+
+            this.indiceDeplace = -1;
+
+            if(this.ctrl.getXClasse(indice) != this.departX || this.ctrl.getYClasse(indice) != this.departY)
+                this.ctrl.empilerDeplacement(indice, this.departX, this.departY);
+
+            this.ctrl.recalculerChemins();
+            this.repaint();
+        }
+
         this.deplacementEnCours = false;
         this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private int classeSous(int x, int y)
+    {
+        for(int cpt = this.ctrl.getNbClasse() - 1; cpt >= 0; cpt--)
+        {
+            int xClasse = this.ctrl.getXClasse(cpt);
+            int yClasse = this.ctrl.getYClasse(cpt);
+
+            if(x >= xClasse && x <= xClasse + this.ctrl.getLargeurClasse(cpt) && y >= yClasse && y <= yClasse + this.ctrl.getHauteurClasse(cpt))
+                return cpt;
+        }
+        return -1;
     }
 
     public void mouseClicked(MouseEvent e) {}
@@ -128,8 +195,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         g2.translate(this.decalageX, this.decalageY);
         g2.scale(this.zoom, this.zoom);
 
-		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
-			this.dessinerChemin(g2, cpt);
+        for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+            this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
@@ -181,6 +248,11 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
 		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
+    }
+
+	public void setModeSelection(boolean modeSelection)
+    {
+        this.modeSelection = modeSelection;
     }
 
 	private String libelleAbstrait(int indice)
