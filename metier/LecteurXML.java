@@ -1,5 +1,7 @@
 package metier;
 
+import Controleur.Controleur;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -21,6 +23,12 @@ import org.jdom2.output.XMLOutputter;
 
 public class LecteurXML
 {
+	private Controleur ctrl;
+
+	public LecteurXML(Controleur ctrl)
+	{
+		this.ctrl = ctrl;
+	}
 	/*--------------------------------------------------------------------------*
 	 * ---------------------------------Lecture---------------------------------*
 	 *--------------------------------------------------------------------------*/
@@ -192,6 +200,7 @@ public class LecteurXML
 		finally
 		{
 			Files.deleteIfExists(fichierTemporaire);
+			this.ctrl.setModifie(false);
 		}
 	}
 

@@ -94,9 +94,25 @@ public class PanelDiagramme extends JPanel
 
 		g2.drawString(nom, x + (largeur - fm.stringWidth(nom)) / 2, yTexte);
 
+		String abstrait = this.libelleAbstrait(indice);
+
+		if(!abstrait.isEmpty())
+		{
+			yTexte += fm.getHeight();
+			g2.drawString(abstrait, x + (largeur - fm.stringWidth(abstrait)) / 2, yTexte);
+		}
+
 		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
 		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
+
+	private String libelleAbstrait(int indice)
+	{
+		if(this.ctrl.getEstAbstraiteClasse(indice))
+			return "{abstract}";
+
+		return "";
+	}
 
 	private void dessinerChemin(Graphics2D g2, int indice)
 	{
@@ -209,7 +225,13 @@ public class PanelDiagramme extends JPanel
 
 	private int hauteurNom(int indice, FontMetrics fm)
 	{
-		int nbLignes = this.libelleStereotype(indice).isEmpty() ? 1 : 2;
+		int nbLignes = 1;
+
+		if(!this.libelleStereotype(indice).isEmpty())
+			nbLignes++;
+
+		if(!this.libelleAbstrait(indice).isEmpty())
+			nbLignes++;
 
 		return nbLignes * fm.getHeight() + 2 * MARGE_HAUT;
 	}

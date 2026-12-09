@@ -15,13 +15,18 @@ public class Controleur
 {
 	private Frame frame;
     private Diagramme diagramme;
+	private LecteurXML lecteur;
 
-	private File fichierCourant;
+	private File    fichierCourant;
+	private boolean modifie;
 
 	public Controleur()
 	{
 		this.diagramme = new Diagramme(null) ;
-		this.frame     = new Frame(this);
+
+		this.frame = new Frame(this);
+		this.lecteur = new LecteurXML(this);
+
 	}
 
 	/*------------------*
@@ -37,14 +42,6 @@ public class Controleur
 	public int                getHauteurClasse    (int indice) { return this.diagramme.getClasse(indice).getHauteur(); }
 	public String             getNomClasse        (int indice) { return this.diagramme.getClasse(indice).getNom();     }
 	public String             getStereotypeClasse (int indice)
-	{
-		String stereotype = this.diagramme.getClasse(indice).getStereotype();
-
-		if(stereotype == null)
-			return "";
-
-		return stereotype;
-	}
 	public List<String>       getLignesAttributs  (int indice)
 	{
 		Classe       classe    = this.diagramme.getClasse(indice);

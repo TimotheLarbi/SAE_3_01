@@ -91,6 +91,14 @@ public class Frame extends JFrame
 		menuEnrSousFichier.addActionListener(e -> this.enregistrerSousFichier());
 		menuFichier.add(menuEnrSousFichier);
 
+		menuFichier.addSeparator();
+
+		JMenuItem menuQuitter = new JMenuItem("Quitter");
+		menuQuitter.setMnemonic('Q');
+		menuQuitter.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, KeyEvent.CTRL_DOWN_MASK));
+		menuQuitter.addActionListener(e -> this.fermerFenetre());
+		menuFichier.add(menuQuitter);
+
 		menuBar.add(menuFichier);
 
 		// Menu Edition
@@ -224,6 +232,11 @@ public class Frame extends JFrame
 	public void modifierClasse(int indiceClasse, String TexteChange)
 	{
 		this.ctrl.modifierClasse(indiceClasse, TexteChange);
+	}
+
+	private void fermerFenetre()
+	{
+		this.dispose();
 	}
 
 	public Controleur getControleur()
