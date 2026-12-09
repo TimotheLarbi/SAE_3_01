@@ -11,7 +11,7 @@ public class Classe
 	private int     x;
 	private int     y;
 	private int     largeur;
-	private static int hauteur  = 50 ;
+	private int     hauteur;
 	private boolean afficherAttributs;
 	private boolean afficherMethodes;
 
@@ -27,6 +27,7 @@ public class Classe
 		this.x                 = x;
 		this.y                 = y;
 		this.largeur           = 0;
+		this.hauteur           = 50;
 		this.afficherAttributs = afficherAttributs;
 		this.afficherMethodes  = afficherMethodes;
 
@@ -34,22 +35,22 @@ public class Classe
 		this.attribut = new ArrayList<Attribut>();
 	}
 
-	public String   getId()                 { return this.id;                   }
-	public String   getNom()                { return this.nom;                  }
-	public String   getStereotype()         { return this.stereotype;           }
-	public boolean  getEstAbstraite()       { return this.estAbstraite;         }
-	public int      getX()                  { return this.x;                    }
-	public int      getY()                  { return this.y;                    }
-	public int      getLargeur()            { return this.largeur;              }
-	public int      getHauteur()            { return Classe.hauteur;            }
-	public boolean  getAfficherAttributs()  { return this.afficherAttributs;    }
-	public boolean  getAfficherMethodes()   { return this.afficherMethodes;     }
-	public ArrayList<Methode>  getEnsMethode () { return this.methode ; }
-	public ArrayList<Attribut> getEnsAttribut () { return this.attribut ; }
-	public Methode  getMethode (int indice) { return this.methode .get(indice); }
-	public Attribut getAttribut(int indice) { return this.attribut.get(indice); }
-	public int      getNbMethode()          { return this.methode .size();      }
-	public int      getNbAttribut()         { return this.attribut.size();      }
+	public String              getId()                 { return this.id;                   }
+	public String              getNom()                { return this.nom;                  }
+	public String              getStereotype()         { return this.stereotype;           }
+	public boolean             getEstAbstraite()       { return this.estAbstraite;         }
+	public int                 getX()                  { return this.x;                    }
+	public int                 getY()                  { return this.y;                    }
+	public int                 getLargeur()            { return this.largeur;              }
+	public int                 getHauteur()            { return Classe.hauteur;            }
+	public boolean             getAfficherAttributs()  { return this.afficherAttributs;    }
+	public boolean             getAfficherMethodes()   { return this.afficherMethodes;     }
+	public ArrayList<Methode>  getEnsMethode()         { return this.methode;              }
+	public ArrayList<Attribut> getEnsAttribut()        { return this.attribut;             }
+	public Methode             getMethode (int indice) { return this.methode .get(indice); }
+	public Attribut            getAttribut(int indice) { return this.attribut.get(indice); }
+	public int                 getNbMethode()          { return this.methode .size();      }
+	public int                 getNbAttribut()         { return this.attribut.size();      }
 
 	public void setX(int x) { this.x = x; }
 	public void setY(int y) { this.y = y; }
