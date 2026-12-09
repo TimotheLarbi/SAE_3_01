@@ -98,14 +98,22 @@ public class PanelParametrage extends JPanel implements ActionListener
         JLabel lblAttributs = new JLabel("        └──  Attributs" );
         lblAttributs.setFont(lblAttributs.getFont().deriveFont(Font.BOLD));
         this.panelArbre.add(lblAttributs) ;
-        
-        for (Attribut attr : classe.getEnsAttribut())
+
+         for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
         {
-            JLabel lblAttr = new JLabel("                ├── " + attr.getNomAttribut() + " : " + attr.getRetourAttribut());
+            JLabel lblAttr ;
+            if ( cpt == classe.getNbAttribut() -1 )
+            {
+                 lblAttr = new JLabel("                └── " + classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
+            }
+            else 
+            {
+                 lblAttr = new JLabel("                ├── " +classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
+            }
+            
             // lblAttr.addMouseListener(...);
             this.panelArbre.add(lblAttr);
         }
-
     }
 
     public void afficherMethode(Classe classe)
@@ -114,11 +122,20 @@ public class PanelParametrage extends JPanel implements ActionListener
         lblMethode.setFont(lblMethode.getFont().deriveFont(Font.BOLD));
         this.panelArbre.add(lblMethode) ;
 
-        for (Methode meth : classe.getEnsMethode())
+        for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
         {
-            JLabel lblAttr = new JLabel("                ├── " + meth.getNomString() + " : " + meth.getNomString());
+            JLabel lblMeth ;
+            if ( cpt ==  classe.getNbMethode()-1 )
+            {
+                 lblMeth = new JLabel("                └── " + classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
+            }
+            else 
+            {
+                 lblMeth = new JLabel("                ├── " +classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
+            }
+            
             // lblAttr.addMouseListener(...);
-            this.panelArbre.add(lblAttr);
+            this.panelArbre.add(lblMeth);
         }
     }
 
