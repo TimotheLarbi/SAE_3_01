@@ -11,7 +11,7 @@ public class PanelParametrage extends JPanel implements ActionListener
 {
     public JLabel txtNomCadre;
     public JButton btnAjouter;
-    public JButton btnModifier;
+    public JButton btnSupprimer;
     public JButton btnActualiser;
 
     private Frame frameMere;
@@ -23,7 +23,7 @@ public class PanelParametrage extends JPanel implements ActionListener
         this.frameMere = frameMere;
 
         this.setLayout(new BorderLayout());
-        this.setPreferredSize(new Dimension(280, 0));
+        this.setPreferredSize(new Dimension(350, 0));
 
         this.add(this.panelNord()  , BorderLayout.NORTH );
         this.add(this.panelMilieu(), BorderLayout.CENTER);
@@ -39,7 +39,7 @@ public class PanelParametrage extends JPanel implements ActionListener
 
         this.txtNomCadre   = new JLabel ("Explorateur du diagramme");
         this.btnAjouter    = new JButton("Ajouter");
-        this.btnModifier   = new JButton("Modifier");
+        this.btnSupprimer  = new JButton("Supprimer");
         this.btnActualiser = new JButton("Actualiser");
 
         this.btnAjouter   .addActionListener(this);
@@ -48,7 +48,7 @@ public class PanelParametrage extends JPanel implements ActionListener
 
         JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         panelBoutons.add(this.btnAjouter);
-        panelBoutons.add(this.btnModifier);
+        panelBoutons.add(this.btnSupprimer);
         panelBoutons.add(this.btnActualiser);
 
         panel.add(this.txtNomCadre);
