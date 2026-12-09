@@ -7,7 +7,7 @@ import java.awt.event.*;
 
 import metier.*;
 
-public class PanelParametrage extends JPanel implements ActionListener
+public class PanelParametrage extends JPanel implements ActionListener, MouseListener
 {
     public JLabel txtNomCadre;
     public JButton btnAjouter;
@@ -16,6 +16,7 @@ public class PanelParametrage extends JPanel implements ActionListener
 
     private Frame frameMere;
     private JPanel panelArbre;
+    private Classe classeSelectionnee;
 
 
     public PanelParametrage(Frame frameMere)
@@ -86,7 +87,12 @@ public class PanelParametrage extends JPanel implements ActionListener
         JLabel lblClasse = new JLabel("  └── " + classe.getNom());
 
         lblClasse.setFont(lblClasse.getFont().deriveFont(Font.BOLD));
-        // lblClasse.addMouseListener(...); // Tu pourras le rendre cliquable ici
+        if (classe == this.classeSelectionnee)
+        {
+            lblClasse.setOpaque(true);
+            lblClasse.setBackground(new Color(200, 220, 255));
+        }
+        lblClasse.addMouseListener(this);
         this.panelArbre.add(lblClasse);
 
         this.afficherAttribut(classe);
@@ -97,6 +103,7 @@ public class PanelParametrage extends JPanel implements ActionListener
     {
         JLabel lblAttributs = new JLabel("        └──  Attributs" );
         lblAttributs.setFont(lblAttributs.getFont().deriveFont(Font.BOLD));
+        lblAttributs.addMouseListener(this);
         this.panelArbre.add(lblAttributs) ;
 
          for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
@@ -104,14 +111,14 @@ public class PanelParametrage extends JPanel implements ActionListener
             JLabel lblAttr ;
             if ( cpt == classe.getNbAttribut() -1 )
             {
-                 lblAttr = new JLabel("                └── " + classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
+                lblAttr = new JLabel("                └── " + classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
             }
             else 
             {
-                 lblAttr = new JLabel("                ├── " +classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
+                lblAttr = new JLabel("                ├── " +classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
             }
             
-            // lblAttr.addMouseListener(...);
+            lblAttr.addMouseListener(this);
             this.panelArbre.add(lblAttr);
         }
     }
@@ -120,6 +127,7 @@ public class PanelParametrage extends JPanel implements ActionListener
     {
         JLabel lblMethode = new JLabel("        └──  Methodes" );
         lblMethode.setFont(lblMethode.getFont().deriveFont(Font.BOLD));
+        lblMethode.addMouseListener(this);
         this.panelArbre.add(lblMethode) ;
 
         for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
@@ -127,14 +135,14 @@ public class PanelParametrage extends JPanel implements ActionListener
             JLabel lblMeth ;
             if ( cpt ==  classe.getNbMethode()-1 )
             {
-                 lblMeth = new JLabel("                └── " + classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
+                lblMeth = new JLabel("                └── " + classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
             }
             else 
             {
-                 lblMeth = new JLabel("                ├── " +classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
+                lblMeth = new JLabel("                ├── " +classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
             }
             
-            // lblAttr.addMouseListener(...);
+            lblMeth.addMouseListener(this);
             this.panelArbre.add(lblMeth);
         }
     }
@@ -172,4 +180,28 @@ public class PanelParametrage extends JPanel implements ActionListener
             this.majArbre();
         }
     }
+
+    public void mouseClicked(MouseEvent e)
+    {
+        int indiceClique = this.panelArbre.getComponentZOrder((Component) e.getSource());
+        int indiceDebut = 1;
+
+        for (Classe classe : this.frameMere.getControleur().getDiagramme().getEnsClasse())
+        {
+            int indiceFin = indiceDebut + 3 + classe.getNbAttribut() + classe.getNbMethode();
+
+            if (indiceClique >= indiceDebut && indiceClique < indiceFin)
+            {
+                this.classeSelectionnee = classe;
+                this.majArbre();
+                return;
+            }
+
+            indiceDebut = indiceFin;
+        }
+    }
+    public void mousePressed(MouseEvent e) {}
+    public void mouseReleased(MouseEvent e) {}
+    public void mouseEntered(MouseEvent e) {}
+    public void mouseExited(MouseEvent e) {}
 }
