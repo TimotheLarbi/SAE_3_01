@@ -23,110 +23,25 @@ public class Controleur
 	public Controleur()
 	{
 		this.diagramme = new Diagramme(null) ;
+
 		this.frame = new Frame(this);
 		this.lecteur = new LecteurXML(this);
+
 	}
 
 	/*------------------*
 	 *  Guetters
 	 *-----------------*/
 
-	public Diagramme getDiagramme     () { return this.diagramme; }
-	public boolean   estFichierModifie() { return this.fichierModifie;   }
-
-	/*------------------*
-	 * Setters
-	 *-----------------*/
-
-	public void setDiagramme(Diagramme diagramme)
-	{
-		this.diagramme = diagramme;
-	}
-	
-	public void chargerDiagramme(File fichier) throws IOException
-	{
-		try
-		{
-			this.diagramme = this.lecteur.lire(fichier);
-			this.fichierCourant = fichier;
-			System.out.println("fichier ouvert");
-			this.frame.getPanelParametrage().majArbre();
-		}
-		catch (JDOMException e)
-		{
-			throw new IOException("Le fichier ne contient pas un diagramme UML valide : \n" + e.getMessage(), e);
-		}
-	}
-
-	public File getFichierCourant()
-	{
-		return this.fichierCourant;
-	}
-
-	public void enregistrerDiagramme() throws IOException
-	{
-		if (this.fichierCourant == null)
-			throw new IOException("Aucun fichier courant.");
-
-		this.lecteur.ecrire(this.diagramme, this.fichierCourant);
-	}
-
-	public void enregistrerDiagramme(File fichier) throws IOException
-	{
-		this.lecteur.ecrire(this.diagramme, fichier);
-		this.fichierCourant = fichier;
-	}
-
-	public void ajouterClass      (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
-	{
-		this.diagramme.ajouterClasse(new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
-	}
-	public void   ajouterClasse     ( Classe c )              { this.diagramme.ajouterClasse(c) ;}
-	public void   ajouterMethode    ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
-	public void   ajouterAttribut   ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
-	public void   ajouterLien       () { }
-
-	public void   supprimerClasse    ( Classe c )                           { this.diagramme.supprimerClasse(c);                                }
-	public void   supprimerMethode   ( Classe c , Methode m )               { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);     }
-	public void   supprimerAttribut  ( Classe c , Attribut a )              { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);    }
-	public void   supprimerLien      ( Lien l ) { }
-	public int    getNbClasse        ()                                     { return this.diagramme.getEnsClasse().size();                      }
-	public String getNomClasse       (int indice)                           { return this.diagramme.getClasse(indice).getNom();                 }
-	public int    getXClasse         (int indice)                           { return this.diagramme.getClasse(indice).getX();                   }
-	public int    getYClasse         (int indice)                           { return this.diagramme.getClasse(indice).getY();                   }
-	public int    getLargeurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getLargeur();             }
-	public int    getHauteurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getHauteur();             }
-	public boolean getEstAbstraiteClasse(int indice)                        { return this.diagramme.getClasse(indice).getEstAbstraite();        }
-    public void   setFichierModifie     (boolean val)                          { this.fichierModifie = val;                                        }
-	public void   setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
-
-	public void deplacerClass ( Classe c , int x , int y )
-	{
-		c.setX(x);
-		c.setY(y);
-	}
-
-	public List<List<String>> getArbre()
-	{
-		List<List<String>> arbre = new ArrayList<>();
-
-		for (Classe c : this.diagramme.getEnsClasse())
-		{
-			List<String> lignes = new ArrayList<>();
-			lignes.add(c.getNom());
-
-			for (int i = 0 ; i < c.getNbAttribut() ; i++)
-				lignes.add(c.getAttribut(i).getNomAttribut());
-
-			for (int i = 0 ; i < c.getNbMethode() ; i++)
-				lignes.add(c.getMethode(i).getNomString());
-
-			arbre.add(lignes);
-		}
-		return arbre;
-	}
-
-	public String getStereotypeClasse(int indice)
+	public File               getFichierCourant   ()           { return this.fichierCourant;                           }
+	public Diagramme          getDiagramme        ()           { return this.diagramme;                                }
+	public int                getNbClasse         ()           { return this.diagramme.getEnsClasse().size();          }
+	public int                getXClasse          (int indice) { return this.diagramme.getClasse(indice).getX();       }
+	public int                getYClasse          (int indice) { return this.diagramme.getClasse(indice).getY();       }
+	public int                getLargeurClasse    (int indice) { return this.diagramme.getClasse(indice).getLargeur(); }
+	public int                getHauteurClasse    (int indice) { return this.diagramme.getClasse(indice).getHauteur(); }
+	public String             getNomClasse        (int indice) { return this.diagramme.getClasse(indice).getNom();     }
+	public String             getStereotypeClasse (int indice)
 	{
 		String stereotype = this.diagramme.getClasse(indice).getStereotype();
 
@@ -135,8 +50,7 @@ public class Controleur
 
 		return stereotype;
 	}
-
-	public List<String> getLignesAttributs(int indice)
+	public List<String>       getLignesAttributs  (int indice)
 	{
 		Classe       classe    = this.diagramme.getClasse(indice);
 		List<String> lignes    = new ArrayList<String>();
@@ -157,8 +71,7 @@ public class Controleur
 
 		return lignes;
 	}
-
-	public List<String> getLignesMethodes(int indice)
+	public List<String>       getLignesMethodes   (int indice)
 	{
 		Classe       classe    = this.diagramme.getClasse(indice);
 		List<String> lignes    = new ArrayList<String>();
@@ -196,28 +109,27 @@ public class Controleur
 
 		return lignes;
 	}
-
-	private String symbole(String visibilite)
+	public List<List<String>> getArbre            ()
 	{
-		if(visibilite == null)           return "+";
-		if(visibilite.equals("private")) return "-";
-		if(visibilite.equals("protege")) return "#";
-		if(visibilite.equals("package")) return "~";
+		List<List<String>> arbre = new ArrayList<>();
 
-		return "+";
+		for (Classe c : this.diagramme.getEnsClasse())
+		{
+			List<String> lignes = new ArrayList<>();
+			lignes.add(c.getNom());
+
+			for (int i = 0 ; i < c.getNbAttribut() ; i++)
+				lignes.add(c.getAttribut(i).getNomAttribut());
+
+			for (int i = 0 ; i < c.getNbMethode() ; i++)
+				lignes.add(c.getMethode(i).getNomString());
+
+			arbre.add(lignes);
+		}
+		return arbre;
 	}
-
-	public void recalculerChemins()
-	{
-		this.diagramme.recalculerChemins();
-	}
-
-	public int getNbChemin()
-	{
-		return this.diagramme.getEnsChemins().size();
-	}
-
-	public int[][] getPointsChemin(int indice)
+	public int                getNbChemin         ()           { return this.diagramme.getEnsChemins().size();         }
+	public int[][]            getPointsChemin     (int indice)
 	{
 		Chemin  chemin = this.diagramme.getEnsChemins().get(indice);
 		int[][] points = new int[chemin.getNbPoint()][2];
@@ -229,36 +141,98 @@ public class Controleur
 		}
 		return points;
 	}
-
-	public String getTypeLien(int indice)
-	{
-		return this.diagramme.getEnsChemins().get(indice).getLien().type().name();
-	}
-
-	public String getSensLien(int indice)
+	public String             getTypeLien         (int indice) { return this.diagramme.getEnsChemins().get(indice).getLien().type().name(); }
+	public String             getSensLien         (int indice)
 	{
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
 
+	/*------------------*
+	 * Setters
+	 *-----------------*/
+	public void setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
+	public void setDiagramme       (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
+	
+	/*------------------*
+	 * Methodes
+	 *-----------------*/
+
+	public void chargerDiagramme (File fichier) throws IOException
+	{
+		try
+		{
+			this.diagramme      = this.lecteur.lire(fichier);
+			this.fichierCourant = fichier;
+			this.frame.getPanelParametrage().majArbre();
+		}
+		catch (JDOMException e)
+		{
+			throw new IOException("Le fichier ne contient pas un diagramme UML valide : \n" + e.getMessage(), e);
+		}
+	}
+
+	public void enregistrerDiagramme () throws IOException
+	{
+		if (this.fichierCourant == null)
+			throw new IOException("Aucun fichier courant.");
+
+		this.lecteur.ecrire(this.diagramme, this.fichierCourant);
+	}
+	public void enregistrerDiagramme (File fichier) throws IOException
+	{
+		this.lecteur.ecrire(this.diagramme, fichier);
+		this.fichierCourant = fichier;
+	}
+	
+	public void ajouterClasse   (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	{
+		this.diagramme.ajouterClasse(new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
+	}
+	public void ajouterClasse   ( Classe c )              { this.diagramme.ajouterClasse(c) ;                           }
+	public void ajouterMethode  ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m); }
+	public void ajouterAttribut ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a);}
+	public void ajouterLien     ()                        { }
+	
+	public void supprimerClasse   ( Classe c )              { this.diagramme.supprimerClasse(c);                            }
+	public void supprimerMethode  ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m); }
+	public void supprimerAttribut ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);}
+	public void supprimerLien     ( Lien l )                { }
+	
+	public void deplacerClasse ( Classe c , int x , int y )
+	{
+		c.setX(x);
+		c.setY(y);
+	}
+	
+	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
 
 	public void modifierAttritbut(int indiceClasse, int indiceAttribut, String TexteChange )
 	{
-		this.diagramme.getClasse(indiceClasse).modifierAttribut(this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut),
-																TexteChange );
+		this.diagramme.getClasse(indiceClasse).modifierAttribut(this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut),TexteChange );
 	}
-
-	public void modifierMethode(int indiceClasse, int indiceMethode, String TexteChange )
+	public void modifierMethode  (int indiceClasse, int indiceMethode, String TexteChange )
 	{
-		this.diagramme.getClasse(indiceClasse).modifierMethode(	this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode),
-																TexteChange );
+		this.diagramme.getClasse(indiceClasse).modifierMethode(	this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode  ),TexteChange );
 	}
+	public void modifierClasse   (int indiceClasse, String TexteChange) { this.diagramme.getClasse(indiceClasse).setNom(TexteChange); }
 
-	public void modifierClasse(int indiceClasse, String TexteChange)
-	{
-		this.diagramme.getClasse(indiceClasse).setNom(TexteChange);
-	}
-
+	/*------------------*
+	 * String
+	 *-----------------*/
 	
+	private String symbole(String visibilite)
+	{
+		if(visibilite == null)           return "+";
+		if(visibilite.equals("private")) return "-";
+		if(visibilite.equals("protege")) return "#";
+		if(visibilite.equals("package")) return "~";
+
+		return "+";
+	}
+
+	/*------------------*
+	 * Main
+	 *-----------------*/
 	public static void main(String[] args)
 	{
 		new Controleur();
