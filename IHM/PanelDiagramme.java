@@ -7,6 +7,8 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.BasicStroke;
+import java.awt.Stroke;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,9 +17,11 @@ import javax.swing.JPanel;
 
 public class PanelDiagramme extends JPanel
 {
-    private static final int LARGEUR_MIN = 80;
-    private static final int MARGE_TEXTE =  6;
-    private static final int MARGE_HAUT  =  2;
+    private static final int    LARGEUR_MIN  = 80;
+    private static final int    MARGE_TEXTE  =  6;
+    private static final int    MARGE_HAUT   =  2;
+	private static final int    LONG_POINTE  = 12;
+	private static final double ANGLE_POINTE = Math.PI / 6;
 
     private Controleur ctrl;
 
@@ -29,11 +33,16 @@ public class PanelDiagramme extends JPanel
 	}
 
     public void actualiser()
-    {
-        for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
-			this.ctrl.setLargeurClasse(cpt, this.mesurerLargeur(cpt));
-        this.repaint();
-    }
+	{
+		FontMetrics fm = this.getFontMetrics(this.getFont());
+
+		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+			this.ctrl.setDimensionsClasse(cpt, this.mesurerLargeur(cpt, fm), this.mesurerHauteur(cpt, fm));
+
+		this.ctrl.recalculerChemins();
+
+		this.repaint();
+	}
 
     protected void paintComponent(Graphics g)
     {
@@ -43,6 +52,9 @@ public class PanelDiagramme extends JPanel
 
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON     );
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+			this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
@@ -82,9 +94,79 @@ public class PanelDiagramme extends JPanel
 
 		g2.drawString(nom, x + (largeur - fm.stringWidth(nom)) / 2, yTexte);
 
-		this.dessinerLignes(g2, this.lignesAttributs(indice, fm), x + MARGE_TEXTE, yAttributs, fm);
-		this.dessinerLignes(g2, this.lignesMethodes (indice, fm), x + MARGE_TEXTE, yMethodes , fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
+
+	private void dessinerChemin(Graphics2D g2, int indice)
+	{
+		int[][] points = this.ctrl.getPointsChemin(indice);
+
+		if(points.length < 2) return;
+
+		String type  = this.ctrl.getTypeLien(indice);
+		String sens  = this.ctrl.getSensLien(indice);
+		int    fin   = points.length - 1;
+		Stroke plein = g2.getStroke();
+
+		g2.setColor(Color.BLACK);
+
+		if(type.equals("IMPLEMENTATION"))
+			g2.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[] {6, 4}, 0));
+
+		for(int cpt = 0; cpt < fin; cpt++)
+			g2.drawLine(points[cpt][0], points[cpt][1], points[cpt+1][0], points[cpt+1][1]);
+
+		g2.setStroke(plein);
+
+		if(!type.equals("ASSOCIATION"))
+			this.dessinerTriangle(g2, points[fin-1], points[fin]);
+		else
+		{
+			if(sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE"))
+				this.dessinerFleche(g2, points[fin-1], points[fin]);
+
+			if(sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"))
+				this.dessinerFleche(g2, points[1], points[0]);
+		}
+	}
+
+	private int[][] calculerPointe(int[] depart, int[] arrivee)
+	{
+		double angle = Math.atan2(arrivee[1] - depart[1], arrivee[0] - depart[0]);
+
+		int[] xs = new int[3];
+		int[] ys = new int[3];
+
+		xs[0] = arrivee[0];
+		ys[0] = arrivee[1];
+		xs[1] = (int) (arrivee[0] - LONG_POINTE * Math.cos(angle - ANGLE_POINTE));
+		ys[1] = (int) (arrivee[1] - LONG_POINTE * Math.sin(angle - ANGLE_POINTE));
+		xs[2] = (int) (arrivee[0] - LONG_POINTE * Math.cos(angle + ANGLE_POINTE));
+		ys[2] = (int) (arrivee[1] - LONG_POINTE * Math.sin(angle + ANGLE_POINTE));
+
+		return new int[][] {xs, ys};
+	}
+
+	private void dessinerTriangle(Graphics2D g2, int[] depart, int[] arrivee)
+	{
+		int[][] pointe = this.calculerPointe(depart, arrivee);
+
+		g2.setColor(Color.WHITE);
+		g2.fillPolygon(pointe[0], pointe[1], 3);
+
+		g2.setColor(Color.BLACK);
+		g2.drawPolygon(pointe[0], pointe[1], 3);
+	}
+
+	private void dessinerFleche(Graphics2D g2, int[] depart, int[] arrivee)
+	{
+		int[][] pointe = this.calculerPointe(depart, arrivee);
+
+		g2.setColor(Color.BLACK);
+		g2.drawLine(pointe[0][0], pointe[1][0], pointe[0][1], pointe[1][1]);
+		g2.drawLine(pointe[0][0], pointe[1][0], pointe[0][2], pointe[1][2]);
+	}
 
     private void dessinerLignes(Graphics2D g2, List<String> lignes, int x, int yCompartiment, FontMetrics fm)
     {
@@ -97,19 +179,22 @@ public class PanelDiagramme extends JPanel
         }
     }
 
-    private int mesurerLargeur(int indice)
+    private int mesurerLargeur(int indice, FontMetrics fm)
 	{
-		FontMetrics fm = this.getFontMetrics(this.getFont());
-
 		int largeur = Math.max(fm.stringWidth(this.ctrl.getNomClasse(indice)), fm.stringWidth(this.libelleStereotype(indice)));
 
-		for(String ligne : this.lignesAttributs(indice, fm))
+		for(String ligne : this.ctrl.getLignesAttributs(indice))
 			largeur = Math.max(largeur, fm.stringWidth(ligne));
 
-		for(String ligne : this.lignesMethodes(indice, fm))
+		for(String ligne : this.ctrl.getLignesMethodes(indice))
 			largeur = Math.max(largeur, fm.stringWidth(ligne));
 
 		return Math.max(LARGEUR_MIN, largeur + 2 * MARGE_TEXTE);
+	}
+
+	private int mesurerHauteur(int indice, FontMetrics fm)
+	{
+		return this.hauteurNom(indice, fm) + this.hauteurAttributs(indice, fm) + this.hauteurMethodes(indice, fm);
 	}
 
     private String libelleStereotype(int indice)
@@ -129,14 +214,19 @@ public class PanelDiagramme extends JPanel
 		return nbLignes * fm.getHeight() + 2 * MARGE_HAUT;
 	}
 
+	private int hauteurCompartiment(List<String> lignes, FontMetrics fm)
+	{
+		return Math.max(1, lignes.size()) * fm.getHeight() + 2 * MARGE_HAUT;
+	}
+
 	private int hauteurAttributs(int indice, FontMetrics fm)
 	{
-		return (this.ctrl.getHauteurClasse(indice) - this.hauteurNom(indice, fm)) / 2;
+		return this.hauteurCompartiment(this.ctrl.getLignesAttributs(indice), fm);
 	}
 
 	private int hauteurMethodes(int indice, FontMetrics fm)
 	{
-		return this.ctrl.getHauteurClasse(indice) - this.hauteurNom(indice, fm) - this.hauteurAttributs(indice, fm);
+		return this.hauteurCompartiment(this.ctrl.getLignesMethodes(indice), fm);
 	}
 
 	private List<String> lignesAttributs(int indice, FontMetrics fm)
@@ -168,4 +258,5 @@ public class PanelDiagramme extends JPanel
 
 		return affichees;
 	}
+	
 }
