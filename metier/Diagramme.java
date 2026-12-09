@@ -9,6 +9,7 @@ import java.beans.PropertyChangeSupport;
 public class Diagramme 
 {
     private static final int ECART_MIN = 20;
+    private static final int ECART_PLACEMENT = 40;
 
     private String                nom;
     private List<Classe>          ensClasse;
@@ -86,17 +87,76 @@ public class Diagramme
 
     public boolean tropProche(Classe classe, int x, int y)
     {
-        for(Classe autre : this.ensClasse)
+        return this.tropProche(classe, x, y, ECART_MIN, this.ensClasse.size());
+    }
+
+    private boolean tropProche(Classe classe, int x, int y, int ecartMin, int nbClasses)
+    {
+        for(int cpt = 0; cpt < nbClasses; cpt++)
         {
+            Classe autre = this.ensClasse.get(cpt);
+
             if(autre != classe)
             {
                 int ecartH = Math.max(autre.getX() - (x + classe.getLargeur()), x - (autre.getX() + autre.getLargeur()));
                 int ecartV = Math.max(autre.getY() - (y + classe.getHauteur()), y - (autre.getY() + autre.getHauteur()));
 
-                if(ecartH < ECART_MIN && ecartV < ECART_MIN) return true;
+                if(ecartH < ecartMin && ecartV < ecartMin) return true;
             }
         }
         return false;
+    }
+
+    private void ecarterClasses()
+    {
+        for(int cpt = 1; cpt < this.ensClasse.size(); cpt++)
+        {
+            Classe classe = this.ensClasse.get(cpt);
+
+            if(classe.getLargeur() > 0 && this.tropProche(classe, classe.getX(), classe.getY(), ECART_MIN, cpt))
+                this.placerAilleurs(classe, cpt);
+        }
+    }
+
+    private void placerAilleurs(Classe classe, int nbPlacees)
+    {
+        List<Integer> listeX = new ArrayList<Integer>();
+        List<Integer> listeY = new ArrayList<Integer>();
+
+        listeX.add(classe.getX());
+        listeY.add(classe.getY());
+
+        for(int cpt = 0; cpt < nbPlacees; cpt++)
+        {
+            Classe autre = this.ensClasse.get(cpt);
+
+            listeX.add(autre.getX() + autre.getLargeur() + ECART_PLACEMENT);
+            listeX.add(autre.getX() - classe.getLargeur() - ECART_PLACEMENT);
+            listeY.add(autre.getY() + autre.getHauteur() + ECART_PLACEMENT);
+            listeY.add(autre.getY() - classe.getHauteur() - ECART_PLACEMENT);
+        }
+
+        int meilleurX     = classe.getX();
+        int meilleurY     = classe.getY();
+        int meilleurEcart = Integer.MAX_VALUE;
+
+        for(int x : listeX)
+        {
+            for(int y : listeY)
+            {
+                int ecart = Math.abs(x - classe.getX()) + Math.abs(y - classe.getY());
+
+                if(ecart < meilleurEcart && !this.tropProche(classe, x, y, ECART_PLACEMENT, nbPlacees))
+                {
+                    meilleurX     = x;
+                    meilleurY     = y;
+                    meilleurEcart = ecart;
+                }
+            }
+        }
+
+        classe.setX(meilleurX);
+        classe.setY(meilleurY);
     }
 
     public boolean ajouterLien(Lien lien)
@@ -125,6 +185,8 @@ public class Diagramme
 
     public void recalculerChemins()
     {
+        this.ecarterClasses();
+        
         List<Chemin> nouveauxChemins = new ArrayList<Chemin>();
 
         for(Lien lien : this.ensLiens)
@@ -133,6 +195,14 @@ public class Diagramme
 
             chemin.calculer(this.ensClasse, nouveauxChemins);
             nouveauxChemins.add(chemin);
+        }
+
+        for(int cpt = 0; cpt < nouveauxChemins.size(); cpt++)
+        {
+            List<Chemin> autres = new ArrayList<Chemin>(nouveauxChemins);
+
+            autres.remove(cpt);
+            nouveauxChemins.get(cpt).calculer(this.ensClasse, autres);
         }
 
         this.ensChemins = nouveauxChemins;

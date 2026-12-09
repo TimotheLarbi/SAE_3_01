@@ -228,6 +228,7 @@ public class Controleur
 		this.diagramme.getClasse(indiceClasse).setNom(texteChange);
 	}
 
+
 	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
 
 	public void modifierAttritbut(int indiceClasse, int indiceAttribut, String TexteChange )

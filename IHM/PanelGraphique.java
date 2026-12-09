@@ -39,6 +39,11 @@ public class PanelGraphique extends JPanel
 		this.splitDiagrammeOutils.setDividerLocation(0.88);
 	}
 
+	public void centrer()
+	{
+		this.panelDiagramme.centrer();
+	}
+
 	public void actualiser()
 	{
 		this.panelDiagramme.actualiser();
