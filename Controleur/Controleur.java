@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.jdom2.JDOMException;
 
@@ -84,18 +85,19 @@ public class Controleur
 	public void   ajouterAttribut   ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
 	public void   ajouterLien       () { }
 
-	public void   supprimerClasse  ( Classe c )              { this.diagramme.supprimerClasse(c) ;}
-	public void   supprimerMethode ( Classe c , Methode m )  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
-	public void   supprimerAttribut( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
-	public void   supprimerLien    ( Lien l ) { }
-	public int    getNbClasse      ()                        { return this.diagramme.getEnsClasse().size();                   }
-	public String getNomClasse     (int indice)              { return this.diagramme.getClasse(indice).getNom();              }
-	public int    getXClasse       (int indice)              { return this.diagramme.getClasse(indice).getX();                }
-	public int    getYClasse       (int indice)              { return this.diagramme.getClasse(indice).getY();                }
-	public int    getLargeurClasse (int indice)              { return this.diagramme.getClasse(indice).getLargeur();          }
-	public int    getHauteurClasse (int indice)              { return this.diagramme.getClasse(indice).getHauteur();          }
-	public void   setLargeurClasse (int indice, int largeur) { this.diagramme.getClasse(indice).setDimensions(largeur);       }
-	public void   setModifie       (boolean val)             { this.modifie = val;                                            }
+	public void   supprimerClasse    ( Classe c )                           { this.diagramme.supprimerClasse(c);                                }
+	public void   supprimerMethode   ( Classe c , Methode m )               { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);     }
+	public void   supprimerAttribut  ( Classe c , Attribut a )              { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);    }
+	public void   supprimerLien      ( Lien l ) { }
+	public int    getNbClasse        ()                                     { return this.diagramme.getEnsClasse().size();                      }
+	public String getNomClasse       (int indice)                           { return this.diagramme.getClasse(indice).getNom();                 }
+	public int    getXClasse         (int indice)                           { return this.diagramme.getClasse(indice).getX();                   }
+	public int    getYClasse         (int indice)                           { return this.diagramme.getClasse(indice).getY();                   }
+	public int    getLargeurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getLargeur();             }
+	public int    getHauteurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getHauteur();             }
+	public boolean getEstAbstraiteClasse(int indice)                        { return this.diagramme.getClasse(indice).getEstAbstraite();        }
+  public void   setModifie         (boolean val)                          { this.modifie = val;                                               }
+	public void   setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 
 	public void deplacerClass ( Classe c , int x , int y )
 	{

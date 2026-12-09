@@ -7,9 +7,10 @@ public class Chemin
 {
     private static final int MARGE  = 10;
     private static final int PAS    = 10;
-    private static final int ESPACE = 20;
+    private static final int ESPACE = 30;
     private static final int BOUCLE = 20;
-    
+    private static final int ECART  = 10;
+
     private Lien        lien;
     private List<Point> points;
 
@@ -66,6 +67,12 @@ public class Chemin
             if(!libre && autreAxe)
                 libre = this.chercherRoute(source, cible, classes, cheminsDejaCalcules, !horizontalDabord, false);
 
+            if(!libre && ecartH > 0)
+                libre = this.chercherContournement(source, cible, classes, cheminsDejaCalcules, true);
+
+            if(!libre && ecartH > 0)
+                libre = this.chercherContournement(source, cible, classes, cheminsDejaCalcules, false);
+
             if(!libre)
             {
                 if(horizontalDabord)
@@ -86,6 +93,8 @@ public class Chemin
         else
             candidats = this.candidatsVerticaux(source, cible);
 
+        List<Integer> libres = new ArrayList<Integer>();
+
         for(int position : candidats)
         {
             if(horizontal)
@@ -97,11 +106,97 @@ public class Chemin
             boolean cheminCroise    = eviterChemins && this.croiseUnChemin(this.points, chemins);
 
             if(!classeTraversee && !cheminCroise)
+                libres.add(position);
+        }
+
+        if(libres.isEmpty())
+            return false;
+
+        int position = libres.get(0);
+
+        if(eviterChemins)
+            position = this.centreDuGroupe(libres);
+
+        if(horizontal)
+            this.routeHorizontale(source, cible, position, chemins);
+        else
+            this.routeVerticale(source, cible, position, chemins);
+
+        return true;
+    }
+
+    private int centreDuGroupe(List<Integer> libres)
+    {
+        int debut = libres.get(0);
+        int fin   = libres.get(0);
+
+        while(libres.contains(debut - PAS))
+            debut -= PAS;
+
+        while(libres.contains(fin + PAS))
+            fin += PAS;
+
+        return debut + (fin - debut) / PAS / 2 * PAS;
+    }
+
+    private boolean chercherContournement(Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean eviterChemins)
+    {
+        boolean sourceAGauche = source.getX() + source.getLargeur() < cible.getX();
+
+        int xDepart  = sourceAGauche ? source.getX() + source.getLargeur() : source.getX();
+        int xArrivee = sourceAGauche ? cible.getX() : cible.getX() + cible.getLargeur();
+        int saillie  = sourceAGauche ? 2 * MARGE : -2 * MARGE;
+
+        int yDepart  = this.positionAttache(source.getY(), source.getHauteur(), this.compterAttaches(source, true, xDepart,  chemins));
+        int yArrivee = this.positionAttache(cible.getY(),  cible.getHauteur(),  this.compterAttaches(cible,  true, xArrivee, chemins));
+
+        int xMin = Math.min(xDepart, xArrivee);
+        int xMax = Math.max(xDepart, xArrivee);
+
+        List<Integer> couloirs = new ArrayList<Integer>();
+
+        for(Classe classe : classes)
+        {
+            boolean dansLeCouloir = classe.getX() < xMax && classe.getX() + classe.getLargeur() > xMin;
+
+            if(classe != source && classe != cible && dansLeCouloir)
+            {
+                couloirs.add(classe.getY() - 2 * MARGE);
+                couloirs.add(classe.getY() + classe.getHauteur() + 2 * MARGE);
+            }
+        }
+
+        couloirs.sort((a, b) -> this.coutCouloir(a, yDepart, yArrivee) - this.coutCouloir(b, yDepart, yArrivee));
+
+        for(int yCouloir : couloirs)
+        {
+            this.points.clear();
+
+            ajouterPoint(new Point(xDepart,            yDepart  ));
+            ajouterPoint(new Point(xDepart + saillie,  yDepart  ));
+            ajouterPoint(new Point(xDepart + saillie,  yCouloir ));
+            ajouterPoint(new Point(xArrivee - saillie, yCouloir ));
+            ajouterPoint(new Point(xArrivee - saillie, yArrivee ));
+            ajouterPoint(new Point(xArrivee,           yArrivee ));
+
+            boolean classeTraversee = this.traverseUneClass(this.points, source, cible, classes);
+            boolean cheminCroise    = eviterChemins && this.croiseUnChemin(this.points, chemins);
+
+            if(!classeTraversee && !cheminCroise)
                 return true;
         }
         return false;
     }
 
+    private int coutCouloir(int yCouloir, int yDepart, int yArrivee)
+    {
+        int cout = Math.abs(yCouloir - yDepart) + Math.abs(yCouloir - yArrivee);
+
+        if(yCouloir > Math.min(yDepart, yArrivee))
+            cout += 1000;
+
+        return cout;
+    }
 
     private List<Integer> candidatsHorizontaux(Classe source, Classe cible)
     {
@@ -223,7 +318,7 @@ public class Chemin
     private void routeDirecte(Classe source, Classe cible)
     {
         this.points.clear();
-        
+
         ajouterPoint(new Point(source.getX() + source.getLargeur() / 2, source.getY() + source.getHauteur() / 2));
         ajouterPoint(new Point(cible.getX()  + cible.getLargeur()  / 2, cible.getY()  + cible.getHauteur()  / 2));
     }
@@ -319,12 +414,12 @@ public class Chemin
         int yMin2 = Math.min(c.y(), d.y());
         int yMax2 = Math.max(c.y(), d.y());
 
-        return xMax1 >= xMin2 && xMin1 <= xMax2 && yMax1 >= yMin2 && yMin1 <= yMax2;
+        return xMax1 + ECART > xMin2 && xMin1 - ECART < xMax2 && yMax1 + ECART > yMin2 && yMin1 - ECART < yMax2;
     }
 
     private boolean segmentCoupe(Point a, Point b, Classe classe)
     {
-        
+
         int gauche = classe.getX() - MARGE;
         int droite = classe.getX() + classe.getLargeur() + MARGE;
         int haut   = classe.getY() - MARGE;
