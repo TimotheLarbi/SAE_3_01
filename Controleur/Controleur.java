@@ -44,6 +44,8 @@ public class Controleur
 	public int                getLargeurClasse    (int indice) { return this.diagramme.getClasse(indice).getLargeur(); }
 	public int                getHauteurClasse    (int indice) { return this.diagramme.getClasse(indice).getHauteur(); }
 	public String             getNomClasse        (int indice) { return this.diagramme.getClasse(indice).getNom();     }
+	public int                getIndiceSourceLien (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().source()); }
+	public int                getIndiceCibleLien  (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().cible());  }
 	public String             getStereotypeClasse (int indice)
 	{
 		String stereotype = this.diagramme.getClasse(indice).getStereotype();
@@ -219,6 +221,18 @@ public class Controleur
 		this.pile.empiler("deplacerClasse;" + c.getId() + ";" + c.getX() + ";" + c.getY());
 		c.setX(x);
 		c.setY(y);
+	}
+
+	public boolean deplacerClasse ( int indice , int x , int y )
+	{
+		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
+	}
+
+	public void empilerDeplacement ( int indice , int ancienX , int ancienY )
+	{
+		Classe c = this.diagramme.getClasse(indice);
+
+		this.pile.empiler("deplacerClasse;" + c.getId() + ";" + ancienX + ";" + ancienY);
 	}
 
 	public void modifierClasse(int indiceClasse, String texteChange)

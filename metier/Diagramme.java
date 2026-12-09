@@ -80,8 +80,6 @@ public class Diagramme
         classe.setX(x);
         classe.setY(y);
 
-        this.recalculerChemins();
-
         return true;
     }
 
