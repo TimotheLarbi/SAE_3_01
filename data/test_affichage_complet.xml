@@ -2,8 +2,7 @@
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme nom="Diagramme de test complet - gestion de bibliothèque">
 
-    <!-- Classes principales -->
-    <classe id="Personne" nom="Personne" stereotype="abstract" abstraite="true"
+    <classe id="Personne" nom="Personne" abstraite="true"
             x="80" y="80" afficherAttributs="true" afficherMethodes="true">
         <attribut nom="id" type="int" visibilite="private" statique="false" affiche="true" final="true"/>
         <attribut nom="nom" type="String" visibilite="private"/>
@@ -89,11 +88,9 @@
         <methode nom="payer" typeRetour="void" visibilite="public"/>
     </classe>
 
-    <!-- Héritage -->
     <lien type="heritage" source="Adherent" cible="Personne" sens="source_vers_cible"/>
     <lien type="heritage" source="Bibliothecaire" cible="Personne" sens="source_vers_cible"/>
 
-    <!-- Associations avec rôles et multiplicités -->
     <lien type="association" source="Adherent" cible="Emprunt"
           sens="double" multSource="1" multCible="0..*" roleSource="adherent" roleCible="emprunts"/>
     <lien type="association" source="Livre" cible="Emprunt"
@@ -103,9 +100,8 @@
     <lien type="association" source="Catalogue" cible="Livre"
           sens="aucun" multSource="1" multCible="0..*" roleSource="catalogue" roleCible="livres"/>
     <lien type="association" source="Emprunt" cible="Amende"
-          sens="cible_vers_source" multSource="0..1" multCible="0..1" roleSource="amende" roleCible="emprunt"/>
+          sens="cible_vers_source" multSource="0..1" multCible="0..1" roleSource="emprunt" roleCible="amende"/>
 
-    <!-- Implémentation d'interface -->
     <lien type="implementation" source="Amende" cible="Payable" sens="source_vers_cible"/>
 
 </diagramme>
