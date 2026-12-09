@@ -108,7 +108,7 @@ public class PanelDiagramme extends JPanel
 
 	private String libelleAbstrait(int indice)
 	{
-		if(this.ctrl.estAbstraiteClasse(indice))
+		if(this.ctrl.estClasseAbstraite(indice))
 			return "{abstract}";
 
 		return "";
