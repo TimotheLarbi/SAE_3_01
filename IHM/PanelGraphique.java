@@ -2,6 +2,7 @@ package IHM;
 
 import java.awt.BorderLayout;
 
+import javax.swing.JSplitPane;
 import javax.swing.JPanel;
 
 public class PanelGraphique extends JPanel
@@ -10,6 +11,7 @@ public class PanelGraphique extends JPanel
 	private PanelDiagramme    panelDiagramme;
 	private PanelModification panelModification;
 	private PanelOutils       panelOutils;
+	private JSplitPane        splitDiagrammeOutils;
 
 	public PanelGraphique(Frame frameMere)
 	{
@@ -23,11 +25,18 @@ public class PanelGraphique extends JPanel
 
 		JPanel panelCentre = new JPanel(new BorderLayout());
 
-		panelCentre.add(this.panelDiagramme, BorderLayout.CENTER);
-		panelCentre.add(this.panelOutils   , BorderLayout.SOUTH );
+		this.splitDiagrammeOutils = new JSplitPane(JSplitPane.VERTICAL_SPLIT, this.panelDiagramme, this.panelOutils);
+		this.splitDiagrammeOutils.setContinuousLayout(true);
+		this.splitDiagrammeOutils.setResizeWeight(0.9);
+		panelCentre.add(this.splitDiagrammeOutils, BorderLayout.CENTER);
 
 		this.add(panelCentre            , BorderLayout.CENTER);
 		this.add(this.panelModification , BorderLayout.EAST  );
+	}
+
+	void initPosSplit()
+	{
+		this.splitDiagrammeOutils.setDividerLocation(0.88);
 	}
 
 	public void actualiser()

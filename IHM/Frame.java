@@ -8,6 +8,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 import javax.swing.JFileChooser;
+import javax.swing.JSplitPane;
 
 import java.io.File;
 
@@ -39,9 +40,14 @@ public class Frame extends JFrame
 		this.panelParametrage = new PanelParametrage(this);
 		this.panelGraphique   = new PanelGraphique(this);
 
-		this.add(this.panelParametrage , BorderLayout.WEST);
-		this.add(this.panelGraphique , BorderLayout.CENTER );
+		JSplitPane splitParamGraph = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelParametrage, this.panelGraphique);
+		splitParamGraph.setContinuousLayout(true);
+		splitParamGraph.setResizeWeight(0.25);
+		splitParamGraph.setDividerLocation(350);
+
+		this.add(splitParamGraph, BorderLayout.CENTER);
 		this.setVisible(true);
+		this.panelGraphique.initPosSplit();
 	}
 
 	public PanelParametrage getPanelParametrage () { return this.panelParametrage ; }

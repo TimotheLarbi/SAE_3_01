@@ -43,7 +43,7 @@ public class PanelParametrage extends JPanel implements ActionListener
         this.btnActualiser = new JButton("Actualiser");
 
         this.btnAjouter   .addActionListener(this);
-        this.btnModifier  .addActionListener(this);
+        this.btnSupprimer  .addActionListener(this);
         this.btnActualiser.addActionListener(this);
 
         JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
@@ -146,7 +146,7 @@ public class PanelParametrage extends JPanel implements ActionListener
         {
 
         }
-        else if(e.getSource() == this.btnModifier)
+        else if(e.getSource() == this.btnSupprimer)
         {
 
         }
