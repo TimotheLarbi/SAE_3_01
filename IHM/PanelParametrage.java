@@ -17,7 +17,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     private Frame frameMere;
     private JPanel panelArbre;
-    private Classe classeSelectionnee;
+    //private Classe classeSelectionnee;
 
 
     public PanelParametrage(Frame frameMere)
@@ -88,7 +88,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         JLabel lblClasse = new JLabel("  └── " + classe.getNom());
 
         lblClasse.setFont(lblClasse.getFont().deriveFont(Font.BOLD));
-        if (classe == this.classeSelectionnee)
+        if (classe == this.frameMere.getControleur().getClasseSelectionnee())
         {
             lblClasse.setOpaque(true);
             lblClasse.setBackground(new Color(200, 220, 255));
@@ -202,7 +202,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
             if (indiceClique >= indiceDebut && indiceClique < indiceFin)
             {
-                this.classeSelectionnee = classe;
+                this.frameMere.getControleur().setClasseSelectionnee(classe);
                 this.majArbre();
                 return;
             }

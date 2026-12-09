@@ -65,11 +65,25 @@ public class Diagramme
 
     public void supprimerClasse(Classe classe)
     {
-        for(Classe c : this.ensClasse)
-            if(c.getNom().equals(classe.getNom()))
-                 this.ensClasse.remove(classe);
-                
-        this.notifierChangement();
+        if(classe == null)
+        {
+            return;
+        }
+
+        for(int i = 0; i < this.ensClasse.size(); i++)
+        {
+            if(this.ensClasse.get(i).getNom().equals(classe.getNom()))
+            {
+                Classe classeSupprimee = this.ensClasse.remove(i);
+                this.ensLiens.removeIf(lien ->
+                    lien.source() == classeSupprimee ||
+                    lien.cible() == classeSupprimee ||
+                    lien.classeAssociation() == classeSupprimee
+                );
+                this.recalculerChemins();
+                return;
+            }
+        }
     }
 
     public boolean deplacerClass(Classe classe, int x, int y)
