@@ -91,6 +91,8 @@ public class Controleur
 	public int    getYClasse         (int indice)                           { return this.diagramme.getClasse(indice).getY();                   }
 	public int    getLargeurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getLargeur();             }
 	public int    getHauteurClasse   (int indice)                           { return this.diagramme.getClasse(indice).getHauteur();             }
+	public boolean getEstAbstraiteClasse(int indice)                        { return this.diagramme.getClasse(indice).getEstAbstraite();        }
+
 	public void   setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 
 	public void deplacerClass ( Classe c , int x , int y )
