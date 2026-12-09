@@ -41,7 +41,15 @@ public class Controleur
 	public int                getLargeurClasse    (int indice) { return this.diagramme.getClasse(indice).getLargeur(); }
 	public int                getHauteurClasse    (int indice) { return this.diagramme.getClasse(indice).getHauteur(); }
 	public String             getNomClasse        (int indice) { return this.diagramme.getClasse(indice).getNom();     }
-	public String             getStereotypeClasse (int indice)
+	public String             getStereotypeClasse (int indice) 
+	{
+		String stereotype = this.diagramme.getClasse(indice).getStereotype();
+
+		if(stereotype == null)
+			return "";
+
+		return stereotype;
+	}
 	public List<String>       getLignesAttributs  (int indice)
 	{
 		Classe       classe    = this.diagramme.getClasse(indice);
@@ -138,13 +146,14 @@ public class Controleur
 	{
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
+	public boolean getEstAbstraiteClasse(int indice)                        { return this.diagramme.getClasse(indice).getEstAbstraite();        }
 
 	/*------------------*
 	 * Setters
 	 *-----------------*/
 	public void setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme       (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
-	
+	public void setModifie       (boolean val)             { this.modifie = val; }
 	/*------------------*
 	 * Methodes
 	 *-----------------*/
@@ -153,7 +162,7 @@ public class Controleur
 	{
 		try
 		{
-			this.diagramme      = new LecteurXML().lire(fichier);
+			this.diagramme      = new LecteurXML( this ).lire(fichier);
 			this.fichierCourant = fichier;
 			this.frame.getPanelParametrage().majArbre();
 		}
@@ -168,11 +177,11 @@ public class Controleur
 		if (this.fichierCourant == null)
 			throw new IOException("Aucun fichier courant.");
 
-		new LecteurXML().ecrire(this.diagramme, this.fichierCourant);
+		new LecteurXML( this ).ecrire(this.diagramme, this.fichierCourant);
 	}
 	public void enregistrerDiagramme (File fichier) throws IOException
 	{
-		new LecteurXML().ecrire(this.diagramme, fichier);
+		new LecteurXML( this ).ecrire(this.diagramme, fichier);
 		this.fichierCourant = fichier;
 	}
 	
