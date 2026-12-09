@@ -4,6 +4,7 @@ package IHM;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.IOException;
 
 import metier.*;
 
@@ -177,7 +178,16 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         }
         else if(e.getSource() == this.btnActualiser)
         {
-            this.majArbre();
+            Controleur.Controleur ctrl = this.frameMere.getControleur();
+            try
+            {
+                ctrl.chargerDiagramme(ctrl.getFichierCourant());
+                this.frameMere.actualiserPanelGraphique();
+            }
+            catch (IOException e1)
+            {
+                e1.printStackTrace();
+            }
         }
     }
 

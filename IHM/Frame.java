@@ -153,7 +153,7 @@ public class Frame extends JFrame
 			try
 			{
 				this.ctrl.chargerDiagramme(fichierSelectionne);
-				this.panelGraphique.actualiser();
+				this.actualiserPanelGraphique();
 				this.setTitle("FrameUML - " + fichierSelectionne.getName());
 			}
 			catch (java.io.IOException e)
@@ -161,6 +161,11 @@ public class Frame extends JFrame
 				this.afficherErreur("Impossible d'ouvrir le diagramme : " + e.getMessage(), "Erreur d'ouverture");
 			}
 		}
+	}
+
+	public void actualiserPanelGraphique()
+	{
+		this.panelGraphique.actualiser();
 	}
 
 	private void enregistrerFichier()
