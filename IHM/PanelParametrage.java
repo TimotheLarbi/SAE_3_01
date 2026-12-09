@@ -135,11 +135,11 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             JLabel lblMeth ;
             if ( cpt ==  classe.getNbMethode()-1 )
             {
-                lblMeth = new JLabel("                └── " + classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
+                lblMeth = new JLabel("                └── " + classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getRetourMethode());
             }
             else 
             {
-                lblMeth = new JLabel("                ├── " +classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getNomString());
+                lblMeth = new JLabel("                ├── " +classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getRetourMethode());
             }
             
             lblMeth.addMouseListener(this);
