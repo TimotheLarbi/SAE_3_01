@@ -179,6 +179,39 @@ public class Controleur
 		return "+";
 	}
 
+	public void recalculerChemins()
+	{
+		this.diagramme.recalculerChemins();
+	}
+
+	public int getNbChemin()
+	{
+		return this.diagramme.getEnsChemins().size();
+	}
+
+	public int[][] getPointsChemin(int indice)
+	{
+		Chemin  chemin = this.diagramme.getEnsChemins().get(indice);
+		int[][] points = new int[chemin.getNbPoint()][2];
+
+		for(int cpt = 0; cpt < chemin.getNbPoint(); cpt++)
+		{
+			points[cpt][0] = chemin.getPoint(cpt).x();
+			points[cpt][1] = chemin.getPoint(cpt).y();
+		}
+		return points;
+	}
+
+	public String getTypeLien(int indice)
+	{
+		return this.diagramme.getEnsChemins().get(indice).getLien().type().name();
+	}
+
+	public String getSensLien(int indice)
+	{
+		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
+	}
+
 	
 	public static void main(String[] args)
 	{
