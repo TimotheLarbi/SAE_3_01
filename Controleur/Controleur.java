@@ -13,13 +13,15 @@ import IHM.*;
 
 public class Controleur 
 {
-	private Frame frame;
-    private Diagramme diagramme;
+	private Frame      frame;
+    private Diagramme  diagramme;
 	private LecteurXML lecteur;
 
 	private File    fichierCourant;
 	private boolean fichierModifie;
 	private Pile    pile ;
+
+	private Classe classeSelectionnee;
 
 	public Controleur()
 	{
@@ -37,6 +39,7 @@ public class Controleur
 
 	public File               getFichierCourant   ()           { return this.fichierCourant;                           }
 	public Diagramme          getDiagramme        ()           { return this.diagramme;                                }
+  public Classe             getClasseSelectionnee()          { return this.classeSelectionnee;                       }
 	public Classe             getIdClasse         (String i  ) { return this.diagramme.getClasseParId(i) ;             }
 	public int                getNbClasse         ()           { return this.diagramme.getEnsClasse().size();          }
 	public int                getXClasse          (int indice) { return this.diagramme.getClasse(indice).getX();       }
@@ -158,10 +161,10 @@ public class Controleur
 	/*------------------*
 	 * Setters
 	 *-----------------*/
-	public void setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
-	public void setDiagramme       (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
-	public void setFichierModifie  (boolean val)                          { this.fichierModifie = val;                                        }
-	
+	public void setDimensionsClasse  (int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
+	public void setDiagramme         (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
+	public void setFichierModifie    (boolean val)                          { this.fichierModifie = val;                                        }
+	public void setClasseSelectionnee(Classe classe)                        { this.classeSelectionnee = classe;                                 }
 	/*------------------*
 	 * Methodes
 	 *-----------------*/
