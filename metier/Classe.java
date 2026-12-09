@@ -42,7 +42,7 @@ public class Classe
 	public int                 getX()                  { return this.x;                    }
 	public int                 getY()                  { return this.y;                    }
 	public int                 getLargeur()            { return this.largeur;              }
-	public int                 getHauteur()            { return Classe.hauteur;            }
+	public int                 getHauteur()            { return this.hauteur;              }
 	public boolean             getAfficherAttributs()  { return this.afficherAttributs;    }
 	public boolean             getAfficherMethodes()   { return this.afficherMethodes;     }
 	public ArrayList<Methode>  getEnsMethode()         { return this.methode;              }
@@ -59,9 +59,10 @@ public class Classe
 		this.nom = nom;
 	}
 
-	public void setDimensions(int largeur )
+	public void setDimensions(int largeur, int hauteur)
 	{
 		this.largeur = largeur;
+		this.hauteur = hauteur;
 	}
 
 	public void ajouterMethode(Methode methode)
