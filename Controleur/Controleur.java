@@ -146,8 +146,8 @@ public class Controleur
 	{
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
-	public boolean estAbstraiteClasse(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
-	public boolean estFichierModifie  ()           { return this.fichierModifie;                             }  
+	public boolean estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
+	public boolean estFichierModifie ()           { return this.fichierModifie;                             }  
 
 	/*------------------*
 	 * Setters
