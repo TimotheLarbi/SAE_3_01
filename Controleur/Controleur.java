@@ -201,11 +201,11 @@ public class Controleur
 	public void supprimerAttribut ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);}
 	public void supprimerLien     ( Lien l )                { }
 	
-	public void deplacerClasse ( Classe c , int x , int y )
+	public boolean deplacerClasse ( int indice , int x , int y )
 	{
-		c.setX(x);
-		c.setY(y);
+		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
+
 	
 	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
 
