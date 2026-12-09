@@ -13,13 +13,15 @@ import java.awt.Cursor;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.awt.event.MouseWheelListener;
+import java.awt.event.MouseWheelEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JPanel;
 
-public class PanelDiagramme extends JPanel implements MouseListener, MouseMotionListener
+public class PanelDiagramme extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
     private static final int    LARGEUR_MIN  = 80;
     private static final int    MARGE_TEXTE  =  6;
@@ -28,8 +30,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final double ANGLE_POINTE = Math.PI / 6;
 
     private Controleur ctrl;
-	private int decalageX;
-	private int decalageY;
+	private double decalageX;
+	private double decalageY;
+	private double zoom = 1.0;
 	private int dernierX;
 	private int dernierY;
 	private boolean deplacementEnCours;
@@ -41,6 +44,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.setBackground(Color.WHITE);
         this.addMouseListener(this);
         this.addMouseMotionListener(this);
+		this.addMouseWheelListener(this);
 	}
 
     public void mousePressed(MouseEvent e)
@@ -77,6 +81,21 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
     public void mouseExited(MouseEvent e) {}
     public void mouseMoved(MouseEvent e) {}
 
+
+	public void mouseWheelMoved(MouseWheelEvent e)
+	{
+		double nouveauZoom = Math.max(0.2, Math.min(5.0,
+			this.zoom * Math.pow(1.1, -e.getWheelRotation())));
+
+		if(nouveauZoom == this.zoom) return;
+
+		double rapport = nouveauZoom / this.zoom;
+		this.decalageX = e.getX() - (e.getX() - this.decalageX) * rapport;
+		this.decalageY = e.getY() - (e.getY() - this.decalageY) * rapport;
+		this.zoom = nouveauZoom;
+		this.repaint();
+	}
+
     public void actualiser()
 	{
 		FontMetrics fm = this.getFontMetrics(this.getFont());
@@ -98,6 +117,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON     );
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.translate(this.decalageX, this.decalageY);
+        g2.scale(this.zoom, this.zoom);
 
 		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
 			this.dessinerChemin(g2, cpt);
