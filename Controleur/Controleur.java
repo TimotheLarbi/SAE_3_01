@@ -14,13 +14,16 @@ public class Controleur
 {
 	private Frame frame;
     private Diagramme diagramme;
+	private LecteurXML lecteur;
 
-	private File fichierCourant;
+	private File    fichierCourant;
+	private boolean modifie;
 
 	public Controleur()
 	{
 		this.diagramme = new Diagramme(null) ;
 		this.frame = new Frame(this);
+		this.lecteur = new LecteurXML(this);
 	}
 
 	/*------------------*
@@ -28,6 +31,7 @@ public class Controleur
 	 *-----------------*/
 
 	public Diagramme getDiagramme() { return this.diagramme; }
+	public boolean   estModifie  () { return this.modifie;   }
 
 	/*------------------*
 	 * Setters
@@ -42,7 +46,7 @@ public class Controleur
 	{
 		try
 		{
-			this.diagramme = new LecteurXML().lire(fichier);
+			this.diagramme = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
 			this.frame.getPanelParametrage().majArbre();
 		}
@@ -62,12 +66,12 @@ public class Controleur
 		if (this.fichierCourant == null)
 			throw new IOException("Aucun fichier courant.");
 
-		new LecteurXML().ecrire(this.diagramme, this.fichierCourant);
+		this.lecteur.ecrire(this.diagramme, this.fichierCourant);
 	}
 
 	public void enregistrerDiagramme(File fichier) throws IOException
 	{
-		new LecteurXML().ecrire(this.diagramme, fichier);
+		this.lecteur.ecrire(this.diagramme, fichier);
 		this.fichierCourant = fichier;
 	}
 
@@ -91,6 +95,7 @@ public class Controleur
 	public int    getLargeurClasse (int indice)              { return this.diagramme.getClasse(indice).getLargeur();          }
 	public int    getHauteurClasse (int indice)              { return this.diagramme.getClasse(indice).getHauteur();          }
 	public void   setLargeurClasse (int indice, int largeur) { this.diagramme.getClasse(indice).setDimensions(largeur);       }
+	public void   setModifie       (boolean val)             { this.modifie = val;                                            }
 
 	public void deplacerClass ( Classe c , int x , int y )
 	{
