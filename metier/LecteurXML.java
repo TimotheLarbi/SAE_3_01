@@ -209,7 +209,7 @@ public class LecteurXML
 		Element element = new Element("classe")
 			.setAttribute("id", classe.getId())
 			.setAttribute("nom", classe.getNom())
-			.setAttribute("abstraite", Boolean.toString(classe.getEstAbstraite()))
+			.setAttribute("abstraite", Boolean.toString(classe.estAbstraite()))
 			.setAttribute("x", Integer.toString(classe.getX()))
 			.setAttribute("y", Integer.toString(classe.getY()))
 			.setAttribute("afficherAttributs", Boolean.toString(classe.getAfficherAttributs()))

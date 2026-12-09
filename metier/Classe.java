@@ -38,7 +38,6 @@ public class Classe
 	public String              getId()                 { return this.id;                   }
 	public String              getNom()                { return this.nom;                  }
 	public String              getStereotype()         { return this.stereotype;           }
-	public boolean             getEstAbstraite()       { return this.estAbstraite;         }
 	public int                 getX()                  { return this.x;                    }
 	public int                 getY()                  { return this.y;                    }
 	public int                 getLargeur()            { return this.largeur;              }
@@ -51,6 +50,7 @@ public class Classe
 	public Attribut            getAttribut(int indice) { return this.attribut.get(indice); }
 	public int                 getNbMethode()          { return this.methode .size();      }
 	public int                 getNbAttribut()         { return this.attribut.size();      }
+	public boolean             estAbstraite()          { return this.estAbstraite;         }
 
 	public void setX(int x) { this.x = x; }
 	public void setY(int y) { this.y = y; }

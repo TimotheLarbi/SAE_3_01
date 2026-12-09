@@ -146,12 +146,15 @@ public class Controleur
 	{
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
+	public boolean estAbstraiteClasse(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
+	public boolean estFichierModifie  ()           { return this.fichierModifie;                             }  
 
 	/*------------------*
 	 * Setters
 	 *-----------------*/
 	public void setDimensionsClasse(int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme       (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
+	public void setFichierModifie  (boolean val)                          { this.fichierModifie = val;                                        }
 	
 	/*------------------*
 	 * Methodes
