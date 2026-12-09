@@ -240,7 +240,7 @@ public class Frame extends JFrame
 
 	private void fermerFenetre()
 	{
-		if(this.ctrl.estFichierModifie() == false)
+		if(this.ctrl.estFichierModifie())
 		{
 			Object[] options = {"Enregistrer et quitter", "Annuler", "Ne pas enregistrer" };
 			int choix = JOptionPane.showOptionDialog(
