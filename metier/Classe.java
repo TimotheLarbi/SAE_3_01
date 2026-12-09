@@ -53,6 +53,10 @@ public class Classe
 
 	public void setX(int x) { this.x = x; }
 	public void setY(int y) { this.y = y; }
+	public void setNom(String nom)
+	{
+		this.nom = nom;
+	}
 
 	public void setDimensions(int largeur )
 	{
@@ -69,6 +73,24 @@ public class Classe
 		this.methode.remove(methode);
 	}
 
+	public boolean modifierMethode(Methode methode, String texteChange)
+	{
+
+		String visibiliteMethode  = methode.getVisibiliteMethode();
+		String nomMethode         = methode.getNomString();
+		String[] parametreMethode = methode.getParametreMethode() ;
+		String retourMethode      = methode.getRetourMethode();
+		int nbParametre           = methode.getNbParametre();
+		boolean estVisible        = methode.estVisible();
+
+		this.methode.remove(methode);
+
+		this.methode.add( new Methode(visibiliteMethode, nomMethode, parametreMethode, 
+									  retourMethode, nbParametre, estVisible));
+		
+		return true;
+	}
+
 	public void ajouterAttribut(Attribut attribut)
 	{
 		this.attribut.add(attribut);
@@ -77,5 +99,22 @@ public class Classe
 	public void supprimerAttribut(Attribut attribut)
 	{
 		this.attribut.remove(attribut);
+	}
+
+	public boolean modifierAttribut(Attribut attribut, String texteChange)
+	{
+		String visibiliteAttribut = attribut.getVisibiliteAttribut();
+		String retourAttribut     = attribut.getRetourAttribut();
+		String nomAttribut        = attribut.getNomAttribut();
+		boolean estStatique       = attribut.getEstStatique();
+		boolean estVisible        = attribut.getEstVisible();
+		boolean estFinal          = attribut.getEstFinal();
+
+		this.attribut.remove(attribut);
+		this.attribut.add(new Attribut(visibiliteAttribut, retourAttribut, nomAttribut,
+									   estStatique, estVisible, estFinal));
+
+
+		return true;
 	}
 }

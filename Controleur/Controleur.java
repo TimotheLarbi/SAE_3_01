@@ -212,6 +212,24 @@ public class Controleur
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
 
+
+	public void modifierAttritbut(int indiceClasse, int indiceAttribut, String TexteChange )
+	{
+		this.diagramme.getClasse(indiceClasse).modifierAttribut(this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut),
+																TexteChange );
+	}
+
+	public void modifierMethode(int indiceClasse, int indiceMethode, String TexteChange )
+	{
+		this.diagramme.getClasse(indiceClasse).modifierMethode(	this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode),
+																TexteChange );
+	}
+
+	public void modifierClasse(int indiceClasse, String TexteChange)
+	{
+		this.diagramme.getClasse(indiceClasse).setNom(TexteChange);
+	}
+
 	
 	public static void main(String[] args)
 	{

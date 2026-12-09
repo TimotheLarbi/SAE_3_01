@@ -138,6 +138,22 @@ public class Frame extends JFrame
 		}
 	}
 
+
+	public void modifierAttritbut(int indiceClasse, int indiceAttribut, String TexteChange )
+	{
+		this.ctrl.modifierAttritbut(indiceClasse, indiceAttribut, TexteChange);
+	}
+
+	public void modifierMethode(int indiceClasse, int indiceMethode, String TexteChange )
+	{
+		this.ctrl.modifierMethode(indiceClasse, indiceMethode, TexteChange);
+	}
+
+	public void modifierClasse(int indiceClasse, String TexteChange)
+	{
+		this.ctrl.modifierClasse(indiceClasse, TexteChange);
+	}
+
 	public Controleur getControleur()
 	{
 		return this.ctrl;

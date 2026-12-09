@@ -135,4 +135,6 @@ public class LecteurXML
             throw new JDOMException("Classe " + element.getAttributeValue("nom") + " : " + nomAttribut + " doit etre un entier (valeur lue : " + valeur + ")");
         }
     }
+
+
 }

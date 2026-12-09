@@ -19,12 +19,15 @@ public class PanelModification extends JPanel  implements ActionListener
 	
 
 	private Frame frameMere;
+	private JTextField   nomClasse;
 	private JTextField[] Attributs;
 	private JTextField[] Methodes;
+	private int indiceClasse;
 
 	public PanelModification(Frame frameMere, int indiceClasse)
 	{
-		this.frameMere = frameMere;
+		this.frameMere    = frameMere;
+		this.indiceClasse = indiceClasse;
 
 		if (indiceClasse != -1)
 		{
@@ -38,7 +41,9 @@ public class PanelModification extends JPanel  implements ActionListener
 			
 
 			this.add(new JLabel("Nom classe"));
-			this.add(new JTextArea(this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNom()));
+
+			this.nomClasse = new JTextField(this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNom());
+			this.add(this.nomClasse);
 
 			int nbAttribut = this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNbAttribut();
 			int nbMethode  = this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNbMethode();
@@ -68,20 +73,29 @@ public class PanelModification extends JPanel  implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
+		boolean attribut = false;
+		boolean methode  = false;
 		for( int cptAttribut = 0 ; cptAttribut < this.Attributs.length ; cptAttribut++)
 		{
 			if (e.getSource() == this.Attributs[cptAttribut])
 			{
-				
+				attribut = true;
+				this.frameMere.modifierAttritbut(this.indiceClasse, cptAttribut, this.Attributs[cptAttribut].getText());
 			}
 		}
 
-		for( int cptMethode = 0 ; cptMethode < this.Attributs.length ; cptMethode++)
+		for( int cptMethode = 0 ; cptMethode < this.Methodes.length ; cptMethode++)
 		{
 			if (e.getSource() == this.Methodes[cptMethode])
 			{
-				
+				methode = true;
+				this.frameMere.modifierMethode(this.indiceClasse, cptMethode, this.Methodes[cptMethode].getText());
 			}
+		}
+
+		if (attribut == false && methode == false)
+		{
+			this.frameMere.modifierClasse(this.indiceClasse, this.nomClasse.getText() );
 		}
 
 	}
