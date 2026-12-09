@@ -3,10 +3,11 @@ package IHM;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 import metier.*;
 
-public class PanelParametrage extends JPanel
+public class PanelParametrage extends JPanel implements ActionListener
 {
     public JLabel txtNomCadre;
     public JButton btnAjouter;
@@ -41,6 +42,10 @@ public class PanelParametrage extends JPanel
         this.btnModifier   = new JButton("Modifier");
         this.btnActualiser = new JButton("Actualiser");
 
+        this.btnAjouter   .addActionListener(this);
+        this.btnModifier  .addActionListener(this);
+        this.btnActualiser.addActionListener(this);
+
         JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         panelBoutons.add(this.btnAjouter);
         panelBoutons.add(this.btnModifier);
@@ -68,7 +73,11 @@ public class PanelParametrage extends JPanel
             this.afficherClasse(classe);
         }
 
-        return new JScrollPane(this.panelArbre);
+        JScrollPane scroll = new JScrollPane(this.panelArbre);
+        scroll.getVerticalScrollBar().setUnitIncrement(10);
+        scroll.getHorizontalScrollBar().setUnitIncrement(10);
+
+        return scroll;
     }
 
     public void afficherClasse(Classe classe)
@@ -129,5 +138,21 @@ public class PanelParametrage extends JPanel
 
         this.panelArbre.revalidate();
         this.panelArbre.repaint();
+    }
+
+    public void actionPerformed(ActionEvent e)
+    {
+        if(e.getSource() == this.btnAjouter)
+        {
+
+        }
+        else if(e.getSource() == this.btnModifier)
+        {
+
+        }
+        else if(e.getSource() == this.btnActualiser)
+        {
+            this.majArbre();
+        }
     }
 }
