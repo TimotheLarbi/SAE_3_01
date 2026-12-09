@@ -19,6 +19,7 @@ public class Controleur
 
 	private File    fichierCourant;
 	private boolean fichierModifie;
+	private Pile    pile ;
 
 	public Controleur()
 	{
@@ -26,6 +27,7 @@ public class Controleur
 
 		this.frame = new Frame(this);
 		this.lecteur = new LecteurXML(this);
+		this.pile    = new Pile( this ) ;
 
 	}
 
@@ -35,6 +37,7 @@ public class Controleur
 
 	public File               getFichierCourant   ()           { return this.fichierCourant;                           }
 	public Diagramme          getDiagramme        ()           { return this.diagramme;                                }
+	public Classe             getIdClasse         (String i  ) { return this.diagramme.getClasseParId(i) ;             }
 	public int                getNbClasse         ()           { return this.diagramme.getEnsClasse().size();          }
 	public int                getXClasse          (int indice) { return this.diagramme.getClasse(indice).getX();       }
 	public int                getYClasse          (int indice) { return this.diagramme.getClasse(indice).getY();       }
@@ -146,6 +149,7 @@ public class Controleur
 	{
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
+	
 	public boolean estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
 	public boolean estFichierModifie ()           { return this.fichierModifie;                             }  
 
@@ -187,26 +191,43 @@ public class Controleur
 		this.fichierCourant = fichier;
 	}
 	
-	public void ajouterClasse   (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	public void ajouterClasse(String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
-		this.diagramme.ajouterClasse(new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes) ) ;
+		Classe c = new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes);
+		this.diagramme.ajouterClasse(c);
+		this.pile.empiler("ajouterClasse;" + c.getId());
 	}
-	public void ajouterClasse   ( Classe c )              { this.diagramme.ajouterClasse(c) ;                           }
-	public void ajouterMethode  ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m); }
-	public void ajouterAttribut ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a);}
-	public void ajouterLien     ()                        { }
-	
-	public void supprimerClasse   ( Classe c )              { this.diagramme.supprimerClasse(c);                            }
-	public void supprimerMethode  ( Classe c , Methode m  ) { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m); }
-	public void supprimerAttribut ( Classe c , Attribut a ) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);}
-	public void supprimerLien     ( Lien l )                { }
-	
-	public void deplacerClasse ( Classe c , int x , int y )
+
+	public void ajouterClasse(Classe c)
 	{
+		this.diagramme.ajouterClasse(c);
+		this.pile.empiler("ajouterClasse;" + c.getId());
+	}
+
+	public void supprimerClasse(Classe c)
+	{
+		String info = "supprimerClasse;" + c.getId() + ";" + c.getNom() + ";" + c.getStereotype() + ";" +
+					c.estAbstraite() + ";" + c.getX() + ";" + c.getY() + ";" +
+					c.getAfficherAttributs() + ";" + c.getAfficherMethodes();
+
+		this.diagramme.supprimerClasse(c);
+		this.pile.empiler(info);
+	}
+
+	public void deplacerClasse(Classe c, int x, int y)
+	{
+		this.pile.empiler("deplacerClasse;" + c.getId() + ";" + c.getX() + ";" + c.getY());
 		c.setX(x);
 		c.setY(y);
 	}
-	
+
+	public void modifierClasse(int indiceClasse, String texteChange)
+	{
+		String ancienNom = this.diagramme.getClasse(indiceClasse).getNom();
+		this.pile.empiler("modifierClasse;" + indiceClasse + ";" + ancienNom);
+		this.diagramme.getClasse(indiceClasse).setNom(texteChange);
+	}
+
 	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
 
 	public void modifierAttritbut(int indiceClasse, int indiceAttribut, String TexteChange )
@@ -217,8 +238,36 @@ public class Controleur
 	{
 		this.diagramme.getClasse(indiceClasse).modifierMethode(	this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode  ),TexteChange );
 	}
-	public void modifierClasse   (int indiceClasse, String TexteChange) { this.diagramme.getClasse(indiceClasse).setNom(TexteChange); }
+	//public void modifierClasse   (int indiceClasse, String TexteChange) { this.diagramme.getClasse(indiceClasse).setNom(TexteChange); }
 
+	public void ajouterClasseSansEmpiler   (Classe c)              { this.diagramme.ajouterClasse(c);                            }
+	public void ajouterMethodeSansEmpiler  (Classe c, Methode m)   { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
+	public void ajouterAttributSansEmpiler (Classe c, Attribut a)  { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
+
+	public void supprimerClasseSansEmpiler   (Classe c)            { this.diagramme.supprimerClasse(c);                            }
+	public void supprimerMethodeSansEmpiler  (Classe c, Methode m) { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
+	public void supprimerAttributSansEmpiler (Classe c, Attribut a){ this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
+
+	public void deplacerClasseSansEmpiler (Classe c, int x, int y)
+	{
+		c.setX(x);
+		c.setY(y);
+	}
+
+	public void modifierAttributSansEmpiler(int indiceClasse, int indiceAttribut, String texteChange)
+	{
+		this.diagramme.getClasse(indiceClasse).modifierAttribut(this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut), texteChange);
+	}
+
+	public void modifierMethodeSansEmpiler(int indiceClasse, int indiceMethode, String texteChange)
+	{
+		this.diagramme.getClasse(indiceClasse).modifierMethode(this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode), texteChange);
+	}
+
+	public void modifierClasseSansEmpiler(int indiceClasse, String texteChange)
+	{
+		this.diagramme.getClasse(indiceClasse).setNom(texteChange);
+	}
 	/*------------------*
 	 * String
 	 *-----------------*/
