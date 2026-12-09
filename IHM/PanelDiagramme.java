@@ -9,13 +9,17 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.BasicStroke;
 import java.awt.Stroke;
+import java.awt.Cursor;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JPanel;
 
-public class PanelDiagramme extends JPanel
+public class PanelDiagramme extends JPanel implements MouseListener, MouseMotionListener
 {
     private static final int    LARGEUR_MIN  = 80;
     private static final int    MARGE_TEXTE  =  6;
@@ -24,13 +28,54 @@ public class PanelDiagramme extends JPanel
 	private static final double ANGLE_POINTE = Math.PI / 6;
 
     private Controleur ctrl;
+	private int decalageX;
+	private int decalageY;
+	private int dernierX;
+	private int dernierY;
+	private boolean deplacementEnCours;
 
 	public PanelDiagramme(Frame frameMere)
 	{
         this.ctrl = frameMere.getControleur();
 
 		this.setBackground(Color.WHITE);
+        this.addMouseListener(this);
+        this.addMouseMotionListener(this);
 	}
+
+    public void mousePressed(MouseEvent e)
+    {
+        if(e.getButton() != MouseEvent.BUTTON1) return;
+
+        this.dernierX = e.getX();
+        this.dernierY = e.getY();
+        this.deplacementEnCours = true;
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
+    public void mouseDragged(MouseEvent e)
+    {
+        if(!this.deplacementEnCours) return;
+
+        this.decalageX += e.getX() - this.dernierX;
+        this.decalageY += e.getY() - this.dernierY;
+        this.dernierX = e.getX();
+        this.dernierY = e.getY();
+        this.repaint();
+    }
+
+    public void mouseReleased(MouseEvent e)
+    {
+        if(e.getButton() != MouseEvent.BUTTON1) return;
+
+        this.deplacementEnCours = false;
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    public void mouseClicked(MouseEvent e) {}
+    public void mouseEntered(MouseEvent e) {}
+    public void mouseExited(MouseEvent e) {}
+    public void mouseMoved(MouseEvent e) {}
 
     public void actualiser()
 	{
@@ -48,16 +93,19 @@ public class PanelDiagramme extends JPanel
     {
         super.paintComponent(g);
 
-        Graphics2D g2 = (Graphics2D) g;
+        Graphics2D g2 = (Graphics2D) g.create();
 
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON     );
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.translate(this.decalageX, this.decalageY);
 
 		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
 			this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
+
+        g2.dispose();
     }
 
     private void dessinerClasse(Graphics2D g2, int indice)
@@ -280,5 +328,5 @@ public class PanelDiagramme extends JPanel
 
 		return affichees;
 	}
-	
+
 }
