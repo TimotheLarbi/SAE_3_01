@@ -96,6 +96,15 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.repaint();
 	}
 
+	public void centrer()
+	{
+		this.decalageX = 0;
+		this.decalageY = 0;
+
+
+		this.repaint();
+	}
+
     public void actualiser()
 	{
 		FontMetrics fm = this.getFontMetrics(this.getFont());
