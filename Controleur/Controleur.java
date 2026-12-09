@@ -16,6 +16,8 @@ public class Controleur
 	private Frame frame;
     private Diagramme diagramme;
 
+	private File fichierCourant;
+
 	public Controleur()
 	{
 		this.diagramme = new Diagramme(null) ;
@@ -37,19 +39,37 @@ public class Controleur
 		this.diagramme = diagramme;
 	}
 	
-	public boolean chargerDiagramme(File fichier)
+	public void chargerDiagramme(File fichier) throws IOException
 	{
 		try
 		{
 			this.diagramme = new LecteurXML().lire(fichier);
+			this.fichierCourant = fichier;
 			this.frame.getPanelParametrage().majArbre();
-			return true;
 		}
-		catch (JDOMException | IOException e)
+		catch (JDOMException e)
 		{
-			System.out.println("Erreur : " + e.getMessage());
-			return false;
+			throw new IOException("Le fichier ne contient pas un diagramme UML valide : \n" + e.getMessage(), e);
 		}
+	}
+
+	public File getFichierCourant()
+	{
+		return this.fichierCourant;
+	}
+
+	public void enregistrerDiagramme() throws IOException
+	{
+		if (this.fichierCourant == null)
+			throw new IOException("Aucun fichier courant.");
+
+		new LecteurXML().ecrire(this.diagramme, this.fichierCourant);
+	}
+
+	public void enregistrerDiagramme(File fichier) throws IOException
+	{
+		new LecteurXML().ecrire(this.diagramme, fichier);
+		this.fichierCourant = fichier;
 	}
 
 	public void ajouterClass      (String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)

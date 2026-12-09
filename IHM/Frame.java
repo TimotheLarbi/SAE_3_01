@@ -11,6 +11,8 @@ import javax.swing.UIManager;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JSplitPane;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import java.io.File;
 import java.util.Locale;
@@ -23,7 +25,6 @@ public class Frame extends JFrame
 {
 	private Controleur ctrl;
 	private PanelGraphique panelGraphique;
-
 	private PanelParametrage panelParametrage;
 
 	public Frame(Controleur ctrl)
@@ -81,11 +82,13 @@ public class Frame extends JFrame
 		JMenuItem menuEnrFichier = new JMenuItem("Enregistrer");
 		menuEnrFichier.setMnemonic('E');
 		menuEnrFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK));
+		menuEnrFichier.addActionListener(e -> this.enregistrerFichier());
 		menuFichier.add(menuEnrFichier);
 		
 		JMenuItem menuEnrSousFichier = new JMenuItem("Enregistrer sous...");
 		menuEnrSousFichier.setMnemonic('E');
 		menuEnrSousFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
+		menuEnrSousFichier.addActionListener(e -> this.enregistrerSousFichier());
 		menuFichier.add(menuEnrSousFichier);
 
 		menuBar.add(menuFichier);
@@ -127,17 +130,84 @@ public class Frame extends JFrame
 	{
 		JFileChooser fileChooser = new JFileChooser("./data");
 		fileChooser.setDialogTitle("Ouvrir un diagramme UML");
+		fileChooser.setFileFilter(new FileNameExtensionFilter("Diagrammes UML (*.xml)", "xml"));
 
 		int resultat = fileChooser.showOpenDialog(this);
 
 		if (resultat == JFileChooser.APPROVE_OPTION)
 		{
 			File fichierSelectionne = fileChooser.getSelectedFile();
-			
-			this.ctrl.chargerDiagramme(fichierSelectionne);
-			this.panelGraphique.actualiser();
-			this.setTitle("FrameUML - " + fichierSelectionne.getName());
+
+			try
+			{
+				this.ctrl.chargerDiagramme(fichierSelectionne);
+				this.panelGraphique.actualiser();
+				this.setTitle("FrameUML - " + fichierSelectionne.getName());
+			}
+			catch (java.io.IOException e)
+			{
+				this.afficherErreur("Impossible d'ouvrir le diagramme : " + e.getMessage(), "Erreur d'ouverture");
+			}
 		}
+	}
+
+	private void enregistrerFichier()
+	{
+		if (this.ctrl.getFichierCourant() == null)
+		{
+			this.enregistrerSousFichier();
+			return;
+		}
+
+		try
+		{
+			this.ctrl.enregistrerDiagramme();
+		}
+		catch (java.io.IOException e)
+		{
+			this.afficherErreur("Impossible d'enregistrer le diagramme : " + e.getMessage(), "Erreur d'enregistrement");
+		}
+	}
+
+	private void enregistrerSousFichier()
+	{
+		JFileChooser fileChooser = new JFileChooser(".");
+		fileChooser.setDialogTitle("Enregistrer le diagramme UML");
+		fileChooser.setFileFilter(new FileNameExtensionFilter("Diagrammes UML (*.xml)", "xml"));
+
+		if (fileChooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
+			return;
+
+		File fichier = fileChooser.getSelectedFile();
+		if (!fichier.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".xml"))
+			fichier = new File(fichier.getParentFile(), fichier.getName() + ".xml");
+
+		if (fichier.exists())
+		{
+			int confirmation = JOptionPane.showConfirmDialog(this,
+				"Le fichier existe déjà. Voulez-vous le remplacer ?",
+				"Confirmer l'enregistrement",
+				JOptionPane.YES_NO_OPTION,
+				JOptionPane.WARNING_MESSAGE);
+
+			if (confirmation != JOptionPane.YES_OPTION)
+				return;
+		}
+
+		try
+		{
+			this.ctrl.enregistrerDiagramme(fichier);
+			this.setTitle("FrameUML - " + fichier.getName());
+		}
+		catch (java.io.IOException e)
+		{
+			this.afficherErreur("Impossible d'enregistrer le diagramme : " + e.getMessage(), "Erreur d'enregistrement");
+		}
+	}
+
+	private void afficherErreur(String message, String titre)
+	{
+		JOptionPane.showMessageDialog(this, message, titre, JOptionPane.ERROR_MESSAGE);
 	}
 
 
