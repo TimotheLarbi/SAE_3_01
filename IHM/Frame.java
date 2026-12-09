@@ -135,6 +135,23 @@ public class Frame extends JFrame
 
 		menuBar.add(menuAide);
 
+		// Menu Affichage
+		JMenu menuAffichage = new JMenu("Affichage");
+		menuAffichage.setMnemonic('A');
+		menuAffichage.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+		
+		JMenuItem menuCentrer = new JMenuItem("Centrer");
+		menuCentrer.setMnemonic('C');
+		menuCentrer.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, KeyEvent.CTRL_DOWN_MASK));
+		menuCentrer.addActionListener(e -> this.panelGraphique.centrer());
+		menuAffichage.add(menuCentrer);
+
+
+
+		menuBar.add(menuAffichage);
+
+
 		return menuBar;
 	}
 
