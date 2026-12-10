@@ -19,6 +19,9 @@ public class Pile
 
 	private Attribut[] pileAttribut;
 	private int        nbrElementPileAttribut;
+
+	private Lien[]     pileLien; 
+	private int        nbrElementPileLien ;
 	
 
 	public Pile(Controleur ctrl) 
@@ -36,6 +39,9 @@ public class Pile
 
 		this.pileAttribut           = new Attribut[100];
 		this.nbrElementPileAttribut = 0;
+		
+		this.pileLien               = new Lien[100];
+		this.nbrElementPileLien     = 0;
 	}
 
 	public void vider()
@@ -51,6 +57,9 @@ public class Pile
 
 		this.pileAttribut           = new Attribut[100];
 		this.nbrElementPileAttribut = 0;
+
+		this.pileLien               = new Lien[100];
+		this.nbrElementPileLien     = 0;
 	}
 
 	public boolean estVide()
@@ -101,6 +110,16 @@ public class Pile
 		}
 	}
 
+	public void empiler(String action, Lien lien )
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileLien[this.nbrElementPileLien] = lien;
+			this.nbrElementPileLien++;
+			this.empiler(action);
+		}
+	}
+
 	/*------------------*
 	 * Dépiler
 	 *-----------------*/
@@ -129,6 +148,10 @@ public class Pile
 				Classe c = this.depilerClasse();
 				if (c != null)
 					this.ctrl.ajouterClasseSansEmpiler(c);
+
+				int nbLiens = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+				for (int i = 0; i < nbLiens; i++)
+					this.depiler();
 			}
 			case "AJOUT_METHODE" ->
 			{
@@ -169,6 +192,27 @@ public class Pile
 				String ancienNom = parts.length > 2 ? parts[2] : "";
 				this.ctrl.modifierClasseSansEmpiler(Integer.parseInt(parts[1]), ancienNom);
 			}
+			case "AJOUT_LIEN" ->
+			{
+				Lien l = this.depilerLien();
+				if (l != null)
+					this.ctrl.supprimerLienSansEmpiler(l);
+			}
+			case "SUPPR_LIEN" ->
+			{
+				Lien l = this.depilerLien();
+				if (l != null)
+					this.ctrl.ajouterLienSansEmpiler(l);
+			}
+			case "SUPPR_CLASSE_et_LIEN" ->
+			{
+				Classe c    = this.depilerClasse();
+				Lien   lien = this.depilerLien();
+				if (c != null)
+					this.ctrl.ajouterClasseSansEmpiler(c);
+				if (lien != null)
+					this.ctrl.ajouterLienSansEmpiler(lien); // SansEmpiler pour éviter de ré-empiler
+			}
 			default ->
 			{
 				return false;
@@ -188,7 +232,7 @@ public class Pile
 		return c;
 	}
 
-	private Methode depilerMethode()
+	private Methode  depilerMethode()
 	{
 		if (this.nbrElementPileMethode == 0)
 			return null;
@@ -208,5 +252,15 @@ public class Pile
 		Attribut a = this.pileAttribut[this.nbrElementPileAttribut];
 		this.pileAttribut[this.nbrElementPileAttribut] = null;
 		return a;
+	}
+	private Lien     depilerLien()
+	{
+		if (this.nbrElementPileLien == 0)
+			return null;
+
+		this.nbrElementPileLien--;
+		Lien l = this.pileLien[this.nbrElementPileLien];
+		this.pileLien[this.nbrElementPileLien] = null;
+		return l;
 	}
 }

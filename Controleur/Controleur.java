@@ -175,9 +175,14 @@ public class Controleur
 	 * Methodes
 	 *-----------------*/
 
-	public void depiler ()
+	public void depiler()
 	{
-		this.pile.depiler() ;
+		if (this.pile.depiler())
+		{
+			this.recalculerChemins();
+			this.frame.getPanelParametrage().majArbre();
+			this.frame.repaint();
+		}
 	}
 
 	public void chargerDiagramme (File fichier) throws IOException
@@ -249,14 +254,45 @@ public class Controleur
 			this.frame.repaint();
 		}
 	}
+	public void ajouterLien ( Lien l )
+	{
+		this.diagramme.ajouterLien(l) ;
+		this.pile.empiler("AJOUT_LIEN;" , l);
+		this.recalculerChemins();
+		this.frame.repaint();
+	}
 	/*------------------*
 	 *    Supprimer     *
 	 *------------------*/
 
+	public void ajouterClasseSansEmpiler   (Classe c)              { this.diagramme.ajouterClasse(c);                             }
+	public void ajouterMethodeSansEmpiler  (Classe c, Methode m)   { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
+	public void ajouterAttributSansEmpiler (Classe c, Attribut a)  { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
+	public void ajouterLienSansEmpiler     (Lien l )               { this.diagramme.ajouterLien(l)	                             ;}
+
+	public void supprimerClasseSansEmpiler   (Classe c)            { this.diagramme.supprimerClasse(c);                             }
+	public void supprimerMethodeSansEmpiler  (Classe c, Methode m) { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
+	public void supprimerAttributSansEmpiler (Classe c, Attribut a){ this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
+	public void supprimerLienSansEmpiler     (Lien l )             { this.diagramme.supprimerLien( l )                                ;}
+
+
 	public void supprimerClasse(Classe c)
 	{
+		List<Lien> liensRattaches = new ArrayList<>();
+		for (Lien l : this.diagramme.getEnsLiens())
+		{
+			if (l.source() == c || l.cible() == c || l.classeAssociation() == c)
+				liensRattaches.add(l);
+		}
+
+		// 1. Empiler d'abord les liens rattachés (ils seront restaurés en premier au dépilement)
+		for (Lien l : liensRattaches)
+			this.pile.empiler("SUPPR_LIEN", l);
+
+		// 2. Supprimer la classe et empiler la suppression avec le nombre de liens associés
 		this.diagramme.supprimerClasse(c);
-		this.pile.empiler("SUPPR_CLASSE", c);
+		this.pile.empiler("SUPPR_CLASSE;" + liensRattaches.size(), c);
+
 		this.recalculerChemins();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
@@ -286,6 +322,14 @@ public class Controleur
 		}
 	}
 
+	public void supprmierLien (Lien l ) 
+	{ 
+		this.diagramme.supprimerLien( l ) ;
+		this.pile.empiler("SUPPR_LIEN;" , l);
+		this.recalculerChemins();
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.repaint();
+	}
 	public void deplacerClasse(Classe c, int x, int y)
 	{
 		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
@@ -323,13 +367,6 @@ public class Controleur
 	}
 	//public void modifierClasse   (int indiceClasse, String TexteChange) { this.diagramme.getClasse(indiceClasse).setNom(TexteChange); }
 
-	public void ajouterClasseSansEmpiler   (Classe c)              { this.diagramme.ajouterClasse(c);                            }
-	public void ajouterMethodeSansEmpiler  (Classe c, Methode m)   { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
-	public void ajouterAttributSansEmpiler (Classe c, Attribut a)  { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
-
-	public void supprimerClasseSansEmpiler   (Classe c)            { this.diagramme.supprimerClasse(c);                            }
-	public void supprimerMethodeSansEmpiler  (Classe c, Methode m) { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
-	public void supprimerAttributSansEmpiler (Classe c, Attribut a){ this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
 
 	public void deplacerClasseSansEmpiler (Classe c, int x, int y)
 	{
