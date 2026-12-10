@@ -56,6 +56,31 @@ public class PanelGraphique extends JPanel
 		this.panelDiagramme.actualiser();
 	}
 
+	public void afficherModification(int indiceClasse)
+	{
+		this.remove(this.panelModification);
+
+		this.panelModification = new PanelModification(this.frameMere, indiceClasse);
+
+		this.add(this.panelModification, BorderLayout.EAST);
+		this.revalidate();
+		this.repaint();
+	}
+
+	public void afficherModificationLien(int indiceLien)
+	{
+		this.remove(this.panelModification);
+
+		this.panelModification = new PanelModification(this.frameMere, -1);
+
+		if(indiceLien != -1)
+			this.panelModification.afficherLien(indiceLien);
+
+		this.add(this.panelModification, BorderLayout.EAST);
+		this.revalidate();
+		this.repaint();
+	}
+
 	public PanelDiagramme    getPanelDiagramme   () { return this.panelDiagramme;    }
 	public PanelModification getPanelModification() { return this.panelModification; }
 	public PanelOutils       getPanelOutils      () { return this.panelOutils;       }

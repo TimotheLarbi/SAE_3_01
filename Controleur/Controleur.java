@@ -22,6 +22,7 @@ public class Controleur
 	private Pile    pile ;
 
 	private Classe classeSelectionnee;
+	private int    indiceLienSelectionne = -1;
 
 	public Controleur()
 	{
@@ -37,19 +38,27 @@ public class Controleur
 	 *  Guetters
 	 *-----------------*/
 
-	public File               getFichierCourant   ()           { return this.fichierCourant;                           }
-	public Diagramme          getDiagramme        ()           { return this.diagramme;                                }
- 	public Classe             getClasseSelectionnee()          { return this.classeSelectionnee;                       }
-	public Classe             getIdClasse         (String i  ) { return this.diagramme.getClasseParId(i) ;             }
-	public int                getNbClasse         ()           { return this.diagramme.getEnsClasse().size();          }
-	public int                getXClasse          (int indice) { return this.diagramme.getClasse(indice).getX();       }
-	public int                getYClasse          (int indice) { return this.diagramme.getClasse(indice).getY();       }
-	public int                getLargeurClasse    (int indice) { return this.diagramme.getClasse(indice).getLargeur(); }
-	public int                getHauteurClasse    (int indice) { return this.diagramme.getClasse(indice).getHauteur(); }
-	public String             getNomClasse        (int indice) { return this.diagramme.getClasse(indice).getNom();     }
-	public int                getIndiceSourceLien (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().source()); }
-	public int                getIndiceCibleLien  (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().cible());  }
-	public String             getStereotypeClasse (int indice)
+	public File               getFichierCourant       ()           { return this.fichierCourant;                                                                                             }
+	public Diagramme          getDiagramme            ()           { return this.diagramme;                                                                                                  }
+	public Classe             getClasseSelectionnee   ()           { return this.classeSelectionnee;                                                                                         }
+	public Classe             getIdClasse             (String i  ) { return this.diagramme.getClasseParId(i) ;                                                                               }
+	public int                getNbClasse             ()           { return this.diagramme.getEnsClasse().size();                                                                            }
+	public int                getXClasse              (int indice) { return this.diagramme.getClasse(indice).getX();                                                                         }
+	public int                getYClasse              (int indice) { return this.diagramme.getClasse(indice).getY();                                                                         }
+	public int                getLargeurClasse        (int indice) { return this.diagramme.getClasse(indice).getLargeur();                                                                   }
+	public int                getHauteurClasse        (int indice) { return this.diagramme.getClasse(indice).getHauteur();                                                                   }
+	public String             getNomClasse            (int indice) { return this.diagramme.getClasse(indice).getNom();                                                                       }
+	public int                getIndiceSourceLien     (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().source());            }
+	public int                getIndiceCibleLien      (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().cible());             }
+	public int                getIndiceLienSelectionne()           { return this.indiceLienSelectionne;                                                                                      }
+	public String             getMultSourceLien       (int indice) { return this.texteLien(this.diagramme.getEnsChemins().get(indice).getLien().multSource());                               }
+	public String             getMultCibleLien        (int indice) { return this.texteLien(this.diagramme.getEnsChemins().get(indice).getLien().multCible());                                }
+	public String             getRoleSourceLien       (int indice) { return this.texteLien(this.diagramme.getEnsChemins().get(indice).getLien().roleSource());                               }
+	public String             getRoleCibleLien        (int indice) { return this.texteLien(this.diagramme.getEnsChemins().get(indice).getLien().roleCible());                                }
+	public int                getIndiceAssociationLien(int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().classeAssociation()); }
+	public String[]           getTypesLien            ()           { return this.nomsEnum(EnumTypeLien.values());                                                                            }
+	public String[]           getSensPossibles        ()           { return this.nomsEnum(EnumSens.values());                                                                                }
+	public String             getStereotypeClasse     (int indice)
 	{
 		String stereotype = this.diagramme.getClasse(indice).getStereotype();
 
@@ -164,8 +173,21 @@ public class Controleur
 	public void setDimensionsClasse  (int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme         (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
 	public void setFichierModifie    (boolean val)                          { this.fichierModifie = val;                                        }
-	public void setClasseSelectionnee(Classe classe)                        { this.classeSelectionnee = classe;                                 }
+	public void setClasseSelectionnee(Classe classe)
+	{
+		this.classeSelectionnee    = classe;
+		this.indiceLienSelectionne = -1;
+		this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(classe));
+	}
+
+	public void setLienSelectionne(int indice)
+	{
+		this.classeSelectionnee    = null;
+		this.indiceLienSelectionne = indice;
+		this.frame.afficherModificationLien(indice);
+	}
 	public void setModeDeplacement   (boolean value)                        { this.frame.getPanelGraphique().getPanelDiagramme().setModeDeplacement(value);}
+	
 	/*------------------*
 	 * Methodes
 	 *-----------------*/
@@ -181,6 +203,7 @@ public class Controleur
 		{
 			this.diagramme      = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
+			this.setClasseSelectionnee(null);
 			this.frame.getPanelParametrage().majArbre();
 		}
 		catch (JDOMException e)
@@ -253,6 +276,55 @@ public class Controleur
 
 
 	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
+	
+	public boolean modifierLien(int indice, int indiceType, int indiceSens, String multSource, String multCible, String roleSource, String roleCible, int indiceAssociation)
+	{
+		Lien   ancien      = this.diagramme.getEnsChemins().get(indice).getLien();
+		Classe association = null;
+
+		if(indiceAssociation != -1)
+			association = this.diagramme.getClasse(indiceAssociation);
+
+		Lien nouveau = new Lien(EnumTypeLien.values()[indiceType], ancien.source(), ancien.cible(), EnumSens.values()[indiceSens],
+		                        this.nullSiVide(multSource), this.nullSiVide(multCible), this.nullSiVide(roleSource), this.nullSiVide(roleCible), association);
+
+		if(nouveau.equals(ancien))
+			return true;
+
+		if(this.diagramme.getEnsLiens().contains(nouveau))
+			return false;
+
+		this.diagramme.remplacerLien(ancien, nouveau);
+		this.diagramme.recalculerChemins();
+
+		return true;
+	}
+
+	private String texteLien(String texte)
+	{
+		if(texte == null)
+			return "";
+
+		return texte;
+	}
+
+	private String nullSiVide(String texte)
+	{
+		if(texte == null || texte.trim().isEmpty())
+			return null;
+
+		return texte.trim();
+	}
+
+	private String[] nomsEnum(Enum<?>[] valeurs)
+	{
+		String[] noms = new String[valeurs.length];
+
+		for(int cpt = 0; cpt < valeurs.length; cpt++)
+			noms[cpt] = valeurs[cpt].name();
+
+		return noms;
+	}
 
 	public void modifierAttritbut(int indiceClasse, int indiceAttribut, String TexteChange )
 	{
