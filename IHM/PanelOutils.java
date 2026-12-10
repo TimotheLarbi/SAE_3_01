@@ -92,7 +92,10 @@ public class PanelOutils extends JPanel implements ActionListener
 		}
 		else if(e.getSource() == this.btnAnnuler)
 		{
-
+			this.frameMere.getControleur().depiler();
+			this.frameMere.getPanelParametrage().majArbre();
+			this.frameMere.actualiserPanelGraphique();
+			this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
 		}
 		else if(e.getSource() == this.btnRefaire)
 		{
