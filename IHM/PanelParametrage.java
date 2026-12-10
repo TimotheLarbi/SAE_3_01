@@ -25,7 +25,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.frameMere = frameMere;
 
         this.setLayout(new BorderLayout());
-        this.setPreferredSize(new Dimension(350, 0));
+        this.setPreferredSize(new Dimension(280, 0));
 
         this.add(this.panelNord()  , BorderLayout.NORTH );
         this.add(this.panelMilieu(), BorderLayout.CENTER);
@@ -134,15 +134,33 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
         {
             JLabel lblMeth ;
+            String res ;
+
             if ( cpt ==  classe.getNbMethode()-1 )
-            {
-                lblMeth = new JLabel("                └── " + classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getRetourMethode());
-            }
+                res = "               └── " + classe.getMethode(cpt).getNomString() ;
             else 
+                res = "               ├── " + classe.getMethode(cpt).getNomString()  ;
+
+            res += "(";
+
+            for ( int cpt2 = 0 ; cpt2 < classe.getMethode(cpt).getParametreMethode().length ; cpt2 ++ )
             {
-                lblMeth = new JLabel("                ├── " +classe.getMethode(cpt).getNomString() + " : " + classe.getMethode(cpt).getRetourMethode());
+                if ( cpt2 == ( classe.getMethode(cpt).getParametreMethode().length -1 ) )
+                    res += classe.getMethode(cpt).getStringParametre(cpt2)  ;
+                else 
+                    res += classe.getMethode(cpt).getStringParametre(cpt2) + ", "  ;
             }
             
+            res += ")";
+
+            String retour = classe.getMethode(cpt).getRetourMethode();
+
+            if (retour != null && !retour.isEmpty() && !retour.equals("void"))
+                res += " : " + retour;
+
+
+            lblMeth = new JLabel(res) ;
+
             lblMeth.addMouseListener(this);
             this.panelArbre.add(lblMeth);
         }

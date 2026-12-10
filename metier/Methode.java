@@ -32,14 +32,15 @@ public class Methode
         this.estAbstraite      = estAbstraite;
     }
 
-    public String   getVisibiliteMethode () { return this.visibiliteMethode ;}
-    public String   getNomString         () { return this.nomMethode ;}
-    public String[] getParametreMethode  () { return this.parametreMethode ;}
-    public String   getRetourMethode     () { return this.retourMethode ;}
-    public int      getNbParametre       () { return this.nbParametre ;}
-    public boolean  estVisible           () { return this.estVisible ;}
-    public boolean  getEstStatique       () { return this.estStatique ;}
-    public boolean  getEstAbstraite      () { return this.estAbstraite ;}
+    public String   getVisibiliteMethode ()        { return this.visibiliteMethode ;}
+    public String   getNomString         ()        { return this.nomMethode ;}
+    public String[] getParametreMethode  ()        { return this.parametreMethode ;}
+    public String   getStringParametre   ( int i ) { return  this.parametreMethode[i] ; }
+    public String   getRetourMethode     ()        { return this.retourMethode ;}
+    public int      getNbParametre       ()        { return this.nbParametre ;}
+    public boolean  estVisible           ()        { return this.estVisible ;}
+    public boolean  getEstStatique       ()        { return this.estStatique ;}
+    public boolean  getEstAbstraite      ()        { return this.estAbstraite ;}
 
     public void setvisibiliteMethode (String   visibiliteMethode ) { this.visibiliteMethode = visibiliteMethode ;}
     public void setNomString         (String   nomMethode        ) { this.nomMethode        = nomMethode        ;}
