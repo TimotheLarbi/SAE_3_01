@@ -98,4 +98,24 @@ public class Classe
 
 		return true;
 	}
+
+	public boolean modifierTypeAttribut(Attribut attribut, String texteChange)
+	{
+		attribut.setRetourAttribut(texteChange);
+		return true;
+	}
+
+	public boolean modifierRetourMethode(Methode methode, String texteChange)
+	{
+		methode.setRetourMethode(texteChange);
+
+		return true;
+	}
+
+	public boolean modifierParametreMethode(Methode methode, int indiceParametre, String texteChange)
+	{
+		methode.getParametreMethode()[indiceParametre] = texteChange;
+
+		return true;
+	}
 }
