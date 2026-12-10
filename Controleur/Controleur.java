@@ -88,6 +88,7 @@ public class Controleur
 
 		return lignes;
 	}
+	
 	public List<String>       getLignesMethodes   (int indice)
 	{
 		Classe       classe    = this.diagramme.getClasse(indice);
@@ -112,8 +113,10 @@ public class Controleur
 
 				ligne += ")";
 
-				if(methode.getRetourMethode() != null)
-					ligne += " : " + methode.getRetourMethode();
+				String retour = methode.getRetourMethode();
+
+				if(retour != null && !retour.isEmpty() && !retour.equals("void"))
+					ligne += " : " + retour;
 
 				lignes.add(ligne);
 			}
