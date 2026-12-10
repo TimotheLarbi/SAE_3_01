@@ -202,11 +202,13 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     {
         if(e.getSource() == this.btnAjouter)
         {
-
+            this.frameMere.getControleur().appliquerAjout();
+            //actualiser le mode actif aussi
         }
         else if(e.getSource() == this.btnSupprimer)
         {
-
+            this.frameMere.getControleur().appliquerSuppression();
+            // Il y aura surement besoin d'actualiser le dernier mode actif dans panelDiagramme quand mode selection et lien seront fais
         }
         else if(e.getSource() == this.btnActualiser)
         {
