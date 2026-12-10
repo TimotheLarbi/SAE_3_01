@@ -125,6 +125,11 @@ public class Chemin
         if(autreAxe)
             coutMin = this.essayerAxe(meilleure, coutMin, source, cible, classes, chemins, !horizontalDabord);
 
+        coutMin = this.essayerAttaches(meilleure, coutMin, source, cible, classes, chemins, horizontalDabord);
+
+        if(autreAxe)
+            coutMin = this.essayerAttaches(meilleure, coutMin, source, cible, classes, chemins, !horizontalDabord);
+
         if(contournement)
         {
             for(int yCouloir : this.couloirs(source, cible, classes))
@@ -139,7 +144,115 @@ public class Chemin
         this.points.addAll(meilleure);
     }
 
-        private int essayerAxe(List<Point> meilleure, int coutMin, Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean horizontal)
+    private int essayerAttaches(List<Point> meilleure, int coutMin, Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean horizontal)
+    {
+        List<Integer> milieux = horizontal ? this.candidatsHorizontaux(source, cible) : this.candidatsVerticaux(source, cible);
+
+        boolean sourceAvant = horizontal ? source.getX() + source.getLargeur() < cible.getX() : source.getY() + source.getHauteur() < cible.getY();
+
+        int fixeDepart  = horizontal ? (sourceAvant ? source.getX() + source.getLargeur() : source.getX()) : (sourceAvant ? source.getY() + source.getHauteur() : source.getY());
+        int fixeArrivee = horizontal ? (sourceAvant ? cible.getX() : cible.getX() + cible.getLargeur()) : (sourceAvant ? cible.getY() : cible.getY() + cible.getHauteur());
+
+        List<Integer> departs  = this.positionsAttache(horizontal ? source.getY() : source.getX(), horizontal ? source.getHauteur() : source.getLargeur(), this.attachesUtilisees(source, horizontal, fixeDepart,  chemins));
+        List<Integer> arrivees = this.positionsAttache(horizontal ? cible.getY()  : cible.getX(),  horizontal ? cible.getHauteur()  : cible.getLargeur(),  this.attachesUtilisees(cible,  horizontal, fixeArrivee, chemins));
+
+        int meilleurDepart  = departs.get(0);
+        int meilleurArrivee = arrivees.get(0);
+        int coutAttaches    = Integer.MAX_VALUE;
+
+        for(int depart : departs)
+        {
+            for(int arrivee : arrivees)
+            {
+                this.routeEscalier(horizontal, fixeDepart, fixeArrivee, milieux.get(0), depart, arrivee);
+
+                int cout = this.cout(this.points, source, cible, classes, chemins);
+
+                if(cout < coutAttaches)
+                {
+                    coutAttaches    = cout;
+                    meilleurDepart  = depart;
+                    meilleurArrivee = arrivee;
+                }
+            }
+        }
+
+        if(coutAttaches >= coutMin)
+            return coutMin;
+
+        List<Integer> meilleurs = new ArrayList<Integer>();
+        int           coutAxe   = Integer.MAX_VALUE;
+
+        for(int milieu : milieux)
+        {
+            this.routeEscalier(horizontal, fixeDepart, fixeArrivee, milieu, meilleurDepart, meilleurArrivee);
+
+            int cout = this.cout(this.points, source, cible, classes, chemins);
+
+            if(cout < coutAxe)
+            {
+                coutAxe = cout;
+                meilleurs.clear();
+            }
+
+            if(cout == coutAxe)
+                meilleurs.add(milieu);
+        }
+
+        this.routeEscalier(horizontal, fixeDepart, fixeArrivee, this.centreDuGroupe(meilleurs), meilleurDepart, meilleurArrivee);
+
+        meilleure.clear();
+        meilleure.addAll(this.points);
+
+        return coutAxe;
+    }
+
+    private void routeEscalier(boolean horizontal, int fixeDepart, int fixeArrivee, int milieu, int depart, int arrivee)
+    {
+        this.points.clear();
+
+        if(horizontal)
+        {
+            ajouterPoint(new Point(fixeDepart,  depart ));
+            ajouterPoint(new Point(milieu,      depart ));
+            ajouterPoint(new Point(milieu,      arrivee));
+            ajouterPoint(new Point(fixeArrivee, arrivee));
+        }
+        else
+        {
+            ajouterPoint(new Point(depart,  fixeDepart ));
+            ajouterPoint(new Point(depart,  milieu     ));
+            ajouterPoint(new Point(arrivee, milieu     ));
+            ajouterPoint(new Point(arrivee, fixeArrivee));
+        }
+    }
+
+    private List<Integer> positionsAttache(int debut, int longueur, List<Integer> utilisees)
+    {
+        int marge  = Math.min(MARGE, longueur / 2);
+        int milieu = debut + longueur / 2;
+        int min    = debut + marge;
+        int max    = debut + longueur - marge;
+        int pas    = Math.max(PAS, longueur / 10);
+
+        List<Integer> positions = new ArrayList<Integer>();
+
+        for(int decalage = 0; milieu - decalage >= min || milieu + decalage <= max; decalage += pas)
+        {
+            if(milieu + decalage <= max && this.positionLibre(milieu + decalage, 2 * SEPARATION_MIN, utilisees))
+                positions.add(milieu + decalage);
+
+            if(decalage > 0 && milieu - decalage >= min && this.positionLibre(milieu - decalage, 2 * SEPARATION_MIN, utilisees))
+                positions.add(milieu - decalage);
+        }
+
+        if(positions.isEmpty())
+            positions.add(this.positionAttache(debut, longueur, utilisees));
+
+        return positions;
+    }
+
+    private int essayerAxe(List<Point> meilleure, int coutMin, Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean horizontal)
     {
         List<Integer> candidats;
 
