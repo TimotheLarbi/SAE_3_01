@@ -1,6 +1,7 @@
 package IHM;
 
 import Controleur.Controleur;
+import metier.Classe;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -15,6 +16,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JLabel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
@@ -41,51 +43,57 @@ public class PanelModification extends JPanel  implements ActionListener
 	private JTextField        txtMultCible;
 	private JTextField        txtRoleSource;
 	private JTextField        txtRoleCible;
+	private JPanel            formulaire;
 
 	public PanelModification(Frame frameMere, int indiceClasse)
 	{
 		this.frameMere    = frameMere;
 		this.indiceClasse = indiceClasse;
 
+		this.formulaire = new JPanel(new GridLayout(0, 2, 5, 5));
+
+		JPanel panelHaut = new JPanel(new BorderLayout());
+		panelHaut.add(this.formulaire, BorderLayout.NORTH);
+
+		JScrollPane scroll = new JScrollPane(panelHaut);
+		scroll.setBorder(BorderFactory.createEmptyBorder());
+
+		this.setLayout(new BorderLayout());
+		this.setPreferredSize(new Dimension(280, 0));
+		this.setBorder(BorderFactory.createTitledBorder("Modifications"));
+		this.add(scroll, BorderLayout.CENTER);
+
 		if (indiceClasse != -1)
 		{
+			Classe classe = this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse);
 
-			System.out.println(this.frameMere.getControleur().getDiagramme().getEnsClasse().size());
+			this.formulaire.add(new JLabel("Nom classe"));
 
-			this.setLayout(new GridLayout(10, 2));
-			this.setPreferredSize(new Dimension(100, 200));
-			this.setBorder(BorderFactory.createTitledBorder("Modifications"));
+			this.nomClasse = new JTextField(classe.getNom());
+			this.nomClasse.addActionListener(this);
+			this.formulaire.add(this.nomClasse);
 
-			
-
-			this.add(new JLabel("Nom classe"));
-
-			this.nomClasse = new JTextField(this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNom());
-			this.add(this.nomClasse);
-
-			int nbAttribut = this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNbAttribut();
-			int nbMethode  = this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getNbMethode();
+			int nbAttribut = classe.getNbAttribut();
+			int nbMethode  = classe.getNbMethode();
 
 			this.Attributs = new JTextField[nbAttribut];
-			this.Methodes = new JTextField[nbMethode];
+			this.Methodes  = new JTextField[nbMethode];
 
 			for (int cptAttribut = 0 ; cptAttribut < nbAttribut ; cptAttribut++)
 			{
-				this.add(new JLabel("Nom attribut " + cptAttribut));
-				this.Attributs[cptAttribut] = new JTextField(this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getAttribut(cptAttribut).getNomAttribut());
+				this.formulaire.add(new JLabel("Nom attribut " + cptAttribut));
+				this.Attributs[cptAttribut] = new JTextField(classe.getAttribut(cptAttribut).getNomAttribut());
 				this.Attributs[cptAttribut].addActionListener(this);
-				this.add(this.Attributs[cptAttribut]);
+				this.formulaire.add(this.Attributs[cptAttribut]);
 			}
 
 			for (int cptMethode = 0 ; cptMethode < nbMethode ; cptMethode++)
 			{
-				this.add(new JLabel("Nom méthode " + cptMethode));
-				this.Methodes[cptMethode] = new JTextField(this.frameMere.getControleur().getDiagramme().getClasse(indiceClasse).getMethode(cptMethode).getNomString());
+				this.formulaire.add(new JLabel("Nom méthode " + cptMethode));
+				this.Methodes[cptMethode] = new JTextField(classe.getMethode(cptMethode).getNomString());
 				this.Methodes[cptMethode].addActionListener(this);
-				this.add(this.Methodes[cptMethode]);
+				this.formulaire.add(this.Methodes[cptMethode]);
 			}
-
-			this.setVisible(true);
 		}
 	}
 
@@ -236,6 +244,9 @@ public class PanelModification extends JPanel  implements ActionListener
 		{
 			this.frameMere.modifierClasse(this.indiceClasse, this.nomClasse.getText() );
 		}
+
+		this.frameMere.actualiserPanelGraphique();
+		this.frameMere.getPanelParametrage().majArbre();
 
 	}
 
