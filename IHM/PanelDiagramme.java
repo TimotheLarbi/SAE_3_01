@@ -1,5 +1,5 @@
 package IHM;
-
+//TODO enlever void du diagramme
 import Controleur.Controleur;
 
 import java.awt.Color;
@@ -75,6 +75,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		);
 		this.frameMere.getPanelParametrage().majArbre();
 
+		if(indiceClasse == -1)
+			this.ctrl.setLienSelectionne(this.lienSous(xSouris, ySouris));
+
         if(this.modeDeplacement && indiceClasse != -1)
         {
 			this.indiceDeplace = indiceClasse;
@@ -142,6 +145,35 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         this.deplacementEnCours = false;
         this.setCursor(Cursor.getDefaultCursor());
     }
+
+	private int lienSous(int x, int y)
+	{
+		double tolerance = 5 / this.zoom;
+
+		for(int cpt = this.ctrl.getNbChemin() - 1; cpt >= 0; cpt--)
+		{
+			int[][] points = this.ctrl.getPointsChemin(cpt);
+
+			for(int seg = 0; seg < points.length - 1; seg++)
+				if(this.distanceSegment(x, y, points[seg], points[seg+1]) <= tolerance)
+					return cpt;
+		}
+
+		return -1;
+	}
+
+	private double distanceSegment(int x, int y, int[] debut, int[] fin)
+	{
+		double dx       = fin[0] - debut[0];
+		double dy       = fin[1] - debut[1];
+		double longueur = dx * dx + dy * dy;
+		double t        = 0;
+
+		if(longueur != 0)
+			t = Math.max(0, Math.min(1, ((x - debut[0]) * dx + (y - debut[1]) * dy) / longueur));
+
+		return Math.hypot(x - (debut[0] + t * dx), y - (debut[1] + t * dy));
+	}
 
     private int classeSous(int x, int y)
     {

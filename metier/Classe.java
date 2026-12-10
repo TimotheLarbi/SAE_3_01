@@ -77,19 +77,8 @@ public class Classe
 
 	public boolean modifierMethode(Methode methode, String texteChange)
 	{
+		methode.setNomString(texteChange);
 
-		String visibiliteMethode  = methode.getVisibiliteMethode();
-		String nomMethode         = methode.getNomString();
-		String[] parametreMethode = methode.getParametreMethode() ;
-		String retourMethode      = methode.getRetourMethode();
-		int nbParametre           = methode.getNbParametre();
-		boolean estVisible        = methode.estVisible();
-
-		this.methode.remove(methode);
-
-		this.methode.add( new Methode(visibiliteMethode, nomMethode, parametreMethode, 
-									  retourMethode, nbParametre, estVisible));
-		
 		return true;
 	}
 
@@ -105,17 +94,27 @@ public class Classe
 
 	public boolean modifierAttribut(Attribut attribut, String texteChange)
 	{
-		String visibiliteAttribut = attribut.getVisibiliteAttribut();
-		String retourAttribut     = attribut.getRetourAttribut();
-		String nomAttribut        = attribut.getNomAttribut();
-		boolean estStatique       = attribut.getEstStatique();
-		boolean estVisible        = attribut.getEstVisible();
-		boolean estFinal          = attribut.getEstFinal();
+		attribut.setNomAttribut(texteChange);
 
-		this.attribut.remove(attribut);
-		this.attribut.add(new Attribut(visibiliteAttribut, retourAttribut, nomAttribut,
-									   estStatique, estVisible, estFinal));
+		return true;
+	}
 
+	public boolean modifierTypeAttribut(Attribut attribut, String texteChange)
+	{
+		attribut.setRetourAttribut(texteChange);
+		return true;
+	}
+
+	public boolean modifierRetourMethode(Methode methode, String texteChange)
+	{
+		methode.setRetourMethode(texteChange);
+
+		return true;
+	}
+
+	public boolean modifierParametreMethode(Methode methode, int indiceParametre, String texteChange)
+	{
+		methode.getParametreMethode()[indiceParametre] = texteChange;
 
 		return true;
 	}

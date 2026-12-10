@@ -192,7 +192,17 @@ public class Frame extends JFrame
 		this.panelGraphique.actualiser();
 	}
 
-	protected  void enregistrerFichier()
+	public void afficherModification(int indiceClasse)
+	{
+		this.panelGraphique.afficherModification(indiceClasse);
+	}
+
+	public void afficherModificationLien(int indiceLien)
+	{
+		this.panelGraphique.afficherModificationLien(indiceLien);
+	}
+
+	protected void enregistrerFichier()
 	{
 		if (this.ctrl.getFichierCourant() == null)
 		{

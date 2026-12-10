@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 public class Diagramme 
@@ -247,5 +249,46 @@ public class Diagramme
     public void notifierChangement()
     {
         this.pcs.firePropertyChange("majDiagramme", null, this);
+    }
+
+    public void renommerClasse(Classe classe, String nouveauNom)
+    {
+        String ancienNom = classe.getNom();
+
+        classe.setNom(nouveauNom);
+
+        for(Classe c : this.ensClasse)
+        {
+            for(Attribut attribut : c.getEnsAttribut())
+                attribut.setRetourAttribut(this.remplacerNomType(attribut.getRetourAttribut(), ancienNom, nouveauNom));
+
+            for(Methode methode : c.getEnsMethode())
+            {
+                String[] parametres = methode.getParametreMethode();
+
+                methode.setRetourMethode(this.remplacerNomType(methode.getRetourMethode(), ancienNom, nouveauNom));
+
+                for(int cpt = 0; parametres != null && cpt < parametres.length; cpt++)
+                {
+                    int separateur = parametres[cpt].indexOf(" : ");
+
+                    if(separateur != -1)
+                        parametres[cpt] = parametres[cpt].substring(0, separateur + 3) + this.remplacerNomType(parametres[cpt].substring(separateur + 3), ancienNom, nouveauNom);
+                }
+            }
+        }
+
+        this.notifierChangement();
+    }
+
+    private String remplacerNomType(String type, String ancienNom, String nouveauNom)
+    {
+        if(type == null || ancienNom.isEmpty())
+            return type;
+
+        String caractereNom = "[\\p{L}\\p{N}_$]";
+        String motif        = "(?<!" + caractereNom + ")" + Pattern.quote(ancienNom) + "(?!" + caractereNom + ")";
+
+        return type.replaceAll(motif, Matcher.quoteReplacement(nouveauNom));
     }
 }
