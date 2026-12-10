@@ -177,9 +177,12 @@ public class Controleur
 	/*------------------*
 	 * Setters
 	 *-----------------*/
-	public void setDimensionsClasse  (int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
-	public void setDiagramme         (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
-	public void setFichierModifie    (boolean val)                          { this.fichierModifie = val;                                        }
+	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
+	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
+	public void setMode              (boolean deplacement, boolean selection)
+	{
+		this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection);
+	}
 	public void setClasseSelectionnee(Classe classe)
 	{
 		this.classeSelectionnee    = classe;
@@ -193,7 +196,6 @@ public class Controleur
 		this.indiceLienSelectionne = indice;
 		this.frame.afficherModificationLien(indice);
 	}
-	public void setModeDeplacement   (boolean value)                        { this.frame.getPanelGraphique().getPanelDiagramme().setModeDeplacement(value);}
 	
 	/*------------------*
 	 * Methodes
