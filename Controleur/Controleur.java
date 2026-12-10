@@ -239,6 +239,24 @@ public class Controleur
 		this.lecteur.ecrire(this.diagramme, fichier);
 		this.fichierCourant = fichier;
 	}
+
+	public void appliquerSuppression()
+	{
+		if(this.classeSelectionnee != null)
+		{
+			this.supprimerClasse(this.classeSelectionnee);
+			this.setClasseSelectionnee(null);
+			this.frame.getPanelParametrage().majArbre();
+			this.frame.actualiserPanelGraphique();
+		}
+	}
+
+	public void appliquerAjout()
+	{
+		this.ajouterClasse("null", "Nouvelle Classe", null, false, 0, 0, true, true);
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
 	
 	/*------------------*
 	 *     Ajouter      *
