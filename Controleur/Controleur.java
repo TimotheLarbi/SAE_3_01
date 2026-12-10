@@ -18,7 +18,6 @@ public class Controleur
 	private LecteurXML lecteur;
 
 	private File    fichierCourant;
-	private boolean fichierModifie;
 	private Pile    pile ;
 
 	private Classe classeSelectionnee;
@@ -28,7 +27,7 @@ public class Controleur
 		this.diagramme = new Diagramme(null) ;
 
 		this.frame = new Frame(this);
-		this.lecteur = new LecteurXML(this);
+		this.lecteur = new LecteurXML();
 		this.pile    = new Pile( this ) ;
 
 	}
@@ -156,14 +155,16 @@ public class Controleur
 	}
 	
 	public boolean estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
-	public boolean estFichierModifie ()           { return this.fichierModifie;                             }  
+	public boolean estFichierModifie () throws IOException
+	{
+		return this.fichierCourant != null && !this.lecteur.estIdentique(this.fichierCourant, this.diagramme);
+	}
 
 	/*------------------*
 	 * Setters
 	 *-----------------*/
 	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur);                  }
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                                        }
-	public void setFichierModifie    (boolean val)                            { this.fichierModifie = val;                                                         }
 	public void setClasseSelectionnee(Classe classe)                          { this.classeSelectionnee = classe;                                                  }
 	public void setMode              (boolean deplacement, boolean selection) { this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection);}
 	/*------------------*
