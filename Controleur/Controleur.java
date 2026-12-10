@@ -39,7 +39,7 @@ public class Controleur
 
 	public File               getFichierCourant   ()           { return this.fichierCourant;                           }
 	public Diagramme          getDiagramme        ()           { return this.diagramme;                                }
-  public Classe             getClasseSelectionnee()          { return this.classeSelectionnee;                       }
+ 	public Classe             getClasseSelectionnee()          { return this.classeSelectionnee;                       }
 	public Classe             getIdClasse         (String i  ) { return this.diagramme.getClasseParId(i) ;             }
 	public int                getNbClasse         ()           { return this.diagramme.getEnsClasse().size();          }
 	public int                getXClasse          (int indice) { return this.diagramme.getClasse(indice).getX();       }
@@ -165,6 +165,7 @@ public class Controleur
 	public void setDiagramme         (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
 	public void setFichierModifie    (boolean val)                          { this.fichierModifie = val;                                        }
 	public void setClasseSelectionnee(Classe classe)                        { this.classeSelectionnee = classe;                                 }
+	public void setModeDeplacement   (boolean value)                        { this.frame.getPanelGraphique().getPanelDiagramme().setModeDeplacement(value);}
 	/*------------------*
 	 * Methodes
 	 *-----------------*/

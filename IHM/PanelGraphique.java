@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 
 import javax.swing.JSplitPane;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 public class PanelGraphique extends JPanel
 {
@@ -27,7 +28,7 @@ public class PanelGraphique extends JPanel
 
 		this.splitDiagrammeOutils = new JSplitPane(JSplitPane.VERTICAL_SPLIT, this.panelDiagramme, this.panelOutils);
 		this.splitDiagrammeOutils.setContinuousLayout(true);
-		this.splitDiagrammeOutils.setResizeWeight(0.9);
+		this.splitDiagrammeOutils.setResizeWeight(1);
 		panelCentre.add(this.splitDiagrammeOutils, BorderLayout.CENTER);
 
 		this.add(panelCentre            , BorderLayout.CENTER);
@@ -36,7 +37,13 @@ public class PanelGraphique extends JPanel
 
 	void initPosSplit()
 	{
-		this.splitDiagrammeOutils.setDividerLocation(0.88);
+		SwingUtilities.invokeLater(() ->
+			this.splitDiagrammeOutils.setDividerLocation(
+				this.splitDiagrammeOutils.getHeight()
+				- this.panelOutils.getPreferredSize().height
+				- this.splitDiagrammeOutils.getDividerSize()
+			)
+		);
 	}
 
 	public void centrer()

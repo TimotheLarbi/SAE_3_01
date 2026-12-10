@@ -20,12 +20,14 @@ public class PanelOutils extends JPanel implements ActionListener
 	private JButton btnSelecMulti;
 	private JButton btnRelier;
 
+	private JButton modeActif;
+
 	public PanelOutils(Frame frameMere)
 	{
 		this.frameMere = frameMere;
 
 		this.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 5));
-		this.setPreferredSize(new Dimension(0, 60));
+		this.setPreferredSize(new Dimension(0, 55));
 		this.setBorder(BorderFactory.createTitledBorder("Outils"));
 
 		this.ajouterBoutons();
@@ -33,21 +35,24 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	private void ajouterBoutons()
 	{
-		this.btnAnnuler     = new JButton("Annuler"     );
-		this.btnRefaire     = new JButton("Refaire"     );
-		this.btnAjouter     = new JButton("Ajouter"     );
-		this.btnSupprimer   = new JButton("Supprimer"   );
 		this.btnDeplacement = new JButton("Déplacement" );
 		this.btnSelecMulti  = new JButton("Selectionner");
 		this.btnRelier      = new JButton("Relier"      );
+		this.btnAjouter     = new JButton("Ajouter"     );
+		this.btnSupprimer   = new JButton("Supprimer"   );
+		this.btnAnnuler     = new JButton("Annuler"     );
+		this.btnRefaire     = new JButton("Refaire"     );
+
+		this.modeActif = this.btnDeplacement;
 
 		JButton[] tabBtn = {
-			this.btnAnnuler,
-			this.btnRefaire,
+			this.btnDeplacement,
+			this.btnSelecMulti,
+			this.btnRelier,
 			this.btnAjouter,
 			this.btnSupprimer,
-			this.btnSelecMulti,
-			this.btnRelier
+			this.btnAnnuler,
+			this.btnRefaire,			
 		};
 
 		for(JButton btn : tabBtn )
@@ -59,6 +64,8 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
+		this.frameMere.getControleur().setModeDeplacement(e.getSource() == this.btnDeplacement);
+
 		if(e.getSource() == this.btnAnnuler)
 		{
 
@@ -81,10 +88,7 @@ public class PanelOutils extends JPanel implements ActionListener
 				this.frameMere.getPanelParametrage().majArbre();
 				this.frameMere.actualiserPanelGraphique();
 			}
-		}
-		else if(e.getSource() == this.btnDeplacement)
-		{
-
+			
 		}
 		else if (e.getSource() == this.btnSelecMulti)
 		{
