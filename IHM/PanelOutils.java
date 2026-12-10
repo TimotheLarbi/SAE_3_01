@@ -64,9 +64,13 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
-		this.frameMere.getControleur().setModeDeplacement(e.getSource() == this.btnDeplacement);
+		this.frameMere.getControleur().setMode(e.getSource() == this.btnDeplacement, e.getSource() == this.btnSelecMulti);
 
-		if(e.getSource() == this.btnAnnuler)
+		if(e.getSource() == this.btnDeplacement)
+		{
+
+		}
+		else if(e.getSource() == this.btnAnnuler)
 		{
 
 		}
@@ -88,7 +92,7 @@ public class PanelOutils extends JPanel implements ActionListener
 				this.frameMere.getPanelParametrage().majArbre();
 				this.frameMere.actualiserPanelGraphique();
 			}
-			
+			this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
 		}
 		else if (e.getSource() == this.btnSelecMulti)
 		{
