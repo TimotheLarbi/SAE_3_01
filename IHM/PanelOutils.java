@@ -64,19 +64,19 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
-		this.frameMere.getControleur().setModeDeplacement(e.getSource() == this.btnDeplacement);
+		this.frameMere.getControleur().setMode(e.getSource() == this.btnDeplacement, e.getSource() == this.btnSelecMulti);
 
-		if(e.getSource() == this.btnAnnuler)
+		if(e.getSource() == this.btnRelier)
 		{
 
-		}
-		else if(e.getSource() == this.btnRefaire)
-		{
-			
 		}
 		else if(e.getSource() == this.btnAjouter)
 		{
+			this.frameMere.getControleur().ajouterClasse("null", "Nouvelle Classe", null, false, 0, 0, true, true);
+			this.frameMere.getPanelParametrage().majArbre();
+			this.frameMere.actualiserPanelGraphique();
 
+			this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
 		}
 		else if(e.getSource() == this.btnSupprimer)
 		{
@@ -88,15 +88,18 @@ public class PanelOutils extends JPanel implements ActionListener
 				this.frameMere.getPanelParametrage().majArbre();
 				this.frameMere.actualiserPanelGraphique();
 			}
+			this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
+		}
+		else if(e.getSource() == this.btnAnnuler)
+		{
+			this.frameMere.getControleur().depiler();
+			this.frameMere.getPanelParametrage().majArbre();
+			this.frameMere.actualiserPanelGraphique();
+			this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
+		}
+		else if(e.getSource() == this.btnRefaire)
+		{
 			
-		}
-		else if (e.getSource() == this.btnSelecMulti)
-		{
-
-		}
-		else if(e.getSource() == this.btnRelier)
-		{
-
 		}
 	}
 }

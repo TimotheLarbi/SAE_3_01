@@ -1,24 +1,65 @@
 package metier;
 
+import javax.swing.Action;
+
 import Controleur.Controleur;
 
 public class Pile 
 {
+	private Controleur ctrl;
+
 	private String[]   pile;
 	private int        nbrElementPile;
-	private Controleur ctrl;
+
+	private Classe[]   pileClasse;
+	private int        nbrElementPileClasse;
+
+	private Methode[]  pileMethode;
+	private int        nbrElementPileMethode;
+
+	private Attribut[] pileAttribut;
+	private int        nbrElementPileAttribut;
+
+	private Lien[]     pileLien; 
+	private int        nbrElementPileLien ;
+	
 
 	public Pile(Controleur ctrl) 
 	{
-		this.pile           = new String[100];
-		this.nbrElementPile = 0;
 		this.ctrl           = ctrl;
+
+		this.pile                   = new String[100];
+		this.nbrElementPile         = 0;
+
+		this.pileClasse             = new Classe[100];
+		this.nbrElementPileClasse   = 0;
+
+		this.pileMethode            = new Methode[100];
+		this.nbrElementPileMethode  = 0;
+
+		this.pileAttribut           = new Attribut[100];
+		this.nbrElementPileAttribut = 0;
+		
+		this.pileLien               = new Lien[100];
+		this.nbrElementPileLien     = 0;
 	}
 
 	public void vider()
 	{
-		this.pile           = new String[100];
-		this.nbrElementPile = 0;
+		this.pile                   = new String[100];
+		this.nbrElementPile         = 0;
+
+		this.pileClasse             = new Classe[100];
+		this.nbrElementPileClasse   = 0;
+
+		this.pileMethode            = new Methode[100];
+		this.nbrElementPileMethode  = 0;
+
+		this.pileAttribut           = new Attribut[100];
+		this.nbrElementPileAttribut = 0;
+
+		this.pileLien               = new Lien[100];
+		this.nbrElementPileLien     = 0;
 	}
 
 	public boolean estVide()
@@ -26,181 +67,200 @@ public class Pile
 		return this.nbrElementPile == 0;
 	}
 
-	public void empiler(String res)
+	/*------------------*
+	 * Empiler          *
+	 *------------------*/
+
+	public void empiler(String action, Classe classe)
 	{
 		if (this.nbrElementPile < this.pile.length)
 		{
-			this.pile[this.nbrElementPile] = res;
+			this.pileClasse[this.nbrElementPileClasse] = classe;
+			this.nbrElementPileClasse++;
+			this.empiler(action);
+		}
+	}
+
+	public void empiler(String action, Methode methode)
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileMethode[this.nbrElementPileMethode] = methode;
+			this.nbrElementPileMethode++;
+			this.empiler(action);
+		}
+	}
+
+	public void empiler(String action, Attribut attribut)
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileAttribut[this.nbrElementPileAttribut] = attribut;
+			this.nbrElementPileAttribut++;
+			this.empiler(action);
+		}
+	}
+
+	public void empiler(String str)
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pile[this.nbrElementPile] = str;
 			this.nbrElementPile++;
 		}
 	}
+
+	public void empiler(String action, Lien lien )
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileLien[this.nbrElementPileLien] = lien;
+			this.nbrElementPileLien++;
+			this.empiler(action);
+		}
+	}
+
+	/*------------------*
+	 * Dépiler
+	 *-----------------*/
 
 	public boolean depiler()
 	{
 		if (this.estVide())
 			return false;
 
-		String res = this.pile[this.nbrElementPile - 1];
+		this.nbrElementPile--;
+		String str = this.pile[this.nbrElementPile];
+		this.pile[this.nbrElementPile] = null;
 
-		if (this.estActionValide(res))
+		String[] parts = str.split(";");
+
+		switch (parts[0])
 		{
-			this.decomposeur(res);
-			this.nbrElementPile--;
-			this.pile[this.nbrElementPile] = null;
-			return true;
-		}
-		return false;
-	}
-
-	private boolean estActionValide(String res)
-	{
-		if (res == null || res.isEmpty())
-			return false;
-
-		String[] parties = res.split(";");
-
-		if (parties.length < 2)
-			return false;
-
-		return switch (parties[0])
-		{
-			case "ajouterClasse", "ajouterLien", "supprimerLien"         -> parties.length >= 2;
-			case "ajouterMethode", "ajouterAttribut", "modifierClasse"     -> parties.length >= 3;
-			case "deplacerClasse", "modifierAttribut", "modifierMethode"   -> parties.length >= 4;
-			case "supprimerAttribut"                                       -> parties.length >= 8;
-			case "supprimerMethode"                                        -> parties.length >= 10;
-			case "supprimerClasse"                                         -> parties.length >= 9;
-			default                                                        -> false;
-		};
-	}
-
-	private void decomposeur(String res)
-	{
-		if (res == null || res.isEmpty())
-			return;
-
-		String[] parties = res.split(";");
-
-		switch (parties[0])
-		{
-			case "ajouterClasse" -> 
+			case "AJOUT_CLASSE" ->
 			{
-				Classe c = this.ctrl.getIdClasse(parties[1]);
+				Classe c = this.depilerClasse();
 				if (c != null)
 					this.ctrl.supprimerClasseSansEmpiler(c);
 			}
-			case "ajouterMethode" -> 
+			case "SUPPR_CLASSE" ->
 			{
-				Classe c = this.ctrl.getIdClasse(parties[1]);
+				Classe c = this.depilerClasse();
 				if (c != null)
-				{
-					for (int i = 0; i < c.getNbMethode(); i++)
-					{
-						if (c.getMethode(i).getNomString().equals(parties[2]))
-						{
-							this.ctrl.supprimerMethodeSansEmpiler(c, c.getMethode(i));
-							break;
-						}
-					}
-				}
-			}
-			case "ajouterAttribut" -> 
-			{
-				Classe c = this.ctrl.getIdClasse(parties[1]);
-				if (c != null)
-				{
-					for (int i = 0; i < c.getNbAttribut(); i++)
-					{
-						if (c.getAttribut(i).getNomAttribut().equals(parties[2]))
-						{
-							this.ctrl.supprimerAttributSansEmpiler(c, c.getAttribut(i));
-							break;
-						}
-					}
-				}
-			}
-			case "ajouterLien" -> 
-			{
-			}
-			case "supprimerClasse" -> 
-			{
-				String  id                = parties[1];
-				String  nom               = parties[2];
-				String  stereotype        = parties[3].equals("null") ? null : parties[3];
-				boolean estAbstraite      = Boolean.parseBoolean(parties[4]);
-				int     x                 = Integer.parseInt(parties[5]);
-				int     y                 = Integer.parseInt(parties[6]);
-				boolean afficherAttributs = Boolean.parseBoolean(parties[7]);
-				boolean afficherMethodes  = Boolean.parseBoolean(parties[8]);
+					this.ctrl.ajouterClasseSansEmpiler(c);
 
-				Classe c = new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes);
-				this.ctrl.ajouterClasseSansEmpiler(c);
+				int nbLiens = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+				for (int i = 0; i < nbLiens; i++)
+					this.depiler();
 			}
-			case "supprimerMethode" -> 
+			case "AJOUT_METHODE" ->
 			{
-				Classe c = this.ctrl.getIdClasse(parties[1]);
-				if (c != null)
-				{
-					String[] params = parties[4].equals("vide") ? new String[0] : parties[4].split(",");
-					Methode m = new Methode(
-						parties[2],
-						parties[3],
-						params,
-						parties[5].equals("null") ? null : parties[5],
-						Integer.parseInt(parties[6]),
-						Boolean.parseBoolean(parties[7]),
-						Boolean.parseBoolean(parties[8]),
-						Boolean.parseBoolean(parties[9])
-					);
+				Methode m = this.depilerMethode();
+				Classe  c = this.ctrl.getIdClasse(parts[1]);
+				if (c != null && m != null)
+					this.ctrl.supprimerMethodeSansEmpiler(c, m);
+			}
+			case "SUPPR_METHODE" ->
+			{
+				Methode m = this.depilerMethode();
+				Classe  c = this.ctrl.getIdClasse(parts[1]);
+				if (c != null && m != null)
 					this.ctrl.ajouterMethodeSansEmpiler(c, m);
-				}
 			}
-			case "supprimerAttribut" -> 
+			case "AJOUT_ATTRIBUT" ->
 			{
-				Classe c = this.ctrl.getIdClasse(parties[1]);
-				if (c != null)
-				{
-					Attribut a = new Attribut(
-						parties[2],
-						parties[3],
-						parties[4],
-						Boolean.parseBoolean(parties[5]),
-						Boolean.parseBoolean(parties[6]),
-						Boolean.parseBoolean(parties[7])
-					);
+				Attribut a = this.depilerAttribut();
+				Classe   c = this.ctrl.getIdClasse(parts[1]);
+				if (c != null && a != null)
+					this.ctrl.supprimerAttributSansEmpiler(c, a);
+			}
+			case "SUPPR_ATTRIBUT" ->
+			{
+				Attribut a = this.depilerAttribut();
+				Classe   c = this.ctrl.getIdClasse(parts[1]);
+				if (c != null && a != null)
 					this.ctrl.ajouterAttributSansEmpiler(c, a);
-				}
 			}
-			case "supprimerLien" -> 
+			case "DEPLACER_CLASSE" ->
 			{
-			}
-			case "deplacerClasse" -> 
-			{
-				Classe c = this.ctrl.getIdClasse(parties[1]);
-				int    x = Integer.parseInt(parties[2]);
-				int    y = Integer.parseInt(parties[3]);
-
+				Classe c = this.ctrl.getIdClasse(parts[1]);
 				if (c != null)
-					this.ctrl.deplacerClasseSansEmpiler(c, x, y);
+					this.ctrl.deplacerClasseSansEmpiler(c, Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
 			}
-			case "modifierAttribut" -> 
+			case "MODIFIER_CLASSE" ->
 			{
-				int indiceClasse   = Integer.parseInt(parties[1]);
-				int indiceAttribut = Integer.parseInt(parties[2]);
-				this.ctrl.modifierAttributSansEmpiler(indiceClasse, indiceAttribut, parties[3]);
+				String ancienNom = parts.length > 2 ? parts[2] : "";
+				this.ctrl.modifierClasseSansEmpiler(Integer.parseInt(parts[1]), ancienNom);
 			}
-			case "modifierMethode" -> 
+			case "AJOUT_LIEN" ->
 			{
-				int indiceClasse  = Integer.parseInt(parties[1]);
-				int indiceMethode = Integer.parseInt(parties[2]);
-				this.ctrl.modifierMethodeSansEmpiler(indiceClasse, indiceMethode, parties[3]);
+				Lien l = this.depilerLien();
+				if (l != null)
+					this.ctrl.supprimerLienSansEmpiler(l);
 			}
-			case "modifierClasse" -> 
+			case "SUPPR_LIEN" ->
 			{
-				int indiceClasse = Integer.parseInt(parties[1]);
-				this.ctrl.modifierClasseSansEmpiler(indiceClasse, parties[2]);
+				Lien l = this.depilerLien();
+				if (l != null)
+					this.ctrl.ajouterLienSansEmpiler(l);
 			}
-			default -> System.err.println("Action inconnue : " + parties[0]);
+			case "SUPPR_CLASSE_et_LIEN" ->
+			{
+				Classe c    = this.depilerClasse();
+				Lien   lien = this.depilerLien();
+				if (c != null)
+					this.ctrl.ajouterClasseSansEmpiler(c);
+				if (lien != null)
+					this.ctrl.ajouterLienSansEmpiler(lien); // SansEmpiler pour éviter de ré-empiler
+			}
+			default ->
+			{
+				return false;
+			}
 		}
+
+		return true;
+	}
+	private Classe depilerClasse()
+	{
+		if (this.nbrElementPileClasse == 0)
+			return null;
+
+		this.nbrElementPileClasse--;
+		Classe c = this.pileClasse[this.nbrElementPileClasse];
+		this.pileClasse[this.nbrElementPileClasse] = null;
+		return c;
+	}
+
+	private Methode  depilerMethode()
+	{
+		if (this.nbrElementPileMethode == 0)
+			return null;
+
+		this.nbrElementPileMethode--;
+		Methode m = this.pileMethode[this.nbrElementPileMethode];
+		this.pileMethode[this.nbrElementPileMethode] = null;
+		return m;
+	}
+
+	private Attribut depilerAttribut()
+	{
+		if (this.nbrElementPileAttribut == 0)
+			return null;
+
+		this.nbrElementPileAttribut--;
+		Attribut a = this.pileAttribut[this.nbrElementPileAttribut];
+		this.pileAttribut[this.nbrElementPileAttribut] = null;
+		return a;
+	}
+	private Lien     depilerLien()
+	{
+		if (this.nbrElementPileLien == 0)
+			return null;
+
+		this.nbrElementPileLien--;
+		Lien l = this.pileLien[this.nbrElementPileLien];
+		this.pileLien[this.nbrElementPileLien] = null;
+		return l;
 	}
 }

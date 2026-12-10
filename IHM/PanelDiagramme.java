@@ -38,6 +38,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private int        dernierY;
 	private boolean    deplacementEnCours;
 	private boolean    modeDeplacement;
+	private boolean    modeSelectMulti;
 	private int        indiceDeplace;
 	private int        ecartX;
 	private int        ecartY;
@@ -53,6 +54,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         this.addMouseListener(this);
         this.addMouseMotionListener(this);
 		this.modeDeplacement = true;
+		this.modeSelectMulti = false;
 		this.indiceDeplace = -1;
 		this.addMouseWheelListener(this);
 	}
@@ -293,9 +295,10 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
 
-	public void setModeDeplacement(boolean modeDeplacement)
-    {
+	public void setMode(boolean modeDeplacement, boolean modeSelectMulti)
+	{
         this.modeDeplacement = modeDeplacement;
+		this.modeSelectMulti = modeSelectMulti;
 
 		if(!modeDeplacement)
 		{
@@ -478,6 +481,11 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		affichees.add("...");
 
 		return affichees;
+	}
+
+	public void exporterPDF(String chemin)
+	{
+		
 	}
 
 }

@@ -143,6 +143,11 @@ public class PanelGraphique extends JPanel
 
 		this.splitModification.setDividerLocation(this.splitModification.getWidth() - largeur - this.splitModification.getDividerSize());
 	}
+  
+  public void exporterPDF(String chemin)
+	{
+		this.panelDiagramme.exporterPDF(chemin);
+	}
 
 	public PanelDiagramme    getPanelDiagramme   () { return this.panelDiagramme;    }
 	public PanelModification getPanelModification() { return this.panelModification; }

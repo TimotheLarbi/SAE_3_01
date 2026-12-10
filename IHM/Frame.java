@@ -49,7 +49,7 @@ public class Frame extends JFrame
 
 		JSplitPane splitParamGraph = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelParametrage, this.panelGraphique);
 		splitParamGraph.setContinuousLayout(true);
-		splitParamGraph.setResizeWeight(0.11);
+		splitParamGraph.setResizeWeight(0.15);
 		splitParamGraph.setDividerLocation(this.panelParametrage.getPreferredSize().width);
 
 		this.add(splitParamGraph, BorderLayout.CENTER);
@@ -95,6 +95,12 @@ public class Frame extends JFrame
 		menuEnrSousFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
 		menuEnrSousFichier.addActionListener(e -> this.enregistrerSousFichier());
 		menuFichier.add(menuEnrSousFichier);
+
+		JMenuItem menuExpPdf = new JMenuItem("Exporter sous format PDF");
+		menuExpPdf.setMnemonic('E');
+		menuExpPdf.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, KeyEvent.CTRL_DOWN_MASK));
+		menuExpPdf.addActionListener(e -> this.exporterPDF());
+		menuFichier.add(menuExpPdf);
 
 		menuFichier.addSeparator();
 
@@ -196,7 +202,7 @@ public class Frame extends JFrame
 		this.panelGraphique.afficherModificationLien(indiceLien);
 	}
 
-	private void enregistrerFichier()
+	protected void enregistrerFichier()
 	{
 		if (this.ctrl.getFichierCourant() == null)
 		{
@@ -250,6 +256,18 @@ public class Frame extends JFrame
 		}
 	}
 
+	public void exporterPDF()
+	{
+		JFileChooser selecteur = new JFileChooser("./data");
+		if (selecteur.showSaveDialog(this) == JFileChooser.APPROVE_OPTION)
+		{
+			String chemin = selecteur.getSelectedFile().getAbsolutePath();
+			if (!chemin.toLowerCase().endsWith(".pdf"))
+				chemin += ".pdf";
+			this.panelGraphique.exporterPDF(chemin);
+		}
+	}
+
 	private void afficherErreur(String message, String titre)
 	{
 		JOptionPane.showMessageDialog(this, message, titre, JOptionPane.ERROR_MESSAGE);
@@ -273,7 +291,18 @@ public class Frame extends JFrame
 
 	private void fermerFenetre()
 	{
-		if(this.ctrl.estFichierModifie())
+		boolean fichierModifie;
+		try
+		{
+			fichierModifie = this.ctrl.estFichierModifie();
+		}
+		catch (java.io.IOException e)
+		{
+			this.afficherErreur("Impossible de vérifier les modifications du diagramme : " + e.getMessage(), "Erreur de lecture");
+			return;
+		}
+
+		if(fichierModifie)
 		{
 			Object[] options = {"Enregistrer et quitter", "Annuler", "Ne pas enregistrer" };
 			int choix = JOptionPane.showOptionDialog(
