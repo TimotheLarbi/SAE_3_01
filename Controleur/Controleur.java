@@ -169,6 +169,11 @@ public class Controleur
 	 * Methodes
 	 *-----------------*/
 
+	public void depiler ()
+	{
+		this.pile.depiler() ;
+	}
+
 	public void chargerDiagramme (File fichier) throws IOException
 	{
 		try
