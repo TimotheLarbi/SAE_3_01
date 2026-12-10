@@ -96,6 +96,12 @@ public class Frame extends JFrame
 		menuEnrSousFichier.addActionListener(e -> this.enregistrerSousFichier());
 		menuFichier.add(menuEnrSousFichier);
 
+		JMenuItem menuExpPdf = new JMenuItem("Exporter sous format PDF");
+		menuExpPdf.setMnemonic('E');
+		menuExpPdf.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, KeyEvent.CTRL_DOWN_MASK));
+		menuExpPdf.addActionListener(e -> this.exporterPDF());
+		menuFichier.add(menuExpPdf);
+
 		menuFichier.addSeparator();
 
 		JMenuItem menuQuitter = new JMenuItem("Quitter");
@@ -237,6 +243,18 @@ public class Frame extends JFrame
 		catch (java.io.IOException e)
 		{
 			this.afficherErreur("Impossible d'enregistrer le diagramme : " + e.getMessage(), "Erreur d'enregistrement");
+		}
+	}
+
+	public void exporterPDF()
+	{
+		JFileChooser selecteur = new JFileChooser("./data");
+		if (selecteur.showSaveDialog(this) == JFileChooser.APPROVE_OPTION)
+		{
+			String chemin = selecteur.getSelectedFile().getAbsolutePath();
+			if (!chemin.toLowerCase().endsWith(".pdf"))
+				chemin += ".pdf";
+			this.panelGraphique.exporterPDF(chemin);
 		}
 	}
 

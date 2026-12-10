@@ -448,4 +448,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		return affichees;
 	}
 
+	public void exporterPDF(String chemin)
+	{
+		
+	}
+
 }

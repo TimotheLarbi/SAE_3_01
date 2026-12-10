@@ -56,6 +56,11 @@ public class PanelGraphique extends JPanel
 		this.panelDiagramme.actualiser();
 	}
 
+	public void exporterPDF(String chemin)
+	{
+		this.panelDiagramme.exporterPDF(chemin);
+	}
+
 	public PanelDiagramme    getPanelDiagramme   () { return this.panelDiagramme;    }
 	public PanelModification getPanelModification() { return this.panelModification; }
 	public PanelOutils       getPanelOutils      () { return this.panelOutils;       }
