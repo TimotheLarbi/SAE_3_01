@@ -223,14 +223,13 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     {
         Component compClique = (Component) e.getSource();
 
-        // Si le clic est dans le vide à droite du texte (sur panelArbre), on cherche le JLabel sur la même ligne Y
         if (compClique == this.panelArbre)
         {
             compClique = this.panelArbre.getComponentAt(15, e.getY());
         }
 
         int indiceClique = this.panelArbre.getComponentZOrder(compClique);
-        if (indiceClique < 1) return; // Clic sur le titre du diagramme ou en dehors des lignes
+        if (indiceClique < 1) return;
 
         int indiceDebut = 1;
 
