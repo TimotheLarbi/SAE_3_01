@@ -27,6 +27,7 @@ public class Controleur
 		this.diagramme = new Diagramme(null) ;
 
 		this.frame   = new Frame(this);
+
 		this.lecteur = new LecteurXML();
 		this.pile    = new Pile( this ) ;
 
@@ -155,7 +156,8 @@ public class Controleur
 	}
 	
 	public boolean estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
-	public boolean estFichierModifie ()          throws IOException
+
+	public boolean estFichierModifie () throws IOException
 	{
 		return this.fichierCourant != null && !this.lecteur.estIdentique(this.fichierCourant, this.diagramme);
 	}
@@ -163,10 +165,12 @@ public class Controleur
 	/*------------------*
 	 * Setters
 	 *-----------------*/
-	public void setDimensionsClasse  (int indice, int largeur, int hauteur) { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
-	public void setDiagramme         (Diagramme diagramme)                  { this.diagramme = diagramme;                                       }
-	public void setClasseSelectionnee(Classe classe)                        { this.classeSelectionnee = classe;                                 }
-	public void setModeDeplacement   (boolean value)                        { this.frame.getPanelGraphique().getPanelDiagramme().setModeDeplacement(value);}
+
+	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur);                  }
+	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                                        }
+	public void setClasseSelectionnee(Classe classe)                          { this.classeSelectionnee = classe;                                                  }
+	public void setMode              (boolean deplacement, boolean selection) { this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection);}
+
 	/*------------------*
 	 * Methodes
 	 *-----------------*/

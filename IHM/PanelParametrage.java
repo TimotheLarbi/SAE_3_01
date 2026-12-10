@@ -17,7 +17,6 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     private Frame frameMere;
     private JPanel panelArbre;
-    //private Classe classeSelectionnee;
 
 
     public PanelParametrage(Frame frameMere)
@@ -55,6 +54,11 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
         panel.add(this.txtNomCadre);
         panel.add(panelBoutons);
+
+        this.setPreferredSize(new Dimension(
+            Math.max(this.getPreferredSize().width, panel.getPreferredSize().width),
+            this.getPreferredSize().height
+        ));
 
         return panel;
     }
@@ -209,12 +213,35 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             Controleur.Controleur ctrl = this.frameMere.getControleur();
             try
             {
+                if(ctrl.estFichierModifie())
+                {
+                    Object[] options = {"Enregistrer et actualiser", "Annuler", "Ne pas enregistrer" };
+                    int choix = JOptionPane.showOptionDialog(
+                        this.frameMere,
+                        "Le fichier " + ctrl.getFichierCourant().getName() + " contient des modifications non enregistré \n\n" +
+                        "Voulez vous enregistrer avant d'actualiser ?",
+                        "Veuillez confirmez...",
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null, options, options[0]
+                    );
+
+                    switch(choix)
+                    {
+                        case 0  -> this.frameMere.enregistrerFichier();
+                        case 2  -> { }
+                        default -> { return; }
+                    }
+                }
+
                 ctrl.chargerDiagramme(ctrl.getFichierCourant());
                 this.frameMere.actualiserPanelGraphique();
             }
             catch (IOException e1)
             {
-                e1.printStackTrace();
+                JOptionPane.showMessageDialog(this.frameMere,
+                    "Impossible de vérifier ou d'actualiser le diagramme : " + e1.getMessage(),
+                    "Erreur de lecture", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
