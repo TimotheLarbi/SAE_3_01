@@ -29,7 +29,7 @@ public class Frame extends JFrame
 		this.ctrl = ctrl;
 
 		this.setTitle("FrameUML");
-		this.setSize(1100, 600);
+		this.setExtendedState(this.getExtendedState() | JFrame.MAXIMIZED_BOTH);
 		this.setMinimumSize(new Dimension(600, 300));
 		this.setLocationRelativeTo(null);
 
@@ -49,8 +49,8 @@ public class Frame extends JFrame
 
 		JSplitPane splitParamGraph = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelParametrage, this.panelGraphique);
 		splitParamGraph.setContinuousLayout(true);
-		splitParamGraph.setResizeWeight(0.25);
-		splitParamGraph.setDividerLocation(350);
+		splitParamGraph.setResizeWeight(0.11);
+		splitParamGraph.setDividerLocation(this.panelParametrage.getPreferredSize().width);
 
 		this.add(splitParamGraph, BorderLayout.CENTER);
 		this.setVisible(true);
@@ -58,6 +58,7 @@ public class Frame extends JFrame
 	}
 
 	public PanelParametrage getPanelParametrage () { return this.panelParametrage ; }
+	public PanelGraphique   getPanelGraphique   () { return this.panelGraphique   ; }
 
 	private JMenuBar creerMenuBar()
 	{

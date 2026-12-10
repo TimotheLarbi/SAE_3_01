@@ -25,7 +25,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.frameMere = frameMere;
 
         this.setLayout(new BorderLayout());
-        this.setPreferredSize(new Dimension(350, 0));
+        this.setPreferredSize(new Dimension(280, 0));
 
         this.add(this.panelNord()  , BorderLayout.NORTH );
         this.add(this.panelMilieu(), BorderLayout.CENTER);
