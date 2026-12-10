@@ -1,7 +1,5 @@
 package metier;
 
-import Controleur.Controleur;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -23,12 +21,7 @@ import org.jdom2.output.XMLOutputter;
 
 public class LecteurXML
 {
-	private Controleur ctrl;
-
-	public LecteurXML(Controleur ctrl)
-	{
-		this.ctrl = ctrl;
-	}
+	public LecteurXML() {}
 	/*--------------------------------------------------------------------------*
 	 * ---------------------------------Lecture---------------------------------*
 	 *--------------------------------------------------------------------------*/
@@ -163,22 +156,7 @@ public class LecteurXML
 	 * ------------------------------------------------------------------------- */
 	public void ecrire(Diagramme diagramme, File fichier) throws IOException
 	{
-		Element racine = new Element("diagramme");
-		racine.setAttribute("nom", diagramme.getNom() == null ? "" : diagramme.getNom());
-
-		for (Classe classe : diagramme.getEnsClasse())
-		{
-			racine.addContent(ecrireClasse(classe));
-		}
-
-		for (Lien lien : diagramme.getEnsLiens())
-		{
-			racine.addContent(ecrireLien(lien));
-		}
-
-		Document document = new Document(racine);
-		document.setDocType(new DocType("diagramme", "diagramme.dtd"));
-
+		Document document = creerDocument(diagramme);
 		XMLOutputter sortie = new XMLOutputter(Format.getPrettyFormat().setEncoding("UTF-8"));
 		Path fichierTemporaire = Files.createTempFile(fichier.getAbsoluteFile().getParentFile().toPath(), ".diagramme-", ".xml");
 		try
@@ -200,7 +178,6 @@ public class LecteurXML
 		finally
 		{
 			Files.deleteIfExists(fichierTemporaire);
-			this.ctrl.setFichierModifie(false);
 		}
 	}
 
@@ -296,5 +273,44 @@ public class LecteurXML
 			element.setAttribute("classeAssociation", lien.classeAssociation().getId());
 
 		return element;
+	}
+
+
+
+	public boolean estIdentique(File fichier, Diagramme diagramme) throws IOException
+	{
+		Diagramme diagrammeCharge;
+		try
+		{
+			diagrammeCharge = this.lire(fichier);
+		}
+		catch (JDOMException e)
+		{
+			throw new IOException("Le fichier ne contient pas un diagramme UML valide : \n" + e.getMessage(), e);
+		}
+
+		XMLOutputter sortie = new XMLOutputter(Format.getPrettyFormat().setEncoding("UTF-8"));
+		return sortie.outputString(creerDocument(diagrammeCharge))
+			.equals(sortie.outputString(creerDocument(diagramme)));
+	}
+
+	private Document creerDocument(Diagramme diagramme) throws IOException
+	{
+		Element racine = new Element("diagramme");
+		racine.setAttribute("nom", diagramme.getNom() == null ? "" : diagramme.getNom());
+
+		for (Classe classe : diagramme.getEnsClasse())
+		{
+			racine.addContent(ecrireClasse(classe));
+		}
+
+		for (Lien lien : diagramme.getEnsLiens())
+		{
+			racine.addContent(ecrireLien(lien));
+		}
+
+		Document document = new Document(racine);
+		document.setDocType(new DocType("diagramme", "diagramme.dtd"));
+		return document;
 	}
 }

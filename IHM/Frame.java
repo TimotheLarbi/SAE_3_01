@@ -49,7 +49,7 @@ public class Frame extends JFrame
 
 		JSplitPane splitParamGraph = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, this.panelParametrage, this.panelGraphique);
 		splitParamGraph.setContinuousLayout(true);
-		splitParamGraph.setResizeWeight(0.11);
+		splitParamGraph.setResizeWeight(0.15);
 		splitParamGraph.setDividerLocation(this.panelParametrage.getPreferredSize().width);
 
 		this.add(splitParamGraph, BorderLayout.CENTER);
@@ -192,7 +192,7 @@ public class Frame extends JFrame
 		this.panelGraphique.actualiser();
 	}
 
-	private void enregistrerFichier()
+	protected  void enregistrerFichier()
 	{
 		if (this.ctrl.getFichierCourant() == null)
 		{
@@ -281,7 +281,18 @@ public class Frame extends JFrame
 
 	private void fermerFenetre()
 	{
-		if(this.ctrl.estFichierModifie())
+		boolean fichierModifie;
+		try
+		{
+			fichierModifie = this.ctrl.estFichierModifie();
+		}
+		catch (java.io.IOException e)
+		{
+			this.afficherErreur("Impossible de vérifier les modifications du diagramme : " + e.getMessage(), "Erreur de lecture");
+			return;
+		}
+
+		if(fichierModifie)
 		{
 			Object[] options = {"Enregistrer et quitter", "Annuler", "Ne pas enregistrer" };
 			int choix = JOptionPane.showOptionDialog(
