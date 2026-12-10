@@ -64,6 +64,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.panelArbre = new JPanel();
         this.panelArbre.setLayout(new BoxLayout(this.panelArbre, BoxLayout.Y_AXIS));
         this.panelArbre.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        this.panelArbre.addMouseListener(this);
 
         JLabel labelNomDiagramme = new JLabel(this.frameMere.getControleur().getDiagramme().getNom());
                labelNomDiagramme.setFont(labelNomDiagramme.getFont().deriveFont(Font.BOLD));
@@ -82,18 +83,18 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         return scroll;
     }
 
-    public void afficherClasse(Classe classe)
+     public void afficherClasse(Classe classe)
     {
 
         JLabel lblClasse = new JLabel("  └── " + classe.getNom());
-
-        lblClasse.setFont(lblClasse.getFont().deriveFont(Font.BOLD));
+        
+        this.configurerLabelLigne(lblClasse, true);
+        
         if (classe == this.frameMere.getControleur().getClasseSelectionnee())
         {
             lblClasse.setOpaque(true);
             lblClasse.setBackground(new Color(200, 220, 255));
         }
-        lblClasse.addMouseListener(this);
         this.panelArbre.add(lblClasse);
 
         this.afficherAttribut(classe);
@@ -103,8 +104,6 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherAttribut(Classe classe)
     {
         JLabel lblAttributs = new JLabel("        └──  Attributs" );
-        lblAttributs.setFont(lblAttributs.getFont().deriveFont(Font.BOLD));
-        lblAttributs.addMouseListener(this);
         this.panelArbre.add(lblAttributs) ;
 
          for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
@@ -119,7 +118,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                 lblAttr = new JLabel("                ├── " +classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
             }
             
-            lblAttr.addMouseListener(this);
+        this.configurerLabelLigne(lblAttr, false);
             this.panelArbre.add(lblAttr);
         }
     }
@@ -127,13 +126,11 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherMethode(Classe classe)
     {
         JLabel lblMethode = new JLabel("        └──  Methodes" );
-        lblMethode.setFont(lblMethode.getFont().deriveFont(Font.BOLD));
-        lblMethode.addMouseListener(this);
         this.panelArbre.add(lblMethode) ;
 
         for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
         {
-            JLabel lblMeth ;
+            JLabel lblMeth = new JLabel() ;
             String res ;
 
             if ( cpt ==  classe.getNbMethode()-1 )
@@ -158,12 +155,25 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             if (retour != null && !retour.isEmpty() && !retour.equals("void"))
                 res += " : " + retour;
 
-
+            
+            
             lblMeth = new JLabel(res) ;
 
-            lblMeth.addMouseListener(this);
+            this.configurerLabelLigne(lblMeth, false);
             this.panelArbre.add(lblMeth);
         }
+    }
+
+
+    private void configurerLabelLigne(JLabel lbl, boolean gras)
+    {
+        if (gras)
+        {
+            lbl.setFont(lbl.getFont().deriveFont(Font.BOLD));
+        }
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lbl.setMaximumSize(new Dimension(Integer.MAX_VALUE, lbl.getPreferredSize().height + 4));
+        lbl.addMouseListener(this);
     }
 
 
@@ -211,7 +221,17 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     public void mouseClicked(MouseEvent e)
     {
-        int indiceClique = this.panelArbre.getComponentZOrder((Component) e.getSource());
+        Component compClique = (Component) e.getSource();
+
+        // Si le clic est dans le vide à droite du texte (sur panelArbre), on cherche le JLabel sur la même ligne Y
+        if (compClique == this.panelArbre)
+        {
+            compClique = this.panelArbre.getComponentAt(15, e.getY());
+        }
+
+        int indiceClique = this.panelArbre.getComponentZOrder(compClique);
+        if (indiceClique < 1) return; // Clic sur le titre du diagramme ou en dehors des lignes
+
         int indiceDebut = 1;
 
         for (Classe classe : this.frameMere.getControleur().getDiagramme().getEnsClasse())
