@@ -75,6 +75,8 @@ public class PanelOutils extends JPanel implements ActionListener
 			this.frameMere.getControleur().ajouterClasse("null", "Nouvelle Classe", null, false, 0, 0, true, true);
 			this.frameMere.getPanelParametrage().majArbre();
 			this.frameMere.actualiserPanelGraphique();
+
+			this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
 		}
 		else if(e.getSource() == this.btnSupprimer)
 		{
