@@ -1,6 +1,6 @@
 package IHM;
+//TODO enlever void du diagramme
 import Controleur.Controleur;
-import metier.Classe;
 
 import java.awt.Color;
 import java.awt.FontMetrics;
@@ -19,7 +19,6 @@ import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class PanelDiagramme extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
@@ -46,9 +45,6 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private int        departX;
 	private int        departY;
 
-	private int afficherMethode ; // -1 : rien afficher ; 0 : 5 element afficher ; 1 : tous afficher 
-	private int afficherAttribut; // -1 : rien afficher ; 0 : 5 element afficher ; 1 : tous afficher 
-
 	public PanelDiagramme(Frame frameMere)
 	{
 		this.frameMere = frameMere;
@@ -61,24 +57,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.modeSelectMulti = false;
 		this.indiceDeplace = -1;
 		this.addMouseWheelListener(this);
-
-		this.afficherAttribut = 1;
-		this.afficherMethode  = 1;
 	}
 
-	public void setAfficherAttribut(int mode)
-	{
-		this.afficherAttribut = mode;
-		this.actualiser();
-	}
-
-	public void setAfficherMethode(int mode)
-	{
-		this.afficherMethode = mode;
-		this.actualiser();
-	}
-
-    public void mousePressed(MouseEvent e)
+        public void mousePressed(MouseEvent e)
     {
         if(e.getButton() != MouseEvent.BUTTON1) return;
 
@@ -310,43 +291,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			g2.drawString(abstrait, x + (largeur - fm.stringWidth(abstrait)) / 2, yTexte);
 		}
 
-		this.dessinerLignes(g2, this.getLignesAttributsAffichees(indice), x + MARGE_TEXTE, yAttributs, fm);
-		this.dessinerLignes(g2, this.getLignesMethodesAffichees(indice), x + MARGE_TEXTE, yMethodes, fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
-
-	private List<String> getLignesAttributsAffichees(int indice)
-	{
-		if (this.afficherAttribut == -1)
-			return new ArrayList<String>();
-
-		List<String> lignes = this.ctrl.getLignesAttributs(indice);
-
-		if (this.afficherAttribut == 0 && lignes.size() > 5)
-		{
-			List<String> limite = new ArrayList<String>(lignes.subList(0, 5));
-			limite.add("...");
-			return limite;
-		}
-
-		return lignes;
-	}
-
-	private List<String> getLignesMethodesAffichees(int indice)
-	{
-		if (this.afficherMethode == -1)
-			return new ArrayList<String>();
-
-		List<String> lignes = this.ctrl.getLignesMethodes(indice);
-
-		if (this.afficherMethode == 0 && lignes.size() > 5)
-		{
-			List<String> limite = new ArrayList<String>(lignes.subList(0, 5));
-			limite.add("...");
-			return limite;
-		}
-
-		return lignes;
-	}
 
 	public void setMode(boolean modeDeplacement, boolean modeSelectMulti)
 	{
@@ -454,10 +401,10 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	{
 		int largeur = Math.max(fm.stringWidth(this.ctrl.getNomClasse(indice)), fm.stringWidth(this.libelleStereotype(indice)));
 
-		for(String ligne : this.getLignesAttributsAffichees(indice))
+		for(String ligne : this.ctrl.getLignesAttributs(indice))
 			largeur = Math.max(largeur, fm.stringWidth(ligne));
 
-		for(String ligne : this.getLignesMethodesAffichees(indice))
+		for(String ligne : this.ctrl.getLignesMethodes(indice))
 			largeur = Math.max(largeur, fm.stringWidth(ligne));
 
 		return Math.max(LARGEUR_MIN, largeur + 2 * MARGE_TEXTE);
@@ -498,12 +445,12 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 	private int hauteurAttributs(int indice, FontMetrics fm)
 	{
-		return this.hauteurCompartiment(this.getLignesAttributsAffichees(indice), fm);
+		return this.hauteurCompartiment(this.ctrl.getLignesAttributs(indice), fm);
 	}
 
 	private int hauteurMethodes(int indice, FontMetrics fm)
 	{
-		return this.hauteurCompartiment(this.getLignesMethodesAffichees(indice), fm);
+		return this.hauteurCompartiment(this.ctrl.getLignesMethodes(indice), fm);
 	}
 
 	private List<String> lignesAttributs(int indice, FontMetrics fm)
