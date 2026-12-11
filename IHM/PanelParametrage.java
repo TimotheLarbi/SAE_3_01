@@ -65,7 +65,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     {
         this.panelArbre = new JPanel();
         this.panelArbre.setLayout(new BoxLayout(this.panelArbre, BoxLayout.Y_AXIS));
-        this.panelArbre.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        this.panelArbre.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
         this.panelArbre.addMouseListener(this);
 
         Controleur.Controleur ctrl = this.frameMere.getControleur();
@@ -87,16 +87,14 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherClasse(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
+        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
         JLabel lblClasse = new JLabel("  └── " + ctrl.getNomClasse(indiceClasse));
         
-        this.configurerLabelLigne(lblClasse);
+        this.configurerLabelLigne(lblClasse, selectionnee);
         lblClasse.setFont(new Font("Monospaced", Font.BOLD, 12));
-        
-        if (indiceClasse == ctrl.getIndiceClasseSelectionnee())
-        {
-            lblClasse.setOpaque(true);
-            lblClasse.setBackground(new Color(200, 220, 255));
-        }
+        if(selectionnee)
+            lblClasse.setBackground(new Color(160, 190, 230));
+
         this.panelArbre.add(lblClasse);
 
         this.afficherAttribut(indiceClasse);
@@ -106,6 +104,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherAttribut(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
+        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
         int taillemaxAttribut = 1 ;
         for ( int cpt = 0 ; cpt < ctrl.getNbAttribut(indiceClasse) ; cpt++ )
         {
@@ -119,7 +118,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         }
 
         JLabel lblAttributs = new JLabel("    └──  Attributs" );
-        lblAttributs.setFont(new Font("Monospaced", Font.BOLD, 12));
+        this.configurerLabelLigne(lblAttributs, selectionnee);
         this.panelArbre.add(lblAttributs) ;
 
         for ( int cpt = 0 ; cpt < ctrl.getNbAttribut(indiceClasse) ; cpt++ )
@@ -134,7 +133,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                 lblAttr = new JLabel("        ├── " + String.format("%-" + taillemaxAttribut + "s", ctrl.getNomAttribut(indiceClasse, cpt)) + " : " + ctrl.getTypeAttribut(indiceClasse, cpt));
             }
             
-        this.configurerLabelLigne(lblAttr);
+            this.configurerLabelLigne(lblAttr, selectionnee);
             this.panelArbre.add(lblAttr);
         }
     }
@@ -142,6 +141,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherMethode(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
+        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
         int taillemaxMethode = 1 ;
         for ( int cpt = 0 ; cpt < ctrl.getNbMethode(indiceClasse) ; cpt++ )
         {
@@ -161,7 +161,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         }
 
         JLabel lblMethode = new JLabel("    └──  Methodes" );
-        this.configurerLabelLigne(lblMethode);
+        this.configurerLabelLigne(lblMethode, selectionnee);
         this.panelArbre.add(lblMethode) ;
 
         for ( int cpt = 0 ; cpt < ctrl.getNbMethode(indiceClasse) ; cpt++ )
@@ -185,7 +185,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                 res += " : " + retour;
 
             JLabel lblMeth = new JLabel(res) ;
-            this.configurerLabelLigne(lblMeth);
+            this.configurerLabelLigne(lblMeth, selectionnee);
             this.panelArbre.add(lblMeth);
         }
     }
@@ -193,10 +193,20 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     private void configurerLabelLigne(JLabel lbl)
     {
+        this.configurerLabelLigne(lbl, false);
+    }
+
+    private void configurerLabelLigne(JLabel lbl, boolean selectionnee)
+    {
         lbl.setFont(new Font("Monospaced", Font.BOLD, 12));
               
         lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
         lbl.setMaximumSize(new Dimension(Integer.MAX_VALUE, lbl.getPreferredSize().height + 4));
+        if(selectionnee)
+        {
+            lbl.setOpaque(true);
+            lbl.setBackground(new Color(200, 220, 255));
+        }
         lbl.addMouseListener(this);
     }
 

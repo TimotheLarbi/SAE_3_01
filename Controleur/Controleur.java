@@ -192,7 +192,6 @@ public class Controleur
 	 *-----------------*/
 	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
-	public void setVisibiliteAttribut(Attribut attribut, boolean visibe)      { attribut.setEstVisible(visibe);                                   }
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
