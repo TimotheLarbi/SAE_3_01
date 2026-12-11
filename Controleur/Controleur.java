@@ -73,6 +73,9 @@ public class Controleur
 	public int                getIndiceAssociationLien(int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().classeAssociation()); }
 	public String[]           getTypesLien            ()           { return this.nomsEnum(EnumTypeLien.values());                                                                            }
 	public String[]           getSensPossibles        ()           { return this.nomsEnum(EnumSens.values());                                                                                }
+	public int    			  getNbLien       ()           { return this.diagramme.getEnsLiens().size();                                }
+	public String             getNomSourceLien(int indice) { return this.diagramme.getEnsLiens().get(indice).source().getNom();         }
+	public String             getNomCibleLien (int indice) { return this.diagramme.getEnsLiens().get(indice).cible().getNom();          }
 	public String             getStereotypeClasse     (int indice)
 	{
 		String stereotype = this.diagramme.getClasse(indice).getStereotype();
@@ -323,11 +326,15 @@ public class Controleur
 
 	public void chargerDiagramme (File fichier) throws IOException
 	{
+		if (fichier == null)
+			return;
+
 		try
 		{
 			this.diagramme      = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
       		this.pile.vider();
+			this.recalculerChemins();
 			this.setClasseSelectionnee(null);
 			this.frame.getPanelParametrage().majArbre();
 		}
@@ -507,6 +514,7 @@ public class Controleur
 		if(!this.diagramme.ajouterLien(l)) return;
 		this.pile.empiler("AJOUT_LIEN;" , l);
 		this.recalculerChemins();
+		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
 	}
 	public String ajouterLienEntreClasses(int indiceSource, int indiceCible)
