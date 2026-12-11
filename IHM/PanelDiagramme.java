@@ -1,5 +1,4 @@
 package IHM;
-//TODO enlever void du diagramme
 import Controleur.Controleur;
 import metier.EnumSens;
 import metier.EnumTypeLien;
@@ -89,7 +88,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 				}
 
 				this.classeSelect++;
-				
+
 				return;
 			}
 			if (this.classeSelect == 1)
