@@ -1,6 +1,8 @@
 package IHM;
-//TODO enlever void du diagramme
 import Controleur.Controleur;
+import metier.EnumSens;
+import metier.EnumTypeLien;
+import metier.Lien;
 
 import java.awt.Color;
 import java.awt.FontMetrics;
@@ -49,6 +51,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private boolean    deplacementEnCours;
 	private boolean    modeDeplacement;
 	private boolean    modeSelectMulti;
+	private boolean	   modeLien;
+	private int		   classeSelect;
+	private int[]      indicesClasses;
 	private int        indiceDeplace;
 	private int        ecartX;
 	private int        ecartY;
@@ -65,7 +70,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         this.addMouseMotionListener(this);
 		this.modeDeplacement = true;
 		this.modeSelectMulti = false;
-		this.indiceDeplace = -1;
+		this.modeLien        = false;
+		this.indiceDeplace   = -1;
+		this.classeSelect    = 0;
 		this.addMouseWheelListener(this);
 	}
 
@@ -80,6 +87,43 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		int ySouris = (int) Math.round((e.getY() - this.decalageY) / this.zoom);
 		int indiceClasse = this.classeSous(xSouris, ySouris);
 
+		if (!this.modeDeplacement && this.modeLien)
+		{
+			if (this.classeSelect == 0)
+			{
+				this.indicesClasses = new int[2];
+				if (this.classeSous(xSouris, ySouris) != -1)
+				{
+					this.indicesClasses[0] = this.classeSous(xSouris, ySouris);
+				}
+
+				this.classeSelect++;
+
+				return;
+			}
+			if (this.classeSelect == 1)
+			{
+				if (this.classeSous(xSouris, ySouris) != -1)
+				{
+					this.indicesClasses[1] = this.classeSous(xSouris, ySouris);
+				}
+
+				this.ctrl.ajouterLien(new Lien(EnumTypeLien.values()[0], this.ctrl.getDiagramme().getClasse(this.indicesClasses[0]),
+																		 this.ctrl.getDiagramme().getClasse(this.indicesClasses[1]),
+																		 EnumSens.values()[0],
+																		 "0..0",
+																		 "0..0",
+																		 null,
+																		 null,
+																		 null));
+
+				this.classeSelect = 0;
+				this.repaint();
+				return;
+			}
+		}
+
+
 		this.ctrl.setClasseSelectionnee(
 			indiceClasse == -1 ? null : this.ctrl.getDiagramme().getClasse(indiceClasse)
 		);
@@ -88,6 +132,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		if(indiceClasse == -1)
 			this.ctrl.setLienSelectionne(this.lienSous(xSouris, ySouris));
 
+
+		
         if(this.modeDeplacement && indiceClasse != -1)
         {
 			this.indiceDeplace = indiceClasse;
@@ -310,10 +356,11 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
 
-	public void setMode(boolean modeDeplacement, boolean modeSelectMulti)
+	public void setMode(boolean modeDeplacement, boolean modeSelectMulti, boolean modeLien)
 	{
         this.modeDeplacement = modeDeplacement;
 		this.modeSelectMulti = modeSelectMulti;
+		this.modeLien        = modeLien;
 
 		if(!modeDeplacement)
 		{
