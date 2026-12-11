@@ -641,7 +641,18 @@ public class Controleur
 		if(indiceAssociation != -1)
 			association = this.diagramme.getClasse(indiceAssociation);
 
-		Lien nouveau = new Lien(EnumTypeLien.values()[indiceType], ancien.source(), ancien.cible(), EnumSens.values()[indiceSens],
+		EnumTypeLien type = EnumTypeLien.values()[indiceType];
+
+		if(type == EnumTypeLien.ASSOCIATION && ancien.type() != EnumTypeLien.ASSOCIATION)
+		{
+			if(this.nullSiVide(multSource) == null)
+				multSource = "1";
+
+			if(this.nullSiVide(multCible) == null)
+				multCible = "1";
+		}
+
+		Lien nouveau = new Lien(type, ancien.source(), ancien.cible(), EnumSens.values()[indiceSens],
 		                        this.nullSiVide(Verification.normaliserMultiplicite(multSource)), this.nullSiVide(Verification.normaliserMultiplicite(multCible)), this.nullSiVide(roleSource), this.nullSiVide(roleCible), association);
 
 		if(nouveau.equals(ancien))

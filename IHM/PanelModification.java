@@ -433,6 +433,14 @@ public class PanelModification extends JPanel  implements ActionListener
 		this.txtRoleSource .setText(this.ctrl.getRoleSourceLien(this.indiceLien));
 		this.txtRoleCible  .setText(this.ctrl.getRoleCibleLien (this.indiceLien));
 
+		boolean association = this.ctrl.getTypeLien(this.indiceLien).equals("ASSOCIATION");
+
+		this.txtMultSource .setEnabled(association);
+		this.txtMultCible  .setEnabled(association);
+		this.txtRoleSource .setEnabled(association);
+		this.txtRoleCible  .setEnabled(association);
+		this.cmbAssociation.setEnabled(association);
+
 		this.chargement = false;
 	}
 
