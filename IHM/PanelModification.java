@@ -13,6 +13,7 @@ import java.awt.Color;
 import java.awt.event.*;
 
 import java.util.Locale;
+import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -62,6 +63,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JButton[]         btnVisiMethode;
 	private JButton[]         btnSupprimerAttribut;
 	private JButton[]         btnSupprimerMethode;
+
+	private ArrayList<Integer> indicesAssociation;
 
 	public PanelModification(Frame frameMere, int indiceClasse)
 	{
@@ -411,18 +414,14 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		JPanel sectionCible       = this.creerSection("Cible : "  + nomCible );
 		JPanel sectionAssociation = this.creerSection("Classe-association");
 
-		this.cmbType        = new JComboBox<String>(this.libelles(this.ctrl.getTypesLien()));
-		this.cmbSens        = new JComboBox<String>(this.libelles(this.ctrl.getSensPossibles()));
-		this.cmbAssociation = new JComboBox<String>();
-		this.txtMultSource  = new JTextField();
-		this.txtMultCible   = new JTextField();
-		this.txtRoleSource  = new JTextField();
-		this.txtRoleCible   = new JTextField();
-
-		this.cmbAssociation.addItem("(aucune)");
-
-		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
-			this.cmbAssociation.addItem(this.ctrl.getNomClasse(cpt));
+		this.cmbType            = new JComboBox<String>(this.libelles(this.ctrl.getTypesLien()));
+		this.cmbSens            = new JComboBox<String>(this.libelles(this.ctrl.getSensPossibles()));
+		this.cmbAssociation     = new JComboBox<String>();
+		this.indicesAssociation = new ArrayList<Integer>();
+		this.txtMultSource      = new JTextField();
+		this.txtMultCible       = new JTextField();
+		this.txtRoleSource      = new JTextField();
+		this.txtRoleCible       = new JTextField();
 
 		this.ajouterChamp(sectionLien, "Type", this.cmbType);
 		this.ajouterChamp(sectionLien, "Sens", this.cmbSens);
@@ -456,18 +455,60 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		this.cmbType       .setSelectedItem (this.libelle(this.ctrl.getTypeLien(this.indiceLien)));
 		this.remplirSens();
-		this.cmbAssociation.setSelectedIndex(this.ctrl.getIndiceAssociationLien(this.indiceLien) + 1);
+		this.remplirAssociation();
 		this.txtMultSource .setText(this.ctrl.getMultSourceLien(this.indiceLien));
 		this.txtMultCible  .setText(this.ctrl.getMultCibleLien (this.indiceLien));
 		this.txtRoleSource .setText(this.ctrl.getRoleSourceLien(this.indiceLien));
 		this.txtRoleCible  .setText(this.ctrl.getRoleCibleLien (this.indiceLien));
 
+		boolean association = this.ctrl.getTypeLien(this.indiceLien).equals("ASSOCIATION");
+
+		this.txtMultSource .setEnabled(association);
+		this.txtMultCible  .setEnabled(association);
+		this.txtRoleSource .setEnabled(association);
+		this.txtRoleCible  .setEnabled(association);
+		this.cmbAssociation.setEnabled(association);
+
 		this.chargement = false;
+	}
+
+	private void remplirAssociation()
+	{
+		int indiceSource = this.ctrl.getIndiceSourceLien(this.indiceLien);
+		int indiceCible  = this.ctrl.getIndiceCibleLien (this.indiceLien);
+
+		this.cmbAssociation.removeAllItems();
+		this.indicesAssociation.clear();
+
+		this.cmbAssociation.addItem("(aucune)");
+		this.indicesAssociation.add(-1);
+
+		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+		{
+			if(cpt != indiceSource && cpt != indiceCible)
+			{
+				this.cmbAssociation.addItem(this.ctrl.getNomClasse(cpt));
+				this.indicesAssociation.add(cpt);
+			}
+		}
+
+		this.cmbAssociation.addItem("(nouvelle classe)");
+		this.cmbAssociation.setSelectedIndex(this.indicesAssociation.indexOf(this.ctrl.getIndiceAssociationLien(this.indiceLien)));
 	}
 
 	private void modifierLien()
 	{
 		if(this.chargement) return;
+
+		int choix = this.cmbAssociation.getSelectedIndex();
+
+		if(choix == this.indicesAssociation.size())
+		{
+			this.ctrl.ajouterClasseAssociation(this.indiceLien);
+			this.afficherValeurs();
+			this.frameMere.actualiserPanelGraphique();
+			return;
+		}
 
 		String erreur = this.ctrl.modifierLien(this.indiceLien,
 		                                         this.cmbType.getSelectedIndex(),
@@ -476,7 +517,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		                                         this.txtMultCible .getText(),
 		                                         this.txtRoleSource.getText(),
 		                                         this.txtRoleCible .getText(),
-		                                         this.cmbAssociation.getSelectedIndex() - 1);
+		                                         this.indicesAssociation.get(choix));
 
 		if(erreur != null)
 			JOptionPane.showMessageDialog(this, erreur, "Modification impossible", JOptionPane.ERROR_MESSAGE);

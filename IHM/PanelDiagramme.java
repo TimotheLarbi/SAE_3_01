@@ -27,6 +27,7 @@ import com.lowagie.text.DocumentException;
 import com.lowagie.text.pdf.PdfWriter;
 
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 
 public class PanelDiagramme extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
@@ -102,7 +103,10 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			}
 			this.indicesClasses[1] = indiceClasse;
 
-			this.ctrl.ajouterLienEntreClasses(this.indicesClasses[0], this.indicesClasses[1]);
+			String erreur = this.ctrl.ajouterLienEntreClasses(this.indicesClasses[0], this.indicesClasses[1]);
+
+			if(erreur != null)
+				JOptionPane.showMessageDialog(this, erreur, "Création impossible", JOptionPane.ERROR_MESSAGE);
 
 			this.classeSelect = 0;
 			this.repaint();
@@ -429,6 +433,84 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , apresSource, pointeSource);
 		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], apresCible , pointeCible );
+
+		int indiceClasseAssociation = this.ctrl.getIndiceAssociationLien(indice);
+
+		if(association && indiceClasseAssociation != -1)
+			this.dessinerClasseAssociation(g2, points, indiceClasseAssociation);
+	}
+
+	private void dessinerClasseAssociation(Graphics2D g2, int[][] points, int indiceClasse)
+	{
+		int    segment     = 0;
+		double longueurMax = -1;
+
+		for(int cpt = 0; cpt < points.length - 1; cpt++)
+		{
+			double longueur = Math.hypot(points[cpt+1][0] - points[cpt][0], points[cpt+1][1] - points[cpt][1]);
+
+			if(longueur > longueurMax)
+			{
+				longueurMax = longueur;
+				segment     = cpt;
+			}
+		}
+
+		int     xMilieu    = (points[segment][0] + points[segment+1][0]) / 2;
+		int     yMilieu    = (points[segment][1] + points[segment+1][1]) / 2;
+		int     xClasse    = this.ctrl.getXClasse(indiceClasse);
+		int     yClasse    = this.ctrl.getYClasse(indiceClasse);
+		int     largeur    = this.ctrl.getLargeurClasse(indiceClasse);
+		int     hauteur    = this.ctrl.getHauteurClasse(indiceClasse);
+		boolean horizontal = points[segment][1] == points[segment+1][1];
+		int[][] trait;
+
+		if(horizontal)
+		{
+			if(xMilieu >= xClasse && xMilieu <= xClasse + largeur)
+			{
+				if(yMilieu >= yClasse && yMilieu <= yClasse + hauteur) return;
+
+				int yArrivee = (yClasse > yMilieu) ? yClasse : yClasse + hauteur;
+
+				trait = new int[][] { {xMilieu, yMilieu}, {xMilieu, yArrivee} };
+			}
+			else
+			{
+				int yCentre  = yClasse + hauteur / 4;
+				int xArrivee = (xMilieu < xClasse) ? xClasse : xClasse + largeur;
+
+				trait = new int[][] { {xMilieu, yMilieu}, {xMilieu, yCentre}, {xArrivee, yCentre} };
+			}
+		}
+		else
+		{
+			if(yMilieu >= yClasse && yMilieu <= yClasse + hauteur)
+			{
+				if(xMilieu >= xClasse && xMilieu <= xClasse + largeur) return;
+
+				int xArrivee = (xClasse > xMilieu) ? xClasse : xClasse + largeur;
+
+				trait = new int[][] { {xMilieu, yMilieu}, {xArrivee, yMilieu} };
+			}
+			else
+			{
+				int xCentre  = xClasse + largeur / 4;
+				int yArrivee = (yMilieu < yClasse) ? yClasse : yClasse + hauteur;
+
+				trait = new int[][] { {xMilieu, yMilieu}, {xCentre, yMilieu}, {xCentre, yArrivee} };
+			}
+		}
+
+		Stroke plein = g2.getStroke();
+
+		g2.setColor(Color.BLACK);
+		g2.setStroke(new BasicStroke(((BasicStroke) plein).getLineWidth(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[] {6, 4}, 0));
+
+		for(int cpt = 0; cpt < trait.length - 1; cpt++)
+			g2.drawLine(trait[cpt][0], trait[cpt][1], trait[cpt+1][0], trait[cpt+1][1]);
+
+		g2.setStroke(plein);
 	}
 
 	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, int[] apres, boolean pointe)
