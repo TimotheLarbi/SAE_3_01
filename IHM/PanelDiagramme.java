@@ -91,38 +91,29 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		if (!this.modeDeplacement && this.modeLien)
 		{
+			if (indiceClasse == -1)
+				return;
+
 			if (this.classeSelect == 0)
 			{
-				this.indicesClasses = new int[2];
-				if (this.classeSous(xSouris, ySouris) != -1)
-				{
-					this.indicesClasses[0] = this.classeSous(xSouris, ySouris);
-				}
+				this.indicesClasses    = new int[2];
+				this.indicesClasses[0] = indiceClasse;
 
 				this.classeSelect++;
 
 				return;
 			}
-			if (this.classeSelect == 1)
-			{
-				if (this.classeSous(xSouris, ySouris) != -1)
-				{
-					this.indicesClasses[1] = this.classeSous(xSouris, ySouris);
-				}
 
-				this.ctrl.ajouterLien(new Lien(EnumTypeLien.values()[0], this.ctrl.getDiagramme().getClasse(this.indicesClasses[0]),
-																		 this.ctrl.getDiagramme().getClasse(this.indicesClasses[1]),
-																		 EnumSens.values()[0],
-																		 "0..0",
-																		 "0..0",
-																		 null,
-																		 null,
-																		 null));
+			this.indicesClasses[1] = indiceClasse;
 
-				this.classeSelect = 0;
-				this.repaint();
-				return;
-			}
+			this.ctrl.ajouterLien(new Lien(EnumTypeLien.values()[0], this.ctrl.getDiagramme().getClasse(this.indicesClasses[0]),
+																	this.ctrl.getDiagramme().getClasse(this.indicesClasses[1]),
+																	EnumSens.values()[0],
+																	null, null, null, null, null));
+
+			this.classeSelect = 0;
+			this.repaint();
+			return;
 		}
 
 
@@ -420,19 +411,27 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		g2.setStroke(plein);
 
-		if(!type.equals("ASSOCIATION"))
-			this.dessinerTriangle(g2, points[fin-1], points[fin]);
-		else
-		{
-			if(sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE"))
-				this.dessinerFleche(g2, points[fin-1], points[fin]);
+		boolean association  = type.equals("ASSOCIATION");
+		boolean sensDirect   = sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
+		boolean sensInverse  = sens.equals("CIBLE_VERS_SOURCE")  || sens.equals("DOUBLE");
+		boolean pointeCible  = sensDirect || (!association && !sensInverse);
+		boolean pointeSource = sensInverse;
 
-			if(sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"))
-				this.dessinerFleche(g2, points[1], points[0]);
+		if(pointeCible)
+		{
+			if(association)
+				this.dessinerFleche(g2, points[fin-1], points[fin]);
+			else
+				this.dessinerTriangle(g2, points[fin-1], points[fin]);
 		}
 
-		boolean pointeSource = type.equals("ASSOCIATION") && (sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"));
-		boolean pointeCible  = !type.equals("ASSOCIATION") || sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
+		if(pointeSource)
+		{
+			if(association)
+				this.dessinerFleche(g2, points[1], points[0]);
+			else
+				this.dessinerTriangle(g2, points[1], points[0]);
+		}
 
 		int[] apresSource = points[Math.min(2, fin)];
 		int[] apresCible  = points[Math.max(fin - 2, 0)];
