@@ -1,7 +1,7 @@
 # Fichiers compilés Java
 bin/
 *.class
-*.jar
+
 
 # Documentation générée
 doc/
