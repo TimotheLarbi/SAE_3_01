@@ -426,7 +426,7 @@ public class PanelModification extends JPanel  implements ActionListener
 		this.chargement = true;
 
 		this.cmbType       .setSelectedItem (this.libelle(this.ctrl.getTypeLien(this.indiceLien)));
-		this.cmbSens       .setSelectedItem (this.libelle(this.ctrl.getSensLien(this.indiceLien)));
+		this.remplirSens();
 		this.cmbAssociation.setSelectedIndex(this.ctrl.getIndiceAssociationLien(this.indiceLien) + 1);
 		this.txtMultSource .setText(this.ctrl.getMultSourceLien(this.indiceLien));
 		this.txtMultCible  .setText(this.ctrl.getMultCibleLien (this.indiceLien));
@@ -442,7 +442,7 @@ public class PanelModification extends JPanel  implements ActionListener
 
 		String erreur = this.ctrl.modifierLien(this.indiceLien,
 		                                         this.cmbType.getSelectedIndex(),
-		                                         this.cmbSens.getSelectedIndex(),
+		                                         this.indiceSens(),
 		                                         this.txtMultSource.getText(),
 		                                         this.txtMultCible .getText(),
 		                                         this.txtRoleSource.getText(),
@@ -454,6 +454,30 @@ public class PanelModification extends JPanel  implements ActionListener
 
 		this.afficherValeurs();
 		this.frameMere.actualiserPanelGraphique();
+	}
+
+	private void remplirSens()
+	{
+		boolean association = this.ctrl.getTypeLien(this.indiceLien).equals("ASSOCIATION");
+
+		this.cmbSens.removeAllItems();
+
+		for(String sens : this.ctrl.getSensPossibles())
+			if(association || !sens.equals("AUCUN"))
+				this.cmbSens.addItem(this.libelle(sens));
+
+		this.cmbSens.setSelectedItem(this.libelle(this.ctrl.getSensLien(this.indiceLien)));
+	}
+
+	private int indiceSens()
+	{
+		String[] sens = this.ctrl.getSensPossibles();
+
+		for(int cpt = 0; cpt < sens.length; cpt++)
+			if(this.libelle(sens[cpt]).equals(this.cmbSens.getSelectedItem()))
+				return cpt;
+
+		return 0;
 	}
 
 	private String libelle(String nom)

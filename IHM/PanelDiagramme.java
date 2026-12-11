@@ -88,31 +88,25 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		if (!this.modeDeplacement && this.modeLien)
 		{
+			if (indiceClasse == -1)
+				return;
+
 			if (this.classeSelect == 0)
 			{
-				this.indicesClasses = new int[2];
-				if (this.classeSous(xSouris, ySouris) != -1)
-				{
-					this.indicesClasses[0] = this.classeSous(xSouris, ySouris);
-				}
+				this.indicesClasses    = new int[2];
+				this.indicesClasses[0] = indiceClasse;
 
 				this.classeSelect++;
 
 				return;
 			}
-			if (this.classeSelect == 1)
-			{
-				if (this.classeSous(xSouris, ySouris) != -1)
-				{
-					this.indicesClasses[1] = this.classeSous(xSouris, ySouris);
-				}
+			this.indicesClasses[1] = indiceClasse;
 
-				this.ctrl.ajouterLienEntreClasses(this.indicesClasses[0], this.indicesClasses[1]);
+			this.ctrl.ajouterLienEntreClasses(this.indicesClasses[0], this.indicesClasses[1]);
 
-				this.classeSelect = 0;
-				this.repaint();
-				return;
-			}
+			this.classeSelect = 0;
+			this.repaint();
+			return;
 		}
 
 
@@ -361,8 +355,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			g2.drawString(abstrait, x + (largeur - fm.stringWidth(abstrait)) / 2, yTexte);
 		}
 
-		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
-		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), this.ctrl.getStylesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), this.ctrl.getStylesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
 
 	public void setMode(boolean modeDeplacement, boolean modeSelectMulti, boolean modeLien)
@@ -408,19 +402,27 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		g2.setStroke(plein);
 
-		if(!type.equals("ASSOCIATION"))
-			this.dessinerTriangle(g2, points[fin-1], points[fin]);
-		else
-		{
-			if(sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE"))
-				this.dessinerFleche(g2, points[fin-1], points[fin]);
+		boolean association  = type.equals("ASSOCIATION");
+		boolean sensDirect   = sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
+		boolean sensInverse  = sens.equals("CIBLE_VERS_SOURCE")  || sens.equals("DOUBLE");
+		boolean pointeCible  = sensDirect || (!association && !sensInverse);
+		boolean pointeSource = sensInverse;
 
-			if(sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"))
-				this.dessinerFleche(g2, points[1], points[0]);
+		if(pointeCible)
+		{
+			if(association)
+				this.dessinerFleche(g2, points[fin-1], points[fin]);
+			else
+				this.dessinerTriangle(g2, points[fin-1], points[fin]);
 		}
 
-		boolean pointeSource = type.equals("ASSOCIATION") && (sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"));
-		boolean pointeCible  = !type.equals("ASSOCIATION") || sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
+		if(pointeSource)
+		{
+			if(association)
+				this.dessinerFleche(g2, points[1], points[0]);
+			else
+				this.dessinerTriangle(g2, points[1], points[0]);
+		}
 
 		int[] apresSource = points[Math.min(2, fin)];
 		int[] apresCible  = points[Math.max(fin - 2, 0)];
@@ -540,26 +542,82 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		g2.drawLine(pointe[0][0], pointe[1][0], pointe[0][2], pointe[1][2]);
 	}
 
-    private void dessinerLignes(Graphics2D g2, List<String> lignes, int x, int yCompartiment, FontMetrics fm)
-    {
-        int y = yCompartiment + MARGE_HAUT + fm.getAscent();
+    private void dessinerLignes(Graphics2D g2, List<String> lignes, List<Integer> styles, int x, int yCompartiment, FontMetrics fm)
+	{
+		int y      = yCompartiment + MARGE_HAUT + fm.getAscent();
+		int gauche = this.largeurGauche(lignes, fm);
 
-        for(String ligne : lignes)
-        {   
-            g2.drawString(ligne, x, y);
-            y += fm.getHeight();
-        }
-    }
+		for(int cpt = 0; cpt < lignes.size(); cpt++)
+		{
+			String ligne = lignes.get(cpt);
+			int    pos   = this.positionDeuxPoints(ligne);
+			int    fin   = x + fm.stringWidth(ligne);
+
+			if(pos == -1)
+				g2.drawString(ligne, x, y);
+			else
+			{
+				String droite = ligne.substring(pos + 1);
+
+				g2.drawString(ligne.substring(0, pos), x, y);
+				g2.drawString(droite, x + gauche + fm.stringWidth(" "), y);
+
+				fin = x + gauche + fm.stringWidth(" ") + fm.stringWidth(droite);
+			}
+
+			if(styles.get(cpt) == Controleur.STYLE_SOULIGNE)
+				g2.drawLine(x, y + 2, fin, y + 2);
+
+			y += fm.getHeight();
+		}
+	}
+
+	private int positionDeuxPoints(String ligne)
+	{
+		int debut = Math.max(ligne.lastIndexOf(')'), 0);
+
+		return ligne.indexOf(" : ", debut);
+	}
+
+	private int largeurGauche(List<String> lignes, FontMetrics fm)
+	{
+		int largeur = 0;
+
+		for(String ligne : lignes)
+		{
+			int pos = this.positionDeuxPoints(ligne);
+
+			if(pos != -1)
+				largeur = Math.max(largeur, fm.stringWidth(ligne.substring(0, pos)));
+		}
+
+		return largeur;
+	}
+
+	private int mesurerCompartiment(List<String> lignes, FontMetrics fm)
+	{
+		int gauche  = this.largeurGauche(lignes, fm);
+		int largeur = 0;
+
+		for(String ligne : lignes)
+		{
+			int pos = this.positionDeuxPoints(ligne);
+
+			if(pos == -1)
+				largeur = Math.max(largeur, fm.stringWidth(ligne));
+			else
+				largeur = Math.max(largeur, gauche + fm.stringWidth(" ") + fm.stringWidth(ligne.substring(pos + 1)));
+		}
+
+		return largeur;
+	}
 
     private int mesurerLargeur(int indice, FontMetrics fm)
 	{
 		int largeur = Math.max(fm.stringWidth(this.ctrl.getNomClasse(indice)), fm.stringWidth(this.libelleStereotype(indice)));
 
-		for(String ligne : this.ctrl.getLignesAttributs(indice))
-			largeur = Math.max(largeur, fm.stringWidth(ligne));
-
-		for(String ligne : this.ctrl.getLignesMethodes(indice))
-			largeur = Math.max(largeur, fm.stringWidth(ligne));
+		largeur = Math.max(largeur, this.mesurerCompartiment(this.ctrl.getLignesAttributs(indice), fm));
+		largeur = Math.max(largeur, this.mesurerCompartiment(this.ctrl.getLignesMethodes (indice), fm));
 
 		return Math.max(LARGEUR_MIN, largeur + 2 * MARGE_TEXTE);
 	}

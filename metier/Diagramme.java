@@ -87,19 +87,15 @@ public class Diagramme
             }
         }
     }
-    public boolean supprimerLien(Lien l)
-	{
-		if (l == null)
-			return false;
 
-		boolean supprime = this.ensLiens.remove(l);
-		if (supprime)
-		{
-			this.recalculerChemins();
-			this.notifierChangement();
-		}
-		return supprime;
-	}
+    public boolean supprimerLien(Lien lien)
+    {
+        if(lien == null || !this.ensLiens.remove(lien)) return false;
+
+        this.notifierChangement();
+
+        return true;
+    }
 
     public boolean deplacerClass(Classe classe, int x, int y)
     {
