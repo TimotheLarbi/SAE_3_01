@@ -9,7 +9,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
-public class PanelOutils extends JPanel implements ActionListener
+public class PanelOutils extends JPanel implements ActionListener, MouseListener
 {
 	private Frame frameMere;
 
@@ -22,6 +22,12 @@ public class PanelOutils extends JPanel implements ActionListener
 	private JButton btnRelier;
 
 	private JButton modeActif;
+	private ImageIcon iconeDeplacement;
+	private ImageIcon iconeDeplacementSelectionne;
+	private ImageIcon iconeSelectionMultiple;
+	private ImageIcon iconeSelectionMultipleSelectionnee;
+	private ImageIcon iconeRelier;
+	private ImageIcon iconeRelierSelectionne;
 
 	public PanelOutils(Frame frameMere)
 	{
@@ -36,13 +42,20 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	private void ajouterBoutons()
 	{
-		this.btnDeplacement = new JButton(new ImageIcon(new ImageIcon("./images/deplacement.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
-		this.btnSelecMulti  = new JButton(new ImageIcon(new ImageIcon("./images/selectionMultiple.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
-		this.btnRelier      = new JButton(new ImageIcon(new ImageIcon("./images/lien.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
+		this.iconeDeplacement = this.chargerIcone("deplacement.png");
+		this.iconeDeplacementSelectionne = this.chargerIcone("deplacement_selectionne.png");
+		this.iconeSelectionMultiple = this.chargerIcone("selectionMultiple.png");
+		this.iconeSelectionMultipleSelectionnee = this.chargerIcone("selectionMultiple_selectionne.png");
+		this.iconeRelier = this.chargerIcone("lien.png");
+		this.iconeRelierSelectionne = this.chargerIcone("lien_selectionne.png");
+
+		this.btnDeplacement = new JButton(this.iconeDeplacementSelectionne);
+		this.btnSelecMulti  = new JButton(this.iconeSelectionMultiple);
+		this.btnRelier      = new JButton(this.iconeRelier);
 		this.btnAjouter     = new JButton(new ImageIcon(new ImageIcon("./images/ajouter.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 		this.btnSupprimer   = new JButton(new ImageIcon(new ImageIcon("./images/supprimer.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 		this.btnAnnuler     = new JButton(new ImageIcon(new ImageIcon("./images/annuler.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
-		this.btnRefaire     = new JButton(new ImageIcon(new ImageIcon("./images/rafraichir.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
+		this.btnRefaire     = new JButton(new ImageIcon(new ImageIcon("./images/refaire.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 
 		this.modeActif = this.btnDeplacement;
 
@@ -61,19 +74,28 @@ public class PanelOutils extends JPanel implements ActionListener
 			btn.setSize(new Dimension(32, 32));
 			btn.setBorderPainted(false);
 			btn.setContentAreaFilled(false);
+			btn.setOpaque(false);
 			btn.setFocusPainted(false);
 			btn.addActionListener(this);
+			btn.addMouseListener(this);
 			this.add(btn);
 		}
 	}
 
+	private ImageIcon chargerIcone(String nomFichier)
+	{
+		return new ImageIcon(
+			new ImageIcon("./images/" + nomFichier).getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)
+		);
+	}
+
 	public void actionPerformed(ActionEvent e)
 	{
-		this.frameMere.getControleur().setMode(e.getSource() == this.btnDeplacement, e.getSource() == this.btnSelecMulti, e.getSource() == this.btnRelier);
-
-		if(e.getSource() == this.btnRelier)
+		if(e.getSource() == this.btnDeplacement || e.getSource() == this.btnSelecMulti || e.getSource() == this.btnRelier)
 		{
-			
+			this.modeActif = (JButton) e.getSource();
+			this.updateMode();
+			return;
 		}
 		else if(e.getSource() == this.btnAjouter)
 		{
@@ -99,5 +121,27 @@ public class PanelOutils extends JPanel implements ActionListener
 	private void updateMode()
 	{
 		this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti, this.modeActif == this.btnRelier);
+		this.btnDeplacement.setIcon(this.modeActif == this.btnDeplacement ? this.iconeDeplacementSelectionne : this.iconeDeplacement);
+		this.btnSelecMulti.setIcon(this.modeActif == this.btnSelecMulti ? this.iconeSelectionMultipleSelectionnee : this.iconeSelectionMultiple);
+		this.btnRelier.setIcon(this.modeActif == this.btnRelier ? this.iconeRelierSelectionne : this.iconeRelier);
 	}
+
+	public void mouseEntered(MouseEvent e)
+	{
+		JButton bouton = (JButton) e.getSource();
+		bouton.setBackground(java.awt.Color.LIGHT_GRAY);
+		bouton.setContentAreaFilled(true);
+		bouton.setOpaque(true);
+	}
+
+	public void mouseExited(MouseEvent e)
+	{
+		JButton bouton = (JButton) e.getSource();
+		bouton.setContentAreaFilled(false);
+		bouton.setOpaque(false);
+	}
+
+	public void mouseClicked (MouseEvent e) {}
+	public void mousePressed (MouseEvent e) {}
+	public void mouseReleased(MouseEvent e) {}
 }

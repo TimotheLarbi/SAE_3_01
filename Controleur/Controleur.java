@@ -238,6 +238,9 @@ public class Controleur
 
 	public void chargerDiagramme (File fichier) throws IOException
 	{
+		if (fichier == null)
+			return;
+
 		try
 		{
 			this.diagramme      = this.lecteur.lire(fichier);
