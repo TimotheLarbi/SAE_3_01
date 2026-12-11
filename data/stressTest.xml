@@ -16,7 +16,7 @@
     <methode nom="tousMasques2" affiche="false" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
   </classe>
   <classe id="NomLong" nom="ClasseAuNomExtremementLongQuiDepasseLargementLaLargeurNormaleDUneClasseUML" abstraite="false" x="980" y="80" afficherAttributs="true" afficherMethodes="true" stereotype="serviceMetierTresLongPourVoirCommentLAffichageSeDebrouille">
-    <attribut nom="attributAuNomInterminableQuiNeTientDansAucuneBoiteRaisonnable" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Optional&lt;CompletableFuture&lt;ResponseEntity&lt;List&lt;ClasseAuNomExtremementLong&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="attributAuNomInterminableQuiNeTientDansAucuneBoiteRaisonnable" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Optional&lt;CompletableFuture&lt;ResponseEntity&lt;List&lt;ClasseAuNomExtremementLong&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;" statique="false" affiche="true" final="false" visibilite="private" />
     <methode nom="methodeAvecBeaucoupTropDeParametres" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="Map&lt;String, List&lt;Integer&gt;&gt;">
       <parametre nom="premierParametre" type="String" />
       <parametre nom="deuxiemeParametre" type="List&lt;Map&lt;String, Integer&gt;&gt;" />
@@ -77,27 +77,27 @@
     <methode nom="m19" affiche="true" statique="false" abstraite="false" visibilite="package" typeRetour="void" />
     <methode nom="m20" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="Speciaux" nom="Caractères &amp; &lt;spéciaux&gt; &quot;guillemets&quot; l'apostrophe — Ünïcödé 日本語 ★" abstraite="false" x="500" y="500" afficherAttributs="true" afficherMethodes="true" stereotype="">
-    <attribut nom="nom avec espaces" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="ligne1&#xA;ligne2" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="tab&#x9;ulation" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="sansType" type="" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="c'est &quot;bizarre&quot; &amp; &lt;faux&gt;" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Livre&gt;&gt;&gt;&gt;" statique="false" affiche="true" final="false" visibilite="public" />
+  <classe id="Speciaux" nom="Spéciaux_Ünïcödé_日本語$" abstraite="false" x="500" y="500" afficherAttributs="true" afficherMethodes="true" stereotype="spécial &amp; &quot;guillemets&quot; l'apostrophe — ★">
+    <attribut nom="nom_avec_underscore" type="String" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="$dollar" type="int" statique="false" affiche="true" final="false" visibilite="private" />
     <attribut nom="日本語" type="Élève" statique="false" affiche="true" final="false" visibilite="protege" />
     <attribut nom="matrice" type="int[][][]" statique="false" affiche="true" final="false" visibilite="package" />
+    <attribut nom="dictionnaireImbrique" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Livre&gt;&gt;&gt;&gt;" statique="false" affiche="true" final="false" visibilite="public" />
+    <attribut nom="jokerExtends" type="List&lt;? extends Number&gt;" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="jokerSuper" type="Map&lt;String, ? super Integer&gt;" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="qualifie" type="java.util.List&lt;java.lang.String&gt;" statique="false" affiche="true" final="false" visibilite="public" />
+    <attribut nom="tableauGenerique" type="List&lt;String&gt;[]" statique="false" affiche="true" final="false" visibilite="package" />
     <methode nom="méthodeAvecÀccents" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="">
-      <parametre nom="" type="" />
       <parametre nom="p" type="String" />
-      <parametre nom="p" type="String" />
+      <parametre nom="q" type="Map&lt;String, ? extends Number&gt;" />
     </methode>
-    <methode nom="&lt;init&gt;" affiche="true" statique="false" abstraite="false" visibilite="public" />
-    <methode nom="ligne1&#xA;ligne2" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+    <methode nom="Spéciaux_Ünïcödé_日本語$" affiche="true" statique="false" abstraite="false" visibilite="public" />
+    <methode nom="init$" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
   </classe>
   <classe id="Doublon1" nom="Doublon" abstraite="false" x="900" y="500" afficherAttributs="true" afficherMethodes="true">
     <attribut nom="premier" type="int" statique="false" affiche="true" final="false" visibilite="private" />
   </classe>
-  <classe id="Doublon2" nom="Doublon2" abstraite="false" x="1200" y="500" afficherAttributs="true" afficherMethodes="true">
+  <classe id="Doublon2" nom="doublon" abstraite="false" x="1200" y="500" afficherAttributs="true" afficherMethodes="true">
     <attribut nom="second" type="int" statique="false" affiche="true" final="false" visibilite="private" />
   </classe>
   <classe id="Superposee1" nom="Superposee1" abstraite="false" x="80" y="1100" afficherAttributs="true" afficherMethodes="true">
@@ -114,7 +114,7 @@
   <classe id="Lointaine" nom="Lointaine" abstraite="false" x="50000" y="40000" afficherAttributs="true" afficherMethodes="true">
     <attribut nom="auBoutDuMonde" type="int" statique="false" affiche="true" final="false" visibilite="private" />
   </classe>
-  <classe id="NomVide" nom="" abstraite="false" x="500" y="1100" afficherAttributs="true" afficherMethodes="true">
+  <classe id="NomMinimal" nom="X" abstraite="false" x="500" y="1100" afficherAttributs="true" afficherMethodes="true">
     <attribut nom="orphelin" type="int" statique="false" affiche="true" final="false" visibilite="private" />
   </classe>
   <classe id="Combos" nom="Combos" abstraite="true" x="900" y="1100" afficherAttributs="true" afficherMethodes="true" stereotype="interface">
@@ -127,7 +127,7 @@
     <methode nom="Combos" affiche="true" statique="false" abstraite="true" visibilite="package" />
     <methode nom="toutVrai" affiche="false" statique="true" abstraite="true" visibilite="protege" typeRetour="void" />
   </classe>
-  <classe id="Classe-Id.Bizarre_1" nom="Id bizarre" abstraite="false" x="1300" y="1100" afficherAttributs="true" afficherMethodes="true">
+  <classe id="Classe-Id.Bizarre_1" nom="IdBizarre" abstraite="false" x="1300" y="1100" afficherAttributs="true" afficherMethodes="true">
     <attribut nom="x" type="int" statique="false" affiche="true" final="false" visibilite="private" />
   </classe>
   <classe id="CycleA" nom="CycleA" abstraite="false" x="80" y="1500" afficherAttributs="true" afficherMethodes="true">
@@ -150,15 +150,15 @@
   <lien type="association" source="Speciaux" cible="Combos" sens="aucun" roleSource="lien1" roleCible="lien1" />
   <lien type="association" source="Speciaux" cible="Combos" sens="double" roleSource="lien2" roleCible="lien2" />
   <lien type="association" source="Speciaux" cible="Combos" sens="cible_vers_source" roleSource="lien3" roleCible="lien3" />
-  <lien type="association" source="Negative" cible="Lointaine" sens="double" multSource="0..*..*" multCible="n..m" roleSource="unRoleBeaucoupTropLongPourTenirSurLeTraitDuLien" roleCible="unAutreRoleEncorePlusLongQueLePremierPourFaireBonneMesure" />
+  <lien type="association" source="Negative" cible="Lointaine" sens="double" multSource="0..*" multCible="2..5" roleSource="unRoleBeaucoupTropLongPourTenirSurLeTraitDuLien" roleCible="unAutreRoleEncorePlusLongQueLePremierPourFaireBonneMesure" />
   <lien type="association" source="Superposee1" cible="Superposee2" sens="source_vers_cible" multSource="1" multCible="*" />
   <lien type="association" source="Doublon1" cible="Doublon2" sens="double" multSource="1" multCible="*" classeAssociation="Combos" />
   <lien type="association" source="NomLong" cible="Doublon2" sens="source_vers_cible" />
   <lien type="association" source="MembresMasques" cible="Classe-Id.Bizarre_1" sens="double" multSource="" multCible="" roleSource="" roleCible="" />
   <lien type="association" source="Cachee" cible="Vide" sens="aucun" />
-  <lien type="association" source="Debordement" cible="NomLong" sens="source_vers_cible" multSource="*..0..1" multCible="1..*" />
+  <lien type="association" source="Debordement" cible="NomLong" sens="source_vers_cible" multSource="0..1" multCible="1..*" />
   <lien type="association" source="Debordement" cible="Lointaine" sens="double" />
   <lien type="association" source="Debordement" cible="Superposee1" sens="cible_vers_source" />
   <lien type="association" source="Vide" cible="Lointaine" sens="aucun" roleSource="debut" roleCible="fin" />
-  <lien type="association" source="NomVide" cible="NomVide" sens="aucun" />
+  <lien type="association" source="NomMinimal" cible="NomMinimal" sens="aucun" />
 </diagramme>
