@@ -7,6 +7,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Component;
+import java.awt.Image;
+import java.awt.Color;
 
 import java.awt.event.*;
 
@@ -15,6 +17,7 @@ import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -22,10 +25,17 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.BoxLayout;
 
-public class PanelModification extends JPanel  implements ActionListener
+public class PanelModification extends JPanel  implements ActionListener, MouseListener
 {
-	
-
+	private static final ImageIcon ICONE_CACHER = new ImageIcon(
+		new ImageIcon("./images/cacher.png").getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH)
+	);
+	private static final ImageIcon ICONE_AFFICHER = new ImageIcon(
+		new ImageIcon("./images/afficher.png").getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH)
+	);
+	private static final ImageIcon ICONE_SUPPRIMER = new ImageIcon(
+		new ImageIcon("./images/supprimer.png").getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)
+	);
 	private Frame frameMere;
 	private JTextField   nomClasse;
 	private JTextField[] Attributs;
@@ -70,10 +80,30 @@ public class PanelModification extends JPanel  implements ActionListener
 			JPanel sectionAttribut = this.creerSectionEmpilee("Attributs");
 			JPanel sectionMethode  = this.creerSectionEmpilee("Méthodes");
 
-			this.btnAjouterAttribut = new JButton("Ajouter un attribut");
-			this.btnAjouterMethode  = new JButton("Ajouter une méthode");
+			ImageIcon iconeAjouter = new ImageIcon(
+				new ImageIcon("./images/ajouter.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)
+			);
+
+			this.btnAjouterAttribut = new JButton("Ajouter un attribut", iconeAjouter);
+			this.btnAjouterAttribut.setBorderPainted(false);
+			this.btnAjouterAttribut.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
+			this.btnAjouterAttribut.setContentAreaFilled(false);
+			this.btnAjouterAttribut.setOpaque(false);
+			this.btnAjouterAttribut.setFocusPainted(false);
+			this.btnAjouterAttribut.addMouseListener(this);
+
+			this.btnAjouterMethode  = new JButton("Ajouter une méthode", iconeAjouter);
+			this.btnAjouterMethode.setBorderPainted(false);
+			this.btnAjouterMethode.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
+			this.btnAjouterMethode.setContentAreaFilled(false);
+			this.btnAjouterMethode.setOpaque(false);
+			this.btnAjouterMethode.setFocusPainted(false);
+			this.btnAjouterMethode.addMouseListener(this);
+
 			this.btnAjouterAttribut.setAlignmentX(Component.LEFT_ALIGNMENT);
 			this.btnAjouterMethode .setAlignmentX(Component.LEFT_ALIGNMENT);
+			this.btnAjouterAttribut.setMaximumSize(new Dimension(Integer.MAX_VALUE, this.btnAjouterAttribut.getPreferredSize().height));
+			this.btnAjouterMethode .setMaximumSize(new Dimension(Integer.MAX_VALUE, this.btnAjouterMethode .getPreferredSize().height));
 			this.btnAjouterAttribut.addActionListener(this);
 			this.btnAjouterMethode .addActionListener(this);
 
@@ -91,24 +121,19 @@ public class PanelModification extends JPanel  implements ActionListener
 			this.nomClasse = new JTextField();
 			this.nomClasse.addActionListener(this);
 
-			sectionClasse.add(new JLabel("Nom"));
-			sectionClasse.add(this.nomClasse);
+			this.ajouterChamp(sectionClasse, "Nom", this.nomClasse);
 
 			if(nbAttribut == 0)
 				sectionAttribut.add(this.creerLigneVide("Aucun attribut", this.btnAjouterAttribut));
 
 			for (int cptAttribut = 0 ; cptAttribut < nbAttribut ; cptAttribut++)
 			{
-				this.btnSupprimerAttribut[cptAttribut] = new JButton("Supprimer");
-				this.btnSupprimerAttribut[cptAttribut].setToolTipText("Supprimer cet attribut");
-				this.btnSupprimerAttribut[cptAttribut].addActionListener(this);
-
-				this.btnVisiAttribut[cptAttribut] = new JButton();
+				this.btnSupprimerAttribut[cptAttribut] = this.creerBoutonSupprimer("cet attribut");
+				this.btnVisiAttribut[cptAttribut] = this.creerBoutonAction();
 				this.actualiserBoutonVisibilite(
 					this.btnVisiAttribut[cptAttribut],
 					this.ctrl.estAttributVisible(indiceClasse, cptAttribut),
 					"cet attribut");
-				this.btnVisiAttribut     [cptAttribut].addActionListener(this);
 
 				JPanel attribut = this.creerSection("Attribut " + (cptAttribut + 1), this.btnSupprimerAttribut[cptAttribut], this.btnVisiAttribut[cptAttribut]);
 
@@ -117,10 +142,8 @@ public class PanelModification extends JPanel  implements ActionListener
 				this.Attributs     [cptAttribut].addActionListener(this);
 				this.TypesAttributs[cptAttribut].addActionListener(this);
 
-				attribut.add(new JLabel("Nom"));
-				attribut.add(this.Attributs[cptAttribut]);
-				attribut.add(new JLabel("Type"));
-				attribut.add(this.TypesAttributs[cptAttribut]);
+				this.ajouterChamp(attribut, "Nom", this.Attributs[cptAttribut]);
+				this.ajouterChamp(attribut, "Type", this.TypesAttributs[cptAttribut]);
 
 				sectionAttribut.add(attribut);
 			}
@@ -134,16 +157,12 @@ public class PanelModification extends JPanel  implements ActionListener
 			for (int cptMethode = 0 ; cptMethode < nbMethode ; cptMethode++)
 			{
 				int    nbParametre = this.ctrl.getNbParametre(indiceClasse, cptMethode);
-				this.btnSupprimerMethode[cptMethode] = new JButton("Supprimer");
-				this.btnSupprimerMethode[cptMethode].setToolTipText("Supprimer cette méthode");
-				this.btnSupprimerMethode[cptMethode].addActionListener(this);
-
-				this.btnVisiMethode[cptMethode] = new JButton();
+				this.btnSupprimerMethode[cptMethode] = this.creerBoutonSupprimer("cette méthode");
+				this.btnVisiMethode[cptMethode] = this.creerBoutonAction();
 				this.actualiserBoutonVisibilite(
 					this.btnVisiMethode[cptMethode],
 					this.ctrl.estMethodeVisible(indiceClasse, cptMethode),
 					"cette méthode");
-				this.btnVisiMethode     [cptMethode].addActionListener(this);
 
 				JPanel methode     = this.creerSection("Méthode " + (cptMethode + 1), this.btnSupprimerMethode[cptMethode], this.btnVisiMethode[cptMethode]);
 
@@ -153,18 +172,15 @@ public class PanelModification extends JPanel  implements ActionListener
 				this.Methodes       [cptMethode].addActionListener(this);
 				this.RetoursMethodes[cptMethode].addActionListener(this);
 
-				methode.add(new JLabel("Nom"));
-				methode.add(this.Methodes[cptMethode]);
-				methode.add(new JLabel("Retour"));
-				methode.add(this.RetoursMethodes[cptMethode]);
+				this.ajouterChamp(methode, "Nom", this.Methodes[cptMethode]);
+				this.ajouterChamp(methode, "Retour", this.RetoursMethodes[cptMethode]);
 
 				for (int cptParametre = 0 ; cptParametre < nbParametre ; cptParametre++)
 				{
 					this.Parametres[cptMethode][cptParametre] = new JTextField();
 					this.Parametres[cptMethode][cptParametre].addActionListener(this);
 
-					methode.add(new JLabel("Paramètre " + (cptParametre + 1)));
-					methode.add(this.Parametres[cptMethode][cptParametre]);
+					this.ajouterChamp(methode, "Paramètre " + (cptParametre + 1), this.Parametres[cptMethode][cptParametre]);
 				}
 
 				sectionMethode.add(methode);
@@ -253,10 +269,16 @@ public class PanelModification extends JPanel  implements ActionListener
 		return section;
 	}
 
+	private void ajouterChamp(JPanel section, String titre, Component champ)
+	{
+		section.add(new JLabel(titre));
+		section.add(champ);
+	}
+
 	private JPanel creerSection(String titre, JButton boutonSuppr, JButton boutonVisi)
 	{
 		JPanel section = new JPanel(new GridLayout(0, 2, 5, 5));
-		JPanel boutons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
+		JPanel boutons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
 		JLabel etiquette = new JLabel(titre);
 
 		section.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -281,21 +303,40 @@ public class PanelModification extends JPanel  implements ActionListener
 		return section;
 	}
 
-	private JLabel creerEtiquette(String texte)
+	private JButton creerBoutonAction()
 	{
-		JLabel etiquette = new JLabel(texte);
+		JButton bouton = new JButton();
 
-		etiquette.setAlignmentX(Component.LEFT_ALIGNMENT);
+		bouton.setBorderPainted(false);
+		bouton.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
+		bouton.setContentAreaFilled(false);
+		bouton.setOpaque(false);
+		bouton.setFocusPainted(false);
+		bouton.addActionListener(this);
+		bouton.addMouseListener(this);
 
-		return etiquette;
+		return bouton;
+	}
+
+	private JButton creerBoutonSupprimer(String element)
+	{
+		JButton bouton = this.creerBoutonAction();
+
+		bouton.setIcon(ICONE_SUPPRIMER);
+		bouton.setToolTipText("Supprimer " + element);
+
+		return bouton;
 	}
 
 	private JPanel creerLigneVide(String texte, JButton bouton)
 	{
-		JPanel ligne = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+		JPanel ligne = new JPanel();
+		JLabel etiquette = new JLabel(texte);
 
+		ligne.setLayout(new BoxLayout(ligne, BoxLayout.Y_AXIS));
 		ligne.setAlignmentX(Component.LEFT_ALIGNMENT);
-		ligne.add(this.creerEtiquette(texte));
+		etiquette.setAlignmentX(Component.LEFT_ALIGNMENT);
+		ligne.add(etiquette);
 		ligne.add(bouton);
 
 		return ligne;
@@ -304,15 +345,13 @@ public class PanelModification extends JPanel  implements ActionListener
 	private void ajouterAttribut()
 	{
 		this.ctrl.ajouterAttribut(this.indiceClasse);
-		this.frameMere.afficherModification(this.indiceClasse);
-		this.frameMere.actualiserPanelGraphique();
+		this.rafraichirPanelClasse();
 	}
 
 	private void ajouterMethode()
 	{
 		this.ctrl.ajouterMethode(this.indiceClasse);
-		this.frameMere.afficherModification(this.indiceClasse);
-		this.frameMere.actualiserPanelGraphique();
+		this.rafraichirPanelClasse();
 	}
 
 	private void supprimerAttribut(int indiceAttribut)
@@ -337,7 +376,7 @@ public class PanelModification extends JPanel  implements ActionListener
 	{
 		String action = visible ? "Cacher" : "Afficher";
 
-		bouton.setText(action);
+		bouton.setIcon(visible ? ICONE_CACHER : ICONE_AFFICHER);
 		bouton.setToolTipText(action + " " + element);
 	}
 
@@ -385,23 +424,13 @@ public class PanelModification extends JPanel  implements ActionListener
 		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
 			this.cmbAssociation.addItem(this.ctrl.getNomClasse(cpt));
 
-		sectionLien.add(new JLabel("Type"));
-		sectionLien.add(this.cmbType);
-		sectionLien.add(new JLabel("Sens"));
-		sectionLien.add(this.cmbSens);
-
-		sectionSource.add(new JLabel("Multiplicité"));
-		sectionSource.add(this.txtMultSource);
-		sectionSource.add(new JLabel("Rôle"));
-		sectionSource.add(this.txtRoleSource);
-
-		sectionCible.add(new JLabel("Multiplicité"));
-		sectionCible.add(this.txtMultCible);
-		sectionCible.add(new JLabel("Rôle"));
-		sectionCible.add(this.txtRoleCible);
-
-		sectionAssociation.add(new JLabel("Classe"));
-		sectionAssociation.add(this.cmbAssociation);
+		this.ajouterChamp(sectionLien, "Type", this.cmbType);
+		this.ajouterChamp(sectionLien, "Sens", this.cmbSens);
+		this.ajouterChamp(sectionSource, "Multiplicité", this.txtMultSource);
+		this.ajouterChamp(sectionSource, "Rôle", this.txtRoleSource);
+		this.ajouterChamp(sectionCible, "Multiplicité", this.txtMultCible);
+		this.ajouterChamp(sectionCible, "Rôle", this.txtRoleCible);
+		this.ajouterChamp(sectionAssociation, "Classe", this.cmbAssociation);
 
 		contenu.add(sectionLien);
 		contenu.add(sectionSource);
@@ -502,46 +531,42 @@ public class PanelModification extends JPanel  implements ActionListener
 			this.ajouterAttribut();
 			return;
 		}
-
-		else if(e.getSource() == this.btnAjouterMethode)
+		if(e.getSource() == this.btnAjouterMethode)
 		{
 			this.ajouterMethode();
 			return;
 		}
-
-		else if(this.modeLien)
+		if(this.modeLien)
 		{
 			this.modifierLien();
 			return;
 		}
-		else
-		{
-			for(int cpt = 0; cpt < this.btnSupprimerAttribut.length; cpt++)
-			{
-				if(e.getSource() == this.btnSupprimerAttribut[cpt])
-				{
-					this.supprimerAttribut(cpt);
-					return;
-				}
-				else if(e.getSource() == this.btnVisiAttribut[cpt])
-				{
-					this.basculerVisibiliteAttribut(cpt);
-					return;
-				}
-			}
 
-			for(int cpt = 0; cpt < this.btnSupprimerMethode.length; cpt++)
+		for(int cpt = 0; cpt < this.btnSupprimerAttribut.length; cpt++)
+		{
+			if(e.getSource() == this.btnSupprimerAttribut[cpt])
 			{
-				if(e.getSource() == this.btnSupprimerMethode[cpt])
-				{
-					this.supprimerMethode(cpt);
-					return;
-				}
-				else if(e.getSource() == this.btnVisiMethode[cpt])
-				{
-					this.basculerVisibiliteMethode(cpt);
-					return;
-				}
+				this.supprimerAttribut(cpt);
+				return;
+			}
+			if(e.getSource() == this.btnVisiAttribut[cpt])
+			{
+				this.basculerVisibiliteAttribut(cpt);
+				return;
+			}
+		}
+
+		for(int cpt = 0; cpt < this.btnSupprimerMethode.length; cpt++)
+		{
+			if(e.getSource() == this.btnSupprimerMethode[cpt])
+			{
+				this.supprimerMethode(cpt);
+				return;
+			}
+			if(e.getSource() == this.btnVisiMethode[cpt])
+			{
+				this.basculerVisibiliteMethode(cpt);
+				return;
 			}
 		}
 
@@ -603,4 +628,23 @@ public class PanelModification extends JPanel  implements ActionListener
 		this.revalidate();
 		this.repaint();
 	}
+
+	public void mouseEntered(MouseEvent e)
+	{
+		JButton bouton = (JButton) e.getSource();
+		bouton.setBackground(Color.LIGHT_GRAY);
+		bouton.setContentAreaFilled(true);
+		bouton.setOpaque(true);
+	}
+
+	public void mouseExited(MouseEvent e)
+	{
+		JButton bouton = (JButton) e.getSource();
+		bouton.setContentAreaFilled(false);
+		bouton.setOpaque(false);
+	}
+
+	public void mouseClicked (MouseEvent e) {}
+	public void mousePressed (MouseEvent e) {}
+	public void mouseReleased(MouseEvent e) {}
 }
