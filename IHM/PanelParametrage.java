@@ -24,7 +24,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.frameMere = frameMere;
 
         this.setLayout(new BorderLayout());
-        this.setPreferredSize(new Dimension(280, 0));
+        this.setPreferredSize(new Dimension(280, 0));        
 
         this.add(this.panelNord()  , BorderLayout.NORTH );
         this.add(this.panelMilieu(), BorderLayout.CENTER);
@@ -92,7 +92,8 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
         JLabel lblClasse = new JLabel("  └── " + classe.getNom());
         
-        this.configurerLabelLigne(lblClasse, true);
+        this.configurerLabelLigne(lblClasse);
+        lblClasse.setFont(new Font("Monospaced", Font.BOLD, 12));
         
         if (classe == this.frameMere.getControleur().getClasseSelectionnee())
         {
@@ -107,74 +108,94 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     public void afficherAttribut(Classe classe)
     {
-        JLabel lblAttributs = new JLabel("        └──  Attributs" );
+        int taillemaxAttribut = 1 ;
+        for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
+        {
+            int cpttailleAttribut = 0 ;
+            String res = classe.getAttribut(cpt).getNomAttribut() ;
+
+            cpttailleAttribut = res.length() ;
+
+            if ( cpttailleAttribut > taillemaxAttribut ) taillemaxAttribut = cpttailleAttribut ;
+
+        }
+
+        JLabel lblAttributs = new JLabel("    └──  Attributs" );
+        lblAttributs.setFont(new Font("Monospaced", Font.BOLD, 12));
         this.panelArbre.add(lblAttributs) ;
 
-         for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
+        for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
         {
             JLabel lblAttr ;
             if ( cpt == classe.getNbAttribut() -1 )
             {
-                lblAttr = new JLabel("                └── " + classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
+                lblAttr = new JLabel("        └── " + String.format("%-" + taillemaxAttribut + "s", classe.getAttribut(cpt).getNomAttribut()) + " : " + classe.getAttribut(cpt).getRetourAttribut());
             }
             else 
             {
-                lblAttr = new JLabel("                ├── " +classe.getAttribut(cpt).getNomAttribut() + " : " + classe.getAttribut(cpt).getRetourAttribut());
+                lblAttr = new JLabel("        ├── " +String.format("%-" + taillemaxAttribut + "s", classe.getAttribut(cpt).getNomAttribut()) + " : " + classe.getAttribut(cpt).getRetourAttribut());
             }
             
-        this.configurerLabelLigne(lblAttr, false);
+        this.configurerLabelLigne(lblAttr);
             this.panelArbre.add(lblAttr);
         }
     }
 
     public void afficherMethode(Classe classe)
     {
-        JLabel lblMethode = new JLabel("        └──  Methodes" );
+        int taillemaxMethode = 1 ;
+        for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
+        {
+            String signature = classe.getMethode(cpt).getNomString() + "(" ;
+
+            for ( int cpt2 = 0 ; cpt2 < classe.getMethode(cpt).getParametreMethode().length ; cpt2++ )
+            {
+                if ( cpt2 == ( classe.getMethode(cpt).getParametreMethode().length - 1 ) )
+                    signature += classe.getMethode(cpt).getStringParametre(cpt2) ;
+                else 
+                    signature += classe.getMethode(cpt).getStringParametre(cpt2) + ", " ;
+            }
+            signature += ")" ;
+
+            if ( signature.length() > taillemaxMethode )
+                taillemaxMethode = signature.length() ;
+        }
+
+        JLabel lblMethode = new JLabel("    └──  Methodes" );
+        this.configurerLabelLigne(lblMethode);
         this.panelArbre.add(lblMethode) ;
 
         for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
         {
-            JLabel lblMeth = new JLabel() ;
-            String res ;
+            String branche = ( cpt == classe.getNbMethode() - 1 ) ? "        └── " : "        ├── " ;
+            String signature = classe.getMethode(cpt).getNomString() + "(" ;
 
-            if ( cpt ==  classe.getNbMethode()-1 )
-                res = "               └── " + classe.getMethode(cpt).getNomString() ;
-            else 
-                res = "               ├── " + classe.getMethode(cpt).getNomString()  ;
-
-            res += "(";
-
-            for ( int cpt2 = 0 ; cpt2 < classe.getMethode(cpt).getParametreMethode().length ; cpt2 ++ )
+            for ( int cpt2 = 0 ; cpt2 < classe.getMethode(cpt).getParametreMethode().length ; cpt2++ )
             {
-                if ( cpt2 == ( classe.getMethode(cpt).getParametreMethode().length -1 ) )
-                    res += classe.getMethode(cpt).getStringParametre(cpt2)  ;
+                if ( cpt2 == ( classe.getMethode(cpt).getParametreMethode().length - 1 ) )
+                    signature += classe.getMethode(cpt).getStringParametre(cpt2) ;
                 else 
-                    res += classe.getMethode(cpt).getStringParametre(cpt2) + ", "  ;
+                    signature += classe.getMethode(cpt).getStringParametre(cpt2) + ", " ;
             }
-            
-            res += ")";
+            signature += ")" ;
+
+            String res = branche + String.format("%-" + taillemaxMethode + "s", signature) ;
 
             String retour = classe.getMethode(cpt).getRetourMethode();
-
-            if (retour != null && !retour.isEmpty() && !retour.equals("void"))
+            //if (retour != null && !retour.isEmpty() && !retour.equals("void"))
                 res += " : " + retour;
 
-            
-            
-            lblMeth = new JLabel(res) ;
-
-            this.configurerLabelLigne(lblMeth, false);
+            JLabel lblMeth = new JLabel(res) ;
+            this.configurerLabelLigne(lblMeth);
             this.panelArbre.add(lblMeth);
         }
     }
 
 
-    private void configurerLabelLigne(JLabel lbl, boolean gras)
+    private void configurerLabelLigne(JLabel lbl)
     {
-        if (gras)
-        {
-            lbl.setFont(lbl.getFont().deriveFont(Font.BOLD));
-        }
+        lbl.setFont(new Font("Monospaced", Font.BOLD, 12));
+              
         lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
         lbl.setMaximumSize(new Dimension(Integer.MAX_VALUE, lbl.getPreferredSize().height + 4));
         lbl.addMouseListener(this);
