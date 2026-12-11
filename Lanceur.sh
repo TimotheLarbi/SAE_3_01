@@ -7,10 +7,12 @@ case "$(uname -s)" in
     *)                    SEP=":" ;;
 esac
 
+CP="lib/jdom-2.0.6.jar${SEP}lib/openpdf-1.3.43.jar"
+
 mkdir -p bin
 
 echo "Compilation..."
-javac -encoding UTF-8 -d bin -cp "lib/jdom-2.0.6.jar" metier/*.java IHM/*.java Controleur/*.java
+javac -encoding UTF-8 -d bin -cp "$CP" metier/*.java IHM/*.java Controleur/*.java
 
 if [ $? -ne 0 ]; then
     echo "Erreur de compilation"
@@ -18,4 +20,4 @@ if [ $? -ne 0 ]; then
 fi
 
 echo "Lancement..."
-java -cp "bin${SEP}lib/jdom-2.0.6.jar" Controleur.Controleur
+java -cp "bin${SEP}${CP}" Controleur.Controleur
