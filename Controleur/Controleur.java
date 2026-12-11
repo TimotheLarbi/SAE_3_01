@@ -240,6 +240,9 @@ public class Controleur
 		this.fichierCourant = fichier;
 	}
 
+	/*------------------*
+	 * Boutons d'actions
+	 *-----------------*/
 	public void appliquerSuppression()
 	{
 		if(this.classeSelectionnee != null)
@@ -254,6 +257,13 @@ public class Controleur
 	public void appliquerAjout()
 	{
 		this.ajouterClasse("null", "Nouvelle Classe", null, false, 0, 0, true, true);
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
+
+	public void appliquerAnnulation()
+	{
+		this.depiler();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
 	}

@@ -118,10 +118,11 @@ public class Frame extends JFrame
 		menuEdition.setDisplayedMnemonicIndex(0);
 		menuEdition.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-		JMenuItem menuEditAnnuler = new JMenuItem("Annuler");
-		menuEditAnnuler.setMnemonic('A');
-		menuEditAnnuler.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, KeyEvent.CTRL_DOWN_MASK));
-		menuEdition.add(menuEditAnnuler);
+		JMenuItem menuAnnuler = new JMenuItem("Annuler");
+		menuAnnuler.setMnemonic('A');
+		menuAnnuler.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, KeyEvent.CTRL_DOWN_MASK));
+		menuAnnuler.addActionListener(e -> this.getControleur().appliquerAnnulation());
+		menuEdition.add(menuAnnuler);
 
 		JMenuItem menuEditRefaire = new JMenuItem("Refaire");
 		menuEditRefaire.setMnemonic('R');
@@ -129,18 +130,6 @@ public class Frame extends JFrame
 		menuEdition.add(menuEditRefaire);
 
 		menuBar.add(menuEdition);
-
-		// Menu Aide
-		JMenu menuAide = new JMenu("Aide");
-		menuAide.setMnemonic('A');
-		menuAide.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-		JMenuItem menuDoc = new JMenuItem("Documentation");
-		menuDoc.setMnemonic('D');
-		menuDoc.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_D, KeyEvent.CTRL_DOWN_MASK));
-		menuAide.add(menuDoc);
-
-		menuBar.add(menuAide);
 
 		// Menu Affichage
 		JMenu menuAffichage = new JMenu("Affichage");
@@ -154,9 +143,19 @@ public class Frame extends JFrame
 		menuCentrer.addActionListener(e -> this.panelGraphique.centrer());
 		menuAffichage.add(menuCentrer);
 
-
-
 		menuBar.add(menuAffichage);
+
+		// Menu Aide
+		JMenu menuAide = new JMenu("Aide");
+		menuAide.setMnemonic('A');
+		menuAide.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+		JMenuItem menuDoc = new JMenuItem("Documentation");
+		menuDoc.setMnemonic('D');
+		menuDoc.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_D, KeyEvent.CTRL_DOWN_MASK));
+		menuAide.add(menuDoc);
+
+		menuBar.add(menuAide);
 
 
 		return menuBar;
