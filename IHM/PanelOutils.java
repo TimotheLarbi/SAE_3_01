@@ -64,11 +64,11 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
-		this.frameMere.getControleur().setMode(e.getSource() == this.btnDeplacement, e.getSource() == this.btnSelecMulti);
+		this.frameMere.getControleur().setMode(e.getSource() == this.btnDeplacement, e.getSource() == this.btnSelecMulti, e.getSource() == this.btnRelier);
 
 		if(e.getSource() == this.btnRelier)
 		{
-
+			
 		}
 		else if(e.getSource() == this.btnAjouter)
 		{
@@ -93,6 +93,6 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	private void updateMode()
 	{
-		this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti);
+		this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti, this.modeActif == this.btnRelier);
 	}
 }

@@ -179,9 +179,9 @@ public class Controleur
 	 *-----------------*/
 	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
-	public void setMode              (boolean deplacement, boolean selection)
+	public void setMode              (boolean deplacement, boolean selection, boolean lien)
 	{
-		this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection);
+		this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection, lien);
 	}
 	public void setClasseSelectionnee(Classe classe)
 	{
