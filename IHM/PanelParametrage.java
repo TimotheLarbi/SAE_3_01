@@ -8,9 +8,7 @@ import java.io.IOException;
 
 public class PanelParametrage extends JPanel implements ActionListener, MouseListener
 {
-    public JLabel  txtNomCadre;
-    public JButton btnAjouter;
-    public JButton btnSupprimer;
+    public JLabel txtNomCadre;
     public JButton btnActualiser;
 
     private Frame  frameMere;
@@ -32,26 +30,20 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     public JPanel panelNord()
     {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(2, 1));
+        JPanel panel = new JPanel(new BorderLayout(5, 0));
         panel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
         this.txtNomCadre   = new JLabel ("Explorateur du diagramme");
-        this.btnAjouter    = new JButton("Ajouter");
-        this.btnSupprimer  = new JButton("Supprimer");
-        this.btnActualiser = new JButton("Actualiser");
-
-        this.btnAjouter   .addActionListener(this);
-        this.btnSupprimer  .addActionListener(this);
+        this.btnActualiser = new JButton(new ImageIcon(new ImageIcon("./images/rafraichir.png").getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH)));
+        this.btnActualiser.setBorderPainted(false);
+        this.btnActualiser.setContentAreaFilled(false);
+        this.btnActualiser.setOpaque(false);
+        this.btnActualiser.setFocusPainted(false);
         this.btnActualiser.addActionListener(this);
+        this.btnActualiser.addMouseListener(this);
 
-        JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-        panelBoutons.add(this.btnAjouter);
-        panelBoutons.add(this.btnSupprimer);
-        panelBoutons.add(this.btnActualiser);
-
-        panel.add(this.txtNomCadre);
-        panel.add(panelBoutons);
+        panel.add(this.txtNomCadre, BorderLayout.WEST);
+        panel.add(this.btnActualiser, BorderLayout.EAST);
 
         this.setPreferredSize(new Dimension(
             Math.max(this.getPreferredSize().width, panel.getPreferredSize().width),
@@ -268,17 +260,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     public void actionPerformed(ActionEvent e)
     {
-        if(e.getSource() == this.btnAjouter)
-        {
-            this.frameMere.getControleur().appliquerAjout();
-            //actualiser le mode actif aussi
-        }
-        else if(e.getSource() == this.btnSupprimer)
-        {
-            this.frameMere.getControleur().appliquerSuppression();
-            // Il y aura surement besoin d'actualiser le dernier mode actif dans panelDiagramme quand mode selection et lien seront fais
-        }
-        else if(e.getSource() == this.btnActualiser)
+        if(e.getSource() == this.btnActualiser)
         {
             Controleur.Controleur ctrl = this.frameMere.getControleur();
             try
@@ -356,6 +338,22 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     }
     public void mousePressed(MouseEvent e) {}
     public void mouseReleased(MouseEvent e) {}
-    public void mouseEntered(MouseEvent e) {}
-    public void mouseExited(MouseEvent e) {}
+    public void mouseEntered(MouseEvent e)
+    {
+        if(e.getSource() == this.btnActualiser)
+        {
+            this.btnActualiser.setBackground(Color.LIGHT_GRAY);
+            this.btnActualiser.setContentAreaFilled(true);
+            this.btnActualiser.setOpaque(true);
+        }
+    }
+
+    public void mouseExited(MouseEvent e)
+    {
+        if(e.getSource() == this.btnActualiser)
+        {
+            this.btnActualiser.setContentAreaFilled(false);
+            this.btnActualiser.setOpaque(false);
+        }
+    }
 }
