@@ -1,6 +1,7 @@
 package metier;
 
 import java.util.List;
+import java.util.ArrayList;
 
 public class Verification
 {
@@ -30,8 +31,8 @@ public class Verification
 		if(texte.isEmpty())
 			return "Le nom de la classe ne peut pas être vide.";
 
-		if(texte.contains(";"))
-			return "Le nom de la classe ne peut pas contenir de point-virgule.";
+		if(!Verification.estIdentifiant(texte))
+			return "Le nom de la classe doit être un identifiant : lettres, chiffres, _ ou $, sans espace et sans commencer par un chiffre.";
 
 		if(autresNoms.contains(texte))
 			return "Une autre classe porte déjà le nom \"" + texte + "\".";
@@ -169,5 +170,135 @@ public class Verification
 			return "Le rôle " + libelle + " doit être un identifiant : lettres, chiffres, _ ou $, sans espace.";
 
 		return null;
+	}
+
+	public static List<String> verifierDiagramme(Diagramme diagramme)
+	{
+		List<String> erreurs    = new ArrayList<String>();
+		List<String> nomsClasse = new ArrayList<String>();
+
+		for(Classe classe : diagramme.getEnsClasse())
+		{
+			String       lieuClasse   = "Classe " + Verification.afficher(classe.getNom());
+			String       erreur       = Verification.verifierNomClasse(classe.getNom(), nomsClasse);
+			List<String> nomsAttribut = new ArrayList<String>();
+
+			nomsClasse.add(classe.getNom());
+
+			if(erreur != null)
+				erreurs.add(lieuClasse + " : " + erreur);
+
+			for(Attribut attribut : classe.getEnsAttribut())
+			{
+				String lieu = lieuClasse + ", attribut " + Verification.afficher(attribut.getNomAttribut());
+
+				erreur = Verification.verifierNomMembre(attribut.getNomAttribut(), "de l'attribut", nomsAttribut);
+				nomsAttribut.add(attribut.getNomAttribut());
+
+				if(erreur != null)
+					erreurs.add(lieu + " : " + erreur);
+
+				erreur = Verification.verifierType(attribut.getRetourAttribut(), true, "type de l'attribut");
+
+				if(erreur != null)
+					erreurs.add(lieu + " : " + erreur);
+			}
+
+			for(Methode methode : classe.getEnsMethode())
+			{
+				String       lieu          = lieuClasse + ", méthode " + Verification.afficher(methode.getNomString());
+				List<String> nomsParametre = new ArrayList<String>();
+
+				erreur = Verification.verifierNomMembre(methode.getNomString(), "de la méthode", null);
+
+				if(erreur != null)
+					erreurs.add(lieu + " : " + erreur);
+
+				if(methode.getRetourMethode() != null)
+				{
+					erreur = Verification.verifierType(methode.getRetourMethode(), false, "type de retour");
+
+					if(erreur != null)
+						erreurs.add(lieu + " : " + erreur);
+				}
+
+				for(String parametre : methode.getParametreMethode())
+				{
+					int    separateur = parametre.indexOf(" : ");
+					String nom        = (separateur == -1) ? parametre : parametre.substring(0, separateur);
+					String type       = (separateur == -1) ? ""        : parametre.substring(separateur + 3);
+
+					erreur = Verification.verifierNomMembre(nom, "du paramètre", nomsParametre);
+					nomsParametre.add(nom);
+
+					if(erreur == null)
+						erreur = Verification.verifierType(type, true, "type du paramètre");
+
+					if(erreur != null)
+						erreurs.add(lieu + ", paramètre " + Verification.afficher(nom) + " : " + erreur);
+				}
+			}
+		}
+
+		for(Lien lien : diagramme.getEnsLiens())
+		{
+			String lieu = "Lien " + Verification.afficher(lien.source().getNom()) + " -> " + Verification.afficher(lien.cible().getNom());
+
+			String erreur = Verification.verifierMultiplicite(Verification.texte(lien.multSource()), "de la source");
+
+			if(erreur != null)
+				erreurs.add(lieu + " : " + erreur);
+
+			erreur = Verification.verifierMultiplicite(Verification.texte(lien.multCible()), "de la cible");
+
+			if(erreur != null)
+				erreurs.add(lieu + " : " + erreur);
+
+			erreur = Verification.verifierRole(Verification.texte(lien.roleSource()), "de la source");
+
+			if(erreur != null)
+				erreurs.add(lieu + " : " + erreur);
+
+			erreur = Verification.verifierRole(Verification.texte(lien.roleCible()), "de la cible");
+
+			if(erreur != null)
+				erreurs.add(lieu + " : " + erreur);
+		}
+
+		return erreurs;
+	}
+
+	public static String resumerErreurs(List<String> erreurs)
+	{
+		String resume = erreurs.size() + ((erreurs.size() > 1) ? " erreurs détectées :" : " erreur détectée :");
+
+		for(int cpt = 0; cpt < erreurs.size() && cpt < 10; cpt++)
+			resume += "\n- " + erreurs.get(cpt).replaceAll("\\p{Cntrl}", " ");
+
+		if(erreurs.size() > 10)
+			resume += "\n... et " + (erreurs.size() - 10) + " autre(s).";
+
+		return resume;
+	}
+
+	private static String texte(String texte)
+	{
+		if(texte == null)
+			return "";
+
+		return texte;
+	}
+
+	private static String afficher(String texte)
+	{
+		String propre = texte.replaceAll("\\p{Cntrl}", " ");
+
+		if(propre.trim().isEmpty())
+			return "(vide)";
+
+		if(propre.length() > 30)
+			propre = propre.substring(0, 30) + "...";
+
+		return "\"" + propre + "\"";
 	}
 }
