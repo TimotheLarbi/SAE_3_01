@@ -6,8 +6,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
 
-import metier.*;
-
 public class PanelParametrage extends JPanel implements ActionListener, MouseListener
 {
     public JLabel txtNomCadre;
@@ -70,15 +68,14 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.panelArbre.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         this.panelArbre.addMouseListener(this);
 
-        JLabel labelNomDiagramme = new JLabel(this.frameMere.getControleur().getDiagramme().getNom());
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        JLabel labelNomDiagramme = new JLabel(ctrl.getNomDiagramme());
                labelNomDiagramme.setFont(labelNomDiagramme.getFont().deriveFont(Font.BOLD));
 
         this.panelArbre.add(labelNomDiagramme);
 
-        for (Classe classe : this.frameMere.getControleur().getDiagramme().getEnsClasse())
-        {
-            this.afficherClasse(classe);
-        }
+        for(int indiceClasse = 0; indiceClasse < ctrl.getNbClasse(); indiceClasse++)
+            this.afficherClasse(indiceClasse);
 
         JScrollPane scroll = new JScrollPane(this.panelArbre);
         scroll.getVerticalScrollBar().setUnitIncrement(10);
@@ -87,32 +84,33 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         return scroll;
     }
 
-     public void afficherClasse(Classe classe)
+    public void afficherClasse(int indiceClasse)
     {
-
-        JLabel lblClasse = new JLabel("  └── " + classe.getNom());
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        JLabel lblClasse = new JLabel("  └── " + ctrl.getNomClasse(indiceClasse));
         
         this.configurerLabelLigne(lblClasse);
         lblClasse.setFont(new Font("Monospaced", Font.BOLD, 12));
         
-        if (classe == this.frameMere.getControleur().getClasseSelectionnee())
+        if (indiceClasse == ctrl.getIndiceClasseSelectionnee())
         {
             lblClasse.setOpaque(true);
             lblClasse.setBackground(new Color(200, 220, 255));
         }
         this.panelArbre.add(lblClasse);
 
-        this.afficherAttribut(classe);
-        this.afficherMethode(classe);
+        this.afficherAttribut(indiceClasse);
+        this.afficherMethode(indiceClasse);
     }
 
-    public void afficherAttribut(Classe classe)
+    public void afficherAttribut(int indiceClasse)
     {
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
         int taillemaxAttribut = 1 ;
-        for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
+        for ( int cpt = 0 ; cpt < ctrl.getNbAttribut(indiceClasse) ; cpt++ )
         {
             int cpttailleAttribut = 0 ;
-            String res = classe.getAttribut(cpt).getNomAttribut() ;
+            String res = ctrl.getNomAttribut(indiceClasse, cpt);
 
             cpttailleAttribut = res.length() ;
 
@@ -124,16 +122,16 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         lblAttributs.setFont(new Font("Monospaced", Font.BOLD, 12));
         this.panelArbre.add(lblAttributs) ;
 
-        for ( int cpt = 0 ; cpt < classe.getNbAttribut() ; cpt++ )
+        for ( int cpt = 0 ; cpt < ctrl.getNbAttribut(indiceClasse) ; cpt++ )
         {
             JLabel lblAttr ;
-            if ( cpt == classe.getNbAttribut() -1 )
+            if ( cpt == ctrl.getNbAttribut(indiceClasse) -1 )
             {
-                lblAttr = new JLabel("        └── " + String.format("%-" + taillemaxAttribut + "s", classe.getAttribut(cpt).getNomAttribut()) + " : " + classe.getAttribut(cpt).getRetourAttribut());
+                lblAttr = new JLabel("        └── " + String.format("%-" + taillemaxAttribut + "s", ctrl.getNomAttribut(indiceClasse, cpt)) + " : " + ctrl.getTypeAttribut(indiceClasse, cpt));
             }
             else 
             {
-                lblAttr = new JLabel("        ├── " +String.format("%-" + taillemaxAttribut + "s", classe.getAttribut(cpt).getNomAttribut()) + " : " + classe.getAttribut(cpt).getRetourAttribut());
+                lblAttr = new JLabel("        ├── " + String.format("%-" + taillemaxAttribut + "s", ctrl.getNomAttribut(indiceClasse, cpt)) + " : " + ctrl.getTypeAttribut(indiceClasse, cpt));
             }
             
         this.configurerLabelLigne(lblAttr);
@@ -141,19 +139,20 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         }
     }
 
-    public void afficherMethode(Classe classe)
+    public void afficherMethode(int indiceClasse)
     {
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
         int taillemaxMethode = 1 ;
-        for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
+        for ( int cpt = 0 ; cpt < ctrl.getNbMethode(indiceClasse) ; cpt++ )
         {
-            String signature = classe.getMethode(cpt).getNomString() + "(" ;
+            String signature = ctrl.getNomMethode(indiceClasse, cpt) + "(" ;
 
-            for ( int cpt2 = 0 ; cpt2 < classe.getMethode(cpt).getParametreMethode().length ; cpt2++ )
+            for ( int cpt2 = 0 ; cpt2 < ctrl.getNbParametre(indiceClasse, cpt) ; cpt2++ )
             {
-                if ( cpt2 == ( classe.getMethode(cpt).getParametreMethode().length - 1 ) )
-                    signature += classe.getMethode(cpt).getStringParametre(cpt2) ;
+                if ( cpt2 == ctrl.getNbParametre(indiceClasse, cpt) - 1 )
+                    signature += ctrl.getParametreMethode(indiceClasse, cpt, cpt2);
                 else 
-                    signature += classe.getMethode(cpt).getStringParametre(cpt2) + ", " ;
+                    signature += ctrl.getParametreMethode(indiceClasse, cpt, cpt2) + ", ";
             }
             signature += ")" ;
 
@@ -165,23 +164,23 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.configurerLabelLigne(lblMethode);
         this.panelArbre.add(lblMethode) ;
 
-        for ( int cpt = 0 ; cpt < classe.getNbMethode() ; cpt++ )
+        for ( int cpt = 0 ; cpt < ctrl.getNbMethode(indiceClasse) ; cpt++ )
         {
-            String branche = ( cpt == classe.getNbMethode() - 1 ) ? "        └── " : "        ├── " ;
-            String signature = classe.getMethode(cpt).getNomString() + "(" ;
+            String branche = ( cpt == ctrl.getNbMethode(indiceClasse) - 1 ) ? "        └── " : "        ├── " ;
+            String signature = ctrl.getNomMethode(indiceClasse, cpt) + "(" ;
 
-            for ( int cpt2 = 0 ; cpt2 < classe.getMethode(cpt).getParametreMethode().length ; cpt2++ )
+            for ( int cpt2 = 0 ; cpt2 < ctrl.getNbParametre(indiceClasse, cpt) ; cpt2++ )
             {
-                if ( cpt2 == ( classe.getMethode(cpt).getParametreMethode().length - 1 ) )
-                    signature += classe.getMethode(cpt).getStringParametre(cpt2) ;
+                if ( cpt2 == ctrl.getNbParametre(indiceClasse, cpt) - 1 )
+                    signature += ctrl.getParametreMethode(indiceClasse, cpt, cpt2);
                 else 
-                    signature += classe.getMethode(cpt).getStringParametre(cpt2) + ", " ;
+                    signature += ctrl.getParametreMethode(indiceClasse, cpt, cpt2) + ", ";
             }
             signature += ")" ;
 
             String res = branche + String.format("%-" + taillemaxMethode + "s", signature) ;
 
-            String retour = classe.getMethode(cpt).getRetourMethode();
+            String retour = ctrl.getRetourMethode(indiceClasse, cpt);
             //if (retour != null && !retour.isEmpty() && !retour.equals("void"))
                 res += " : " + retour;
 
@@ -206,14 +205,13 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     {
         this.panelArbre.removeAll();
 
-        JLabel labelNomDiagramme = new JLabel(this.frameMere.getControleur().getDiagramme().getNom());
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        JLabel labelNomDiagramme = new JLabel(ctrl.getNomDiagramme());
         labelNomDiagramme.setFont(labelNomDiagramme.getFont().deriveFont(Font.BOLD));
         this.panelArbre.add(labelNomDiagramme);
 
-        for (Classe classe : this.frameMere.getControleur().getDiagramme().getEnsClasse())
-        {
-            this.afficherClasse(classe);
-        }
+        for(int indiceClasse = 0; indiceClasse < ctrl.getNbClasse(); indiceClasse++)
+            this.afficherClasse(indiceClasse);
 
         this.panelArbre.revalidate();
         this.panelArbre.repaint();
@@ -283,13 +281,14 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
         int indiceDebut = 1;
 
-        for (Classe classe : this.frameMere.getControleur().getDiagramme().getEnsClasse())
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        for (int indiceClasse = 0; indiceClasse < ctrl.getNbClasse(); indiceClasse++)
         {
-            int indiceFin = indiceDebut + 3 + classe.getNbAttribut() + classe.getNbMethode();
+            int indiceFin = indiceDebut + 3 + ctrl.getNbAttribut(indiceClasse) + ctrl.getNbMethode(indiceClasse);
 
             if (indiceClique >= indiceDebut && indiceClique < indiceFin)
             {
-                this.frameMere.getControleur().setClasseSelectionnee(classe);
+                ctrl.setClasseSelectionnee(indiceClasse);
                 this.majArbre();
                 return;
             }

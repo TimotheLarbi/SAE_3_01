@@ -1,8 +1,5 @@
 package IHM;
 import Controleur.Controleur;
-import metier.EnumSens;
-import metier.EnumTypeLien;
-import metier.Lien;
 
 import java.awt.Color;
 import java.awt.FontMetrics;
@@ -110,14 +107,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 					this.indicesClasses[1] = this.classeSous(xSouris, ySouris);
 				}
 
-				this.ctrl.ajouterLien(new Lien(EnumTypeLien.values()[0], this.ctrl.getDiagramme().getClasse(this.indicesClasses[0]),
-																		 this.ctrl.getDiagramme().getClasse(this.indicesClasses[1]),
-																		 EnumSens.values()[0],
-																		 "0..0",
-																		 "0..0",
-																		 null,
-																		 null,
-																		 null));
+				this.ctrl.ajouterLienEntreClasses(this.indicesClasses[0], this.indicesClasses[1]);
 
 				this.classeSelect = 0;
 				this.repaint();
@@ -126,9 +116,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		}
 
 
-		this.ctrl.setClasseSelectionnee(
-			indiceClasse == -1 ? null : this.ctrl.getDiagramme().getClasse(indiceClasse)
-		);
+		this.ctrl.setClasseSelectionnee(indiceClasse);
 		this.frameMere.getPanelParametrage().majArbre();
 
 		if(indiceClasse == -1)
@@ -322,7 +310,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
-            if(this.ctrl.getDiagramme().getClasse(cpt) == this.ctrl.getClasseSelectionnee())
+            if(cpt == this.ctrl.getIndiceClasseSelectionnee())
                 g2.drawRect(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt), this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
 
         if(lien >= 0 && lien < this.ctrl.getNbChemin())
