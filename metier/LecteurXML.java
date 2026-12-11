@@ -41,6 +41,9 @@ public class LecteurXML
 			{
 				throw new JDOMException("Classe en double : " + classe.getNom());
 			}
+
+			if (elementClasse.getAttribute("x") == null || elementClasse.getAttribute("y") == null)
+				diagramme.marquerAPlacer(classe);
 		}
 
 		for (Element elementLien : racine.getChildren("lien"))
@@ -152,6 +155,9 @@ public class LecteurXML
 	private int lireEntier(Element element, String nomAttribut) throws JDOMException
 	{
 		String valeur = element.getAttributeValue(nomAttribut);
+
+		if(valeur == null)
+			return 0;
 
 		try
 		{

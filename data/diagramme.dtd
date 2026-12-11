@@ -10,8 +10,8 @@
     nom               CDATA          #REQUIRED
     stereotype        CDATA          #IMPLIED
     abstraite         (true | false) "false"
-    x                 CDATA          #REQUIRED
-    y                 CDATA          #REQUIRED
+    x                 CDATA          #IMPLIED
+    y                 CDATA          #IMPLIED
     afficherAttributs (true | false) "true"
     afficherMethodes  (true | false) "true"
 >
