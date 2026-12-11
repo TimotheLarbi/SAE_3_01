@@ -499,8 +499,8 @@ public class Controleur
 			this.diagramme.getClasse(indiceSource),
 			this.diagramme.getClasse(indiceCible),
 			EnumSens.AUCUN,
-			"0..0",
-			"0..0",
+			"1",
+			"1",
 			null,
 			null,
 			null
