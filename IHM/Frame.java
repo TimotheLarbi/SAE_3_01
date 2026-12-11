@@ -258,12 +258,35 @@ public class Frame extends JFrame
 	public void exporterPDF()
 	{
 		JFileChooser selecteur = new JFileChooser("./data");
-		if (selecteur.showSaveDialog(this) == JFileChooser.APPROVE_OPTION)
+		selecteur.setDialogTitle("Exporter le diagramme en PDF");
+		selecteur.setFileFilter(new FileNameExtensionFilter("Documents PDF (*.pdf)", "pdf"));
+
+		if (selecteur.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
+			return;
+
+		File fichier = selecteur.getSelectedFile();
+		if (!fichier.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pdf"))
+			fichier = new File(fichier.getParentFile(), fichier.getName() + ".pdf");
+
+		if (fichier.exists())
 		{
-			String chemin = selecteur.getSelectedFile().getAbsolutePath();
-			if (!chemin.toLowerCase().endsWith(".pdf"))
-				chemin += ".pdf";
-			this.panelGraphique.exporterPDF(chemin);
+			int confirmation = JOptionPane.showConfirmDialog(this,
+				"Le fichier existe déjà. Voulez-vous le remplacer ?",
+				"Confirmer l'export",
+				JOptionPane.YES_NO_OPTION,
+				JOptionPane.WARNING_MESSAGE);
+
+			if (confirmation != JOptionPane.YES_OPTION)
+				return;
+		}
+
+		try
+		{
+			this.panelGraphique.exporterPDF(fichier);
+		}
+		catch (java.io.IOException e)
+		{
+			this.afficherErreur("Impossible d'exporter le diagramme : " + e.getMessage(), "Erreur d'export");
 		}
 	}
 

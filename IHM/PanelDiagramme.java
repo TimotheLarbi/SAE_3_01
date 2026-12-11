@@ -15,9 +15,17 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelListener;
 import java.awt.event.MouseWheelEvent;
+import java.awt.Rectangle;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.pdf.PdfWriter;
 
 import javax.swing.JPanel;
 
@@ -28,6 +36,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
     private static final int    MARGE_HAUT   =  2;
 	private static final int    LONG_POINTE  = 12;
 	private static final double ANGLE_POINTE = Math.PI / 6;
+	private static final int    MARGE_EXPORT      = 20;
+	private static final double TAILLE_MAX_EXPORT = 14400;
 
 	private Frame      frameMere;
     private Controleur ctrl;
@@ -59,7 +69,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.addMouseWheelListener(this);
 	}
 
-        public void mousePressed(MouseEvent e)
+    public void mousePressed(MouseEvent e)
     {
         if(e.getButton() != MouseEvent.BUTTON1) return;
 
@@ -240,14 +250,19 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         g2.translate(this.decalageX, this.decalageY);
         g2.scale(this.zoom, this.zoom);
 
-        for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+        this.dessinerDiagramme(g2);
+
+        g2.dispose();
+    }
+
+	private void dessinerDiagramme(Graphics2D g2)
+	{
+		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
             this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
-
-        g2.dispose();
-    }
+	}
 
     private void dessinerClasse(Graphics2D g2, int indice)
     {
@@ -364,6 +379,33 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		ys[2] = (int) (arrivee[1] - LONG_POINTE * Math.sin(angle + ANGLE_POINTE));
 
 		return new int[][] {xs, ys};
+	}
+
+	private Rectangle calculerZone()
+	{
+		Rectangle zone = null;
+
+		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+        {
+            Rectangle classe = new Rectangle(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt),
+                                             this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
+
+            if(zone == null)
+                zone = classe;
+            else
+                zone.add(classe);
+        }
+
+        if(zone == null)
+            return null;
+
+        for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+            for(int[] point : this.ctrl.getPointsChemin(cpt))
+                zone.add(point[0], point[1]);
+
+        zone.grow(MARGE_EXPORT, MARGE_EXPORT);
+
+        return zone;
 	}
 
 	private void dessinerTriangle(Graphics2D g2, int[] depart, int[] arrivee)
@@ -483,9 +525,39 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		return affichees;
 	}
 
-	public void exporterPDF(String chemin)
+	public void exporterPDF(File fichier) throws IOException
 	{
-		
+		Rectangle zone = this.calculerZone();
+
+		if(zone == null) throw new IOException("Le diagramme est vide");
+
+		double echelle = Math.min(1.0, TAILLE_MAX_EXPORT / Math.max(zone.width, zone.height));
+		float  largeur = (float) (zone.width * echelle);
+		float  hauteur = (float) (zone.height * echelle);
+
+		Document document = new Document(new com.lowagie.text.Rectangle(largeur, hauteur),0 ,0, 0, 0);
+
+		try(FileOutputStream sortie = new FileOutputStream(fichier))
+		{
+			PdfWriter writer = PdfWriter.getInstance(document, sortie);
+
+			document.open();
+
+			Graphics2D g2 = writer.getDirectContent().createGraphicsShapes(largeur, hauteur);
+
+			g2.scale(echelle, echelle);
+			g2.translate(-zone.x, -zone.y);
+			g2.setFont(this.getFont());
+
+			this.dessinerDiagramme(g2);
+
+			g2.dispose();
+			document.close();
+		}
+		catch(DocumentException e)
+		{
+			throw new IOException(e.getMessage());
+		}
 	}
 
 }
