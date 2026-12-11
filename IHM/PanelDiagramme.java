@@ -40,6 +40,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final double ANGLE_POINTE = Math.PI / 6;
 	private static final int    MARGE_EXPORT      = 20;
 	private static final double TAILLE_MAX_EXPORT = 14400;
+	private static final float  EPAISSEUR_SELECTION = 3;
 
 	private Frame      frameMere;
     private Controleur ctrl;
@@ -297,6 +298,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         g2.scale(this.zoom, this.zoom);
 
         this.dessinerDiagramme(g2);
+		this.dessinerSelection(g2);
 
         g2.dispose();
     }
@@ -309,6 +311,24 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
 	}
+
+	private void dessinerSelection(Graphics2D g2)
+    {
+        Stroke plein = g2.getStroke();
+        int    lien  = this.ctrl.getIndiceLienSelectionne();
+
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
+
+        for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+            if(this.ctrl.getDiagramme().getClasse(cpt) == this.ctrl.getClasseSelectionnee())
+                g2.drawRect(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt), this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
+
+        if(lien >= 0 && lien < this.ctrl.getNbChemin())
+            this.dessinerChemin(g2, lien);
+
+        g2.setStroke(plein);
+    }
 
     private void dessinerClasse(Graphics2D g2, int indice)
     {
@@ -392,7 +412,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		g2.setColor(Color.BLACK);
 
 		if(type.equals("IMPLEMENTATION"))
-			g2.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[] {6, 4}, 0));
+			g2.setStroke(new BasicStroke(((BasicStroke) plein).getLineWidth(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[] {6, 4}, 0));
 
 		for(int cpt = 0; cpt < fin; cpt++)
 			g2.drawLine(points[cpt][0], points[cpt][1], points[cpt+1][0], points[cpt+1][1]);
