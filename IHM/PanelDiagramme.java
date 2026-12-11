@@ -41,6 +41,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final int    MARGE_EXPORT      = 20;
 	private static final double TAILLE_MAX_EXPORT = 14400;
 	private static final float  EPAISSEUR_SELECTION = 3;
+	private static final int    MARGE_MULTIPLICITE  = 4;
 
 	private Frame      frameMere;
     private Controleur ctrl;
@@ -429,6 +430,62 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			if(sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"))
 				this.dessinerFleche(g2, points[1], points[0]);
 		}
+
+		boolean pointeSource = type.equals("ASSOCIATION") && (sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"));
+		boolean pointeCible  = !type.equals("ASSOCIATION") || sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
+
+		int[] apresSource = points[Math.min(2, fin)];
+		int[] apresCible  = points[Math.max(fin - 2, 0)];
+
+		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , apresSource, pointeSource);
+		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], apresCible , pointeCible );
+	}
+
+	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, int[] apres, boolean pointe)
+	{
+		if(texte.isEmpty()) return;
+
+		FontMetrics fm    = g2.getFontMetrics();
+		int         ecart = MARGE_MULTIPLICITE;
+		int         dx    = suivant[0] - bout[0];
+		int         dy    = suivant[1] - bout[1];
+		int         x     = bout[0];
+		int         y     = bout[1];
+
+		if(pointe)
+			ecart += LONG_POINTE;
+
+		if(Math.abs(dx) >= Math.abs(dy))
+		{
+			boolean dessous = Math.abs(dx) < ecart + fm.stringWidth(texte) && apres[1] < suivant[1];
+
+			if(dx >= 0)
+				x += ecart;
+			else
+				x -= ecart + fm.stringWidth(texte);
+
+			if(dessous)
+				y += MARGE_MULTIPLICITE + fm.getAscent();
+			else
+				y -= MARGE_MULTIPLICITE;
+		}
+		else
+		{
+			boolean gauche = Math.abs(dy) < ecart + fm.getAscent() && apres[0] > suivant[0];
+
+			if(gauche)
+				x -= MARGE_MULTIPLICITE + fm.stringWidth(texte);
+			else
+				x += MARGE_MULTIPLICITE;
+
+			if(dy > 0)
+				y += ecart + fm.getAscent();
+			else
+				y -= ecart;
+		}
+
+		g2.setColor(Color.BLACK);
+		g2.drawString(texte, x, y);
 	}
 
 	private int[][] calculerPointe(int[] depart, int[] arrivee)

@@ -142,8 +142,8 @@ public class LecteurXML
 						diagramme.getClasseParId(element.getAttributeValue("source")),
 						diagramme.getClasseParId(element.getAttributeValue("cible")),
 						sens,
-						element.getAttributeValue("multSource"),
-						element.getAttributeValue("multCible"),
+						Verification.normaliserMultiplicite(element.getAttributeValue("multSource")),
+						Verification.normaliserMultiplicite(element.getAttributeValue("multCible")),
 						element.getAttributeValue("roleSource"),
 						element.getAttributeValue("roleCible"),
 						association);

@@ -1,6 +1,7 @@
 package metier;
 
 import java.util.List;
+import java.math.BigInteger;
 import java.util.ArrayList;
 
 public class Verification
@@ -147,11 +148,14 @@ public class Verification
 		if(!texte.matches("(\\*|[0-9]+)(\\.\\.(\\*|[0-9]+))?"))
 			return "La multiplicité " + libelle + " doit être de la forme 1, *, 0..1, 1..* ou 2..5.";
 
+		if(texte.matches("0+(\\.\\.0+)?"))
+			return "La multiplicité " + libelle + " ne peut pas être 0 (ni 0..0).";
+
 		if(texte.matches("[0-9]+\\.\\.[0-9]+"))
 		{
 			String[] bornes = texte.split("\\.\\.");
 
-			if(Long.parseLong(bornes[0]) > Long.parseLong(bornes[1]))
+			if(new BigInteger(bornes[0]).compareTo(new BigInteger(bornes[1])) > 0)
 				return "La multiplicité " + libelle + " : la borne basse doit être inférieure ou égale à la borne haute.";
 		}
 
@@ -159,6 +163,24 @@ public class Verification
 			return "La multiplicité " + libelle + " ne peut pas commencer par * dans un intervalle.";
 
 		return null;
+	}
+
+	public static String normaliserMultiplicite(String texte)
+	{
+		if(texte == null)
+			return null;
+
+		String propre = texte.trim();
+
+		if(propre.matches("[0-9]+\\.\\.[0-9]+"))
+		{
+			String[] bornes = propre.split("\\.\\.");
+
+			if(new BigInteger(bornes[0]).equals(new BigInteger(bornes[1])))
+				return new BigInteger(bornes[0]).toString();
+		}
+
+		return propre;
 	}
 
 	public static String verifierRole(String texte, String libelle)

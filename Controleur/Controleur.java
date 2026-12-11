@@ -440,7 +440,7 @@ public class Controleur
 			association = this.diagramme.getClasse(indiceAssociation);
 
 		Lien nouveau = new Lien(EnumTypeLien.values()[indiceType], ancien.source(), ancien.cible(), EnumSens.values()[indiceSens],
-		                        this.nullSiVide(multSource), this.nullSiVide(multCible), this.nullSiVide(roleSource), this.nullSiVide(roleCible), association);
+		                        this.nullSiVide(Verification.normaliserMultiplicite(multSource)), this.nullSiVide(Verification.normaliserMultiplicite(multCible)), this.nullSiVide(roleSource), this.nullSiVide(roleCible), association);
 
 		if(nouveau.equals(ancien))
 			return null;
