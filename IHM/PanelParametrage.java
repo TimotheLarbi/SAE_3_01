@@ -11,7 +11,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public JLabel txtNomCadre;
     public JButton btnActualiser;
 
-    private Frame frameMere;
+    private Frame  frameMere;
     private JPanel panelArbre;
 
 
@@ -91,6 +91,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
         this.afficherAttribut(indiceClasse);
         this.afficherMethode(indiceClasse);
+        this.afficherLien(indiceClasse);
     }
 
     public void afficherAttribut(int indiceClasse)
@@ -173,13 +174,57 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             String res = branche + String.format("%-" + taillemaxMethode + "s", signature) ;
 
             String retour = ctrl.getRetourMethode(indiceClasse, cpt);
-            //if (retour != null && !retour.isEmpty() && !retour.equals("void"))
+            if (retour != null && !retour.isEmpty())
                 res += " : " + retour;
 
             JLabel lblMeth = new JLabel(res) ;
             this.configurerLabelLigne(lblMeth, selectionnee);
             this.panelArbre.add(lblMeth);
         }
+    }
+
+    public void afficherLien(int indiceClasse)
+    {
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        String  nomClasse    = ctrl.getNomClasse(indiceClasse);
+
+        JLabel lblTitreLien = new JLabel("    └──  Liens");
+        this.configurerLabelLigne(lblTitreLien, selectionnee);
+        this.panelArbre.add(lblTitreLien);
+
+        java.util.List<String> liensClasse = new java.util.ArrayList<String>();
+        int tailleMaxSource = 1;
+
+        for (int cpt = 0; cpt < ctrl.getNbLien(); cpt++)
+        {
+            String source = ctrl.getNomSourceLien(cpt);
+            String cible  = ctrl.getNomCibleLien(cpt);
+
+            if (source.equals(nomClasse) || cible.equals(nomClasse))
+            {
+                liensClasse.add(source + ";" + cible);
+                if (source.length() > tailleMaxSource)
+                    tailleMaxSource = source.length();
+            }
+        }
+
+        for (int cpt = 0; cpt < liensClasse.size(); cpt++)
+        {
+            String[] parties = liensClasse.get(cpt).split(";");
+            String   branche = (cpt == liensClasse.size() - 1) ? "        └── " : "        ├── ";
+            String   texte   = branche + String.format("%-" + tailleMaxSource + "s", parties[0]) + " -- " + parties[1];
+
+            JLabel lblLien = new JLabel(texte);
+            this.configurerLabelLigne(lblLien, selectionnee);
+            this.panelArbre.add(lblLien);
+        }
+    }
+
+
+    private void configurerLabelLigne(JLabel lbl)
+    {
+        this.configurerLabelLigne(lbl, false);
     }
 
     private void configurerLabelLigne(JLabel lbl, boolean selectionnee)
@@ -270,7 +315,16 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         Controleur.Controleur ctrl = this.frameMere.getControleur();
         for (int indiceClasse = 0; indiceClasse < ctrl.getNbClasse(); indiceClasse++)
         {
-            int indiceFin = indiceDebut + 3 + ctrl.getNbAttribut(indiceClasse) + ctrl.getNbMethode(indiceClasse);
+            String nomClasse = ctrl.getNomClasse(indiceClasse);
+            int nbLiensClasse = 0;
+
+            for (int cpt = 0; cpt < ctrl.getNbLien(); cpt++)
+            {
+                if (ctrl.getNomSourceLien(cpt).equals(nomClasse) || ctrl.getNomCibleLien(cpt).equals(nomClasse))
+                    nbLiensClasse++;
+            }
+            
+            int indiceFin = indiceDebut + 4 + ctrl.getNbAttribut(indiceClasse) + ctrl.getNbMethode(indiceClasse) + nbLiensClasse;
 
             if (indiceClique >= indiceDebut && indiceClique < indiceFin)
             {

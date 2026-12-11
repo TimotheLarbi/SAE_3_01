@@ -12,20 +12,24 @@ public class Diagramme
 {
     private static final int ECART_MIN = 20;
     private static final int ECART_PLACEMENT = 40;
+    private static final int MARGE_PLACEMENT = 40;
+    private static final int ESPACE_GRILLE   = 60;
 
     private String                nom;
     private List<Classe>          ensClasse;
+    private List<Classe>          classesAPlacer;
     private List<Lien>            ensLiens;
     private List<Chemin>          ensChemins;
     private PropertyChangeSupport pcs;
 
     public Diagramme(String nom)
     {
-        this.nom        = nom;
-        this.ensClasse  = new ArrayList<Classe>();
-        this.ensLiens   = new ArrayList<Lien>();
-        this.ensChemins = new ArrayList<Chemin>();
-        this.pcs        = new PropertyChangeSupport(this);
+        this.nom            = nom;
+        this.ensClasse      = new ArrayList<Classe>();
+        this.ensLiens       = new ArrayList<Lien>();
+        this.ensChemins     = new ArrayList<Chemin>();
+        this.classesAPlacer = new ArrayList<Classe>();
+        this.pcs            = new PropertyChangeSupport(this);
     }
 
     public String       getNom()           { return this.nom;             }
@@ -87,19 +91,15 @@ public class Diagramme
             }
         }
     }
-    public boolean supprimerLien(Lien l)
-	{
-		if (l == null)
-			return false;
 
-		boolean supprime = this.ensLiens.remove(l);
-		if (supprime)
-		{
-			this.recalculerChemins();
-			this.notifierChangement();
-		}
-		return supprime;
-	}
+    public boolean supprimerLien(Lien lien)
+    {
+        if(lien == null || !this.ensLiens.remove(lien)) return false;
+
+        this.notifierChangement();
+
+        return true;
+    }
 
     public boolean deplacerClass(Classe classe, int x, int y)
     {
@@ -210,8 +210,74 @@ public class Diagramme
         return true;
     }
 
+    public void marquerAPlacer(Classe classe)
+    {
+        this.classesAPlacer.add(classe);
+    }
+
+    private void positionnerClassesSansCoordonnees()
+    {
+        if(this.classesAPlacer.isEmpty()) return;
+
+        double aire       = 0;
+        int    largeurMax = 0;
+
+        for(Classe classe : this.classesAPlacer)
+        {
+            if(classe.getLargeur() <= 0) return;
+
+            aire      += (classe.getLargeur() + ESPACE_GRILLE) * (classe.getHauteur() + ESPACE_GRILLE);
+            largeurMax = Math.max(largeurMax, classe.getLargeur());
+        }
+
+        int largeurLigne = Math.max(largeurMax, (int) (Math.sqrt(aire) * 1.5));
+        int xDepart      = MARGE_PLACEMENT;
+        int yDepart      = MARGE_PLACEMENT;
+        boolean premiere = true;
+
+        for(Classe classe : this.ensClasse)
+        {
+            if(this.classesAPlacer.contains(classe)) continue;
+
+            if(premiere)
+            {
+                xDepart  = classe.getX();
+                yDepart  = classe.getY() + classe.getHauteur() + ESPACE_GRILLE;
+                premiere = false;
+            }
+            else
+            {
+                xDepart = Math.min(xDepart, classe.getX());
+                yDepart = Math.max(yDepart, classe.getY() + classe.getHauteur() + ESPACE_GRILLE);
+            }
+        }
+
+        int x            = xDepart;
+        int y            = yDepart;
+        int hauteurLigne = 0;
+
+        for(Classe classe : this.classesAPlacer)
+        {
+            if(x > xDepart && x + classe.getLargeur() > xDepart + largeurLigne)
+            {
+                x            = xDepart;
+                y           += hauteurLigne + ESPACE_GRILLE;
+                hauteurLigne = 0;
+            }
+
+            classe.setX(x);
+            classe.setY(y);
+
+            x           += classe.getLargeur() + ESPACE_GRILLE;
+            hauteurLigne = Math.max(hauteurLigne, classe.getHauteur());
+        }
+
+        this.classesAPlacer.clear();
+    }
+
     public void recalculerChemins()
     {
+        this.positionnerClassesSansCoordonnees();
         this.ecarterClasses();
         
         List<Chemin> nouveauxChemins = new ArrayList<Chemin>();

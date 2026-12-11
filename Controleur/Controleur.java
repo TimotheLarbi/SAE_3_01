@@ -13,6 +13,8 @@ import IHM.*;
 
 public class Controleur 
 {
+	public static final int STYLE_SOULIGNE = 1;
+
 	private Frame      frame;
     private Diagramme  diagramme;
 	private LecteurXML lecteur;
@@ -71,6 +73,9 @@ public class Controleur
 	public int                getIndiceAssociationLien(int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().classeAssociation()); }
 	public String[]           getTypesLien            ()           { return this.nomsEnum(EnumTypeLien.values());                                                                            }
 	public String[]           getSensPossibles        ()           { return this.nomsEnum(EnumSens.values());                                                                                }
+	public int    			  getNbLien       ()           { return this.diagramme.getEnsLiens().size();                                }
+	public String             getNomSourceLien(int indice) { return this.diagramme.getEnsLiens().get(indice).source().getNom();         }
+	public String             getNomCibleLien (int indice) { return this.diagramme.getEnsLiens().get(indice).cible().getNom();          }
 	public String             getStereotypeClasse     (int indice)
 	{
 		String stereotype = this.diagramme.getClasse(indice).getStereotype();
@@ -91,7 +96,14 @@ public class Controleur
 			Attribut attribut = classe.getAttribut(cpt);
 
 			if(classe.getAfficherAttributs() && attribut.getEstVisible())
-				lignes.add(this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut());
+			{
+				String ligne = this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut();
+
+				if(attribut.getEstFinal())
+					ligne += " {gelé}";
+
+				lignes.add(ligne);
+			}
 			else
 				incomplet = true;
 		}
@@ -128,8 +140,11 @@ public class Controleur
 
 				String retour = methode.getRetourMethode();
 
-				if(retour != null && !retour.isEmpty() && !retour.equals("void"))
+				if(retour != null && !retour.isEmpty() && !retour.equals("void") && !methode.getNomString().equals(classe.getNom()))
 					ligne += " : " + retour;
+
+				if(methode.getEstAbstraite())
+					ligne += " {abstract}";
 
 				lignes.add(ligne);
 			}
@@ -142,6 +157,7 @@ public class Controleur
 
 		return lignes;
 	}
+
 	public List<List<String>> getArbre            ()
 	{
 		List<List<String>> arbre = new ArrayList<>();
@@ -161,6 +177,61 @@ public class Controleur
 		}
 		return arbre;
 	}
+
+	public List<Integer> getStylesAttributs(int indice)
+	{
+		Classe        classe    = this.diagramme.getClasse(indice);
+		List<Integer> styles    = new ArrayList<Integer>();
+		boolean       incomplet = false;
+
+		for(int cpt = 0; cpt < classe.getNbAttribut(); cpt++)
+		{
+			Attribut attribut = classe.getAttribut(cpt);
+
+			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+			{
+				if(attribut.getEstStatique())
+					styles.add(STYLE_SOULIGNE);
+				else
+					styles.add(0);
+			}
+			else
+				incomplet = true;
+		}
+
+		if(incomplet)
+			styles.add(0);
+
+		return styles;
+	}
+
+	public List<Integer> getStylesMethodes(int indice)
+	{
+		Classe        classe    = this.diagramme.getClasse(indice);
+		List<Integer> styles    = new ArrayList<Integer>();
+		boolean       incomplet = false;
+
+		for(int cpt = 0; cpt < classe.getNbMethode(); cpt++)
+		{
+			Methode methode = classe.getMethode(cpt);
+
+			if(classe.getAfficherMethodes() && methode.estVisible())
+			{
+				if(methode.getEstStatique())
+					styles.add(STYLE_SOULIGNE);
+				else
+					styles.add(0);
+			}
+			else
+				incomplet = true;
+		}
+
+		if(incomplet)
+			styles.add(0);
+
+		return styles;
+	}
+
 	public int                getNbChemin         ()           { return this.diagramme.getEnsChemins().size();         }
 	public int[][]            getPointsChemin     (int indice)
 	{
@@ -195,8 +266,19 @@ public class Controleur
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
+	{
+		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
+		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + indiceClasse + ";" + indiceMethode + ";" + visible);
+	}
+	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
+	{
+		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		
+	}
+	public void setVisibiliteMethodeSansEmpiler(int indiceClasse, int indiceMethode, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
 	}
@@ -232,6 +314,12 @@ public class Controleur
 		{
 			this.recalculerChemins();
 			this.frame.getPanelParametrage().majArbre();
+
+			if (this.classeSelectionnee != null)
+				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+			else if (this.indiceLienSelectionne != -1)
+				this.frame.afficherModificationLien(this.indiceLienSelectionne);
+
 			this.frame.repaint();
 		}
 	}
@@ -245,7 +333,8 @@ public class Controleur
 		{
 			this.diagramme      = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
-      this.pile.vider();
+      		this.pile.vider();
+			this.recalculerChemins();
 			this.setClasseSelectionnee(null);
 			this.frame.getPanelParametrage().majArbre();
 		}
@@ -284,9 +373,27 @@ public class Controleur
 
 	public void appliquerAjout()
 	{
-		this.ajouterClasse("null", "Nouvelle Classe", null, false, 0, 0, true, true);
+		int    numero = 1;
+		String nom    = "NouvelleClasse1";
+
+		while(this.nomOuIdExiste(nom))
+		{
+			numero++;
+			nom = "NouvelleClasse" + numero;
+		}
+
+		this.ajouterClasse(nom, nom, null, false, 0, 0, true, true);
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
+	}
+
+	private boolean nomOuIdExiste(String texte)
+	{
+		for(Classe c : this.diagramme.getEnsClasse())
+			if(c.getNom().equals(texte) || c.getId().equals(texte))
+				return true;
+
+		return false;
 	}
 
 	public void appliquerAnnulation()
@@ -308,7 +415,7 @@ public class Controleur
 
 	public void ajouterClasse(Classe c)
 	{
-		this.diagramme.ajouterClasse(c);
+		if(!this.diagramme.ajouterClasse(c)) return;
 		this.pile.empiler("AJOUT_CLASSE", c);
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
@@ -382,9 +489,10 @@ public class Controleur
 
 	public void ajouterLien ( Lien l )
 	{
-		this.diagramme.ajouterLien(l) ;
+		if(!this.diagramme.ajouterLien(l)) return;
 		this.pile.empiler("AJOUT_LIEN;" , l);
 		this.recalculerChemins();
+		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
 	}
 	public void ajouterLienEntreClasses(int indiceSource, int indiceCible)
@@ -394,8 +502,8 @@ public class Controleur
 			this.diagramme.getClasse(indiceSource),
 			this.diagramme.getClasse(indiceCible),
 			EnumSens.AUCUN,
-			"0..0",
-			"0..0",
+			"1",
+			"1",
 			null,
 			null,
 			null
@@ -405,15 +513,14 @@ public class Controleur
 	 *    Supprimer     *
 	 *------------------*/
 
-	public void ajouterClasseSansEmpiler   (Classe c)              { this.diagramme.ajouterClasse(c);                             }
-	public void ajouterMethodeSansEmpiler  (Classe c, Methode m)   { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);  }
-	public void ajouterAttributSansEmpiler (Classe c, Attribut a)  { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a); }
-	public void ajouterLienSansEmpiler     (Lien l )               { this.diagramme.ajouterLien(l)	                             ;}
-
-	public void supprimerClasseSansEmpiler   (Classe c)            { this.diagramme.supprimerClasse(c);                             }
-	public void supprimerMethodeSansEmpiler  (Classe c, Methode m) { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);  }
-	public void supprimerAttributSansEmpiler (Classe c, Attribut a){ this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a); }
-	public void supprimerLienSansEmpiler     (Lien l )             { this.diagramme.supprimerLien( l )                                ;}
+	public void ajouterClasseSansEmpiler     (Classe c)             { this.diagramme.ajouterClasse(c);                                   }
+	public void ajouterMethodeSansEmpiler    (Classe c, Methode m)  { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);        }
+	public void ajouterAttributSansEmpiler   (Classe c, Attribut a) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a);       }
+	public void ajouterLienSansEmpiler       (Lien l)               { this.diagramme.ajouterLien(l); this.diagramme.recalculerChemins(); }
+	public void supprimerClasseSansEmpiler   (Classe c)             { this.diagramme.supprimerClasse(c);                                 }
+	public void supprimerMethodeSansEmpiler  (Classe c, Methode m)  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);      }
+	public void supprimerAttributSansEmpiler (Classe c, Attribut a) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);     }
+	public void supprimerLienSansEmpiler     (Lien l )              { this.diagramme.supprimerLien( l );                                 }
 
 
 	public void supprimerClasse(Classe c)
@@ -482,6 +589,12 @@ public class Controleur
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
 	}
+
+	public void supprimerLien(int indice)
+	{
+		this.supprmierLien(this.diagramme.getEnsChemins().get(indice).getLien());
+	}
+
 	public void deplacerClasse(Classe c, int x, int y)
 	{
 		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
@@ -606,6 +719,7 @@ public class Controleur
 	{
 		Classe   classe   = this.diagramme.getClasse(indiceClasse);
 		Attribut attribut = classe.getAttribut(indiceAttribut);
+		String   ancienNom = attribut.getNomAttribut();
 		String   texte    = TexteChange.trim();
 
 		if(texte.equals(attribut.getNomAttribut()))
@@ -622,6 +736,7 @@ public class Controleur
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_NOM_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + ancienNom);
 		classe.modifierAttribut(attribut, texte);
 
 		return null;
@@ -696,6 +811,7 @@ public class Controleur
 	{
 		Classe  classe  = this.diagramme.getClasse(indiceClasse);
 		Methode methode = classe.getMethode(indiceMethode);
+		String  ancienNom = methode.getNomString();
 		String  texte   = TexteChange.trim();
 
 		if(texte.equals(methode.getNomString()))
@@ -706,6 +822,7 @@ public class Controleur
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler("MODIFIER_METHODE;MODIF_NOM_METHODE;" + indiceClasse + ";" + indiceMethode + ";" + ancienNom);
 		classe.modifierMethode(methode, texte);
 
 		return null;

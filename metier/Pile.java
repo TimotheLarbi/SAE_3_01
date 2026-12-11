@@ -187,11 +187,44 @@ public class Pile
 				if (c != null)
 					this.ctrl.deplacerClasseSansEmpiler(c, Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
 			}
+
+
 			case "MODIFIER_CLASSE" ->
 			{
-				String ancienNom = parts.length > 2 ? parts[2] : "";
-				this.ctrl.modifierClasseSansEmpiler(Integer.parseInt(parts[1]), ancienNom);
+	
+				this.ctrl.modifierClasseSansEmpiler(  Integer.parseInt(parts[1]) , parts[2]);
+				
 			}
+			case "MODIFIER_ATTRIBUT" ->
+			{
+				if ( parts[1].equals( "MODIF_NOM_ATTRIBUT" ) )
+					this.ctrl.modifierAttributSansEmpiler(  Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , parts[4]);
+
+				if ( parts[1] .equals( "MODIF_VISU_ATTRIBUT" ) )
+				{
+					if ( parts[4].equals("true") )
+						this.ctrl.setVisibiliteAttributSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , false ) ;
+					else 
+						this.ctrl.setVisibiliteAttributSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , true ) ;
+				}
+			}
+			case "MODIFIER_METHODE" ->
+			{
+				if ( parts[1] .equals( "MODIF_NOM_METHODE" ) )
+					this.ctrl.modifierMethodeSansEmpiler(  Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , parts[4]);
+				
+				if ( parts[1] .equals ( "MODIF_VISU_METH" ) )
+				{
+					if ( parts[4].equals("true") )
+						this.ctrl.setVisibiliteMethodeSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , false ) ;
+					else 
+						this.ctrl.setVisibiliteMethodeSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , true ) ;
+				}
+			}
+
+
+
+
 			case "AJOUT_LIEN" ->
 			{
 				Lien l = this.depilerLien();
