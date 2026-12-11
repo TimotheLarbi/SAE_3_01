@@ -495,20 +495,18 @@ public class PanelModification extends JPanel  implements ActionListener
 		if(this.chargement) return;
 
 		String erreur = this.ctrl.modifierLien(this.indiceLien,
-											   this.cmbType.getSelectedIndex(),
-											   this.cmbSens.getSelectedIndex(),
-											   this.txtMultSource.getText(),
-											   this.txtMultCible .getText(),
-											   this.txtRoleSource.getText(),
-											   this.txtRoleCible .getText(),
-											   this.cmbAssociation.getSelectedIndex() - 1);
+		                                         this.cmbType.getSelectedIndex(),
+		                                         this.cmbSens.getSelectedIndex(),
+		                                         this.txtMultSource.getText(),
+		                                         this.txtMultCible .getText(),
+		                                         this.txtRoleSource.getText(),
+		                                         this.txtRoleCible .getText(),
+		                                         this.cmbAssociation.getSelectedIndex() - 1);
 
 		if(erreur != null)
-		{
 			JOptionPane.showMessageDialog(this, erreur, "Modification impossible", JOptionPane.ERROR_MESSAGE);
-			this.afficherValeurs();
-		}
 
+		this.afficherValeurs();
 		this.frameMere.actualiserPanelGraphique();
 	}
 

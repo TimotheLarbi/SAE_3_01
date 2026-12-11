@@ -7,6 +7,9 @@ import javax.swing.JSplitPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+import java.io.File;
+import java.io.IOException;
+
 public class PanelGraphique extends JPanel
 {
 	private Frame             frameMere;
@@ -137,9 +140,9 @@ public class PanelGraphique extends JPanel
 		this.splitModification.setDividerLocation(this.splitModification.getWidth() - largeur - this.splitModification.getDividerSize());
 	}
   
-  public void exporterPDF(String chemin)
+  	public void exporterPDF(File fichier) throws IOException
 	{
-		this.panelDiagramme.exporterPDF(chemin);
+		this.panelDiagramme.exporterPDF(fichier);
 	}
 
 	public PanelDiagramme    getPanelDiagramme   () { return this.panelDiagramme;    }

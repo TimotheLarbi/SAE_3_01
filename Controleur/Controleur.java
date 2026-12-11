@@ -181,9 +181,9 @@ public class Controleur
 	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
 	public void setVisibiliteAttribut(Attribut attribut, boolean visibe)      { attribut.setEstVisible(visibe);                                   }
-	public void setMode              (boolean deplacement, boolean selection)
+	public void setMode              (boolean deplacement, boolean selection, boolean lien)
 	{
-		this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection);
+		this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection, lien);
 	}
 	public void setClasseSelectionnee(Classe classe)
 	{
@@ -242,6 +242,9 @@ public class Controleur
 		this.fichierCourant = fichier;
 	}
 
+	/*------------------*
+	 * Boutons d'actions
+	 *-----------------*/
 	public void appliquerSuppression()
 	{
 		if(this.classeSelectionnee != null)
@@ -256,6 +259,13 @@ public class Controleur
 	public void appliquerAjout()
 	{
 		this.ajouterClasse("null", "Nouvelle Classe", null, false, 0, 0, true, true);
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
+
+	public void appliquerAnnulation()
+	{
+		this.depiler();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
 	}
@@ -432,7 +442,7 @@ public class Controleur
 			association = this.diagramme.getClasse(indiceAssociation);
 
 		Lien nouveau = new Lien(EnumTypeLien.values()[indiceType], ancien.source(), ancien.cible(), EnumSens.values()[indiceSens],
-		                        this.nullSiVide(multSource), this.nullSiVide(multCible), this.nullSiVide(roleSource), this.nullSiVide(roleCible), association);
+		                        this.nullSiVide(Verification.normaliserMultiplicite(multSource)), this.nullSiVide(Verification.normaliserMultiplicite(multCible)), this.nullSiVide(roleSource), this.nullSiVide(roleCible), association);
 
 		if(nouveau.equals(ancien))
 			return null;

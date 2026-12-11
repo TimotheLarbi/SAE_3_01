@@ -53,6 +53,13 @@ public class LecteurXML
 			}
 		}
 
+				List<String> erreurs = Verification.verifierDiagramme(diagramme);
+
+		if (!erreurs.isEmpty())
+		{
+			throw new JDOMException(Verification.resumerErreurs(erreurs));
+		}
+
 		return diagramme;
 	}
 
@@ -112,7 +119,7 @@ public class LecteurXML
 						Boolean.parseBoolean(element.getAttributeValue("abstraite")));
 	}
 
-	private Lien lireLien(Element element, Diagramme diagramme)
+	private Lien lireLien(Element element, Diagramme diagramme) throws JDOMException
 	{
 		EnumTypeLien type = EnumTypeLien.valueOf(element.getAttributeValue("type").toUpperCase());
 		EnumSens     sens = EnumSens    .valueOf(element.getAttributeValue("sens").toUpperCase());
@@ -124,14 +131,19 @@ public class LecteurXML
 		if (idAssociation != null)
 		{
 			association = diagramme.getClasseParId(idAssociation);
+
+			if (association == null)
+			{
+				throw new JDOMException("Lien " + element.getAttributeValue("source") + " -> " + element.getAttributeValue("cible") + " : la classe-association \"" + idAssociation + "\" n'existe pas.");
+			}
 		}
 
 		return new Lien(type,
 						diagramme.getClasseParId(element.getAttributeValue("source")),
 						diagramme.getClasseParId(element.getAttributeValue("cible")),
 						sens,
-						element.getAttributeValue("multSource"),
-						element.getAttributeValue("multCible"),
+						Verification.normaliserMultiplicite(element.getAttributeValue("multSource")),
+						Verification.normaliserMultiplicite(element.getAttributeValue("multCible")),
 						element.getAttributeValue("roleSource"),
 						element.getAttributeValue("roleCible"),
 						association);

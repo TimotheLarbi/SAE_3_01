@@ -1,6 +1,8 @@
 package IHM;
-//TODO enlever void du diagramme
 import Controleur.Controleur;
+import metier.EnumSens;
+import metier.EnumTypeLien;
+import metier.Lien;
 
 import java.awt.Color;
 import java.awt.FontMetrics;
@@ -15,9 +17,17 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelListener;
 import java.awt.event.MouseWheelEvent;
+import java.awt.Rectangle;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.pdf.PdfWriter;
 
 import javax.swing.JPanel;
 
@@ -28,6 +38,10 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
     private static final int    MARGE_HAUT   =  2;
 	private static final int    LONG_POINTE  = 12;
 	private static final double ANGLE_POINTE = Math.PI / 6;
+	private static final int    MARGE_EXPORT      = 20;
+	private static final double TAILLE_MAX_EXPORT = 14400;
+	private static final float  EPAISSEUR_SELECTION = 3;
+	private static final int    MARGE_MULTIPLICITE  = 4;
 
 	private Frame      frameMere;
     private Controleur ctrl;
@@ -39,6 +53,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private boolean    deplacementEnCours;
 	private boolean    modeDeplacement;
 	private boolean    modeSelectMulti;
+	private boolean	   modeLien;
+	private int		   classeSelect;
+	private int[]      indicesClasses;
 	private int        indiceDeplace;
 	private int        ecartX;
 	private int        ecartY;
@@ -55,11 +72,13 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         this.addMouseMotionListener(this);
 		this.modeDeplacement = true;
 		this.modeSelectMulti = false;
-		this.indiceDeplace = -1;
+		this.modeLien        = false;
+		this.indiceDeplace   = -1;
+		this.classeSelect    = 0;
 		this.addMouseWheelListener(this);
 	}
 
-        public void mousePressed(MouseEvent e)
+    public void mousePressed(MouseEvent e)
     {
         if(e.getButton() != MouseEvent.BUTTON1) return;
 
@@ -70,6 +89,43 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		int ySouris = (int) Math.round((e.getY() - this.decalageY) / this.zoom);
 		int indiceClasse = this.classeSous(xSouris, ySouris);
 
+		if (!this.modeDeplacement && this.modeLien)
+		{
+			if (this.classeSelect == 0)
+			{
+				this.indicesClasses = new int[2];
+				if (this.classeSous(xSouris, ySouris) != -1)
+				{
+					this.indicesClasses[0] = this.classeSous(xSouris, ySouris);
+				}
+
+				this.classeSelect++;
+
+				return;
+			}
+			if (this.classeSelect == 1)
+			{
+				if (this.classeSous(xSouris, ySouris) != -1)
+				{
+					this.indicesClasses[1] = this.classeSous(xSouris, ySouris);
+				}
+
+				this.ctrl.ajouterLien(new Lien(EnumTypeLien.values()[0], this.ctrl.getDiagramme().getClasse(this.indicesClasses[0]),
+																		 this.ctrl.getDiagramme().getClasse(this.indicesClasses[1]),
+																		 EnumSens.values()[0],
+																		 "0..0",
+																		 "0..0",
+																		 null,
+																		 null,
+																		 null));
+
+				this.classeSelect = 0;
+				this.repaint();
+				return;
+			}
+		}
+
+
 		this.ctrl.setClasseSelectionnee(
 			indiceClasse == -1 ? null : this.ctrl.getDiagramme().getClasse(indiceClasse)
 		);
@@ -78,6 +134,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		if(indiceClasse == -1)
 			this.ctrl.setLienSelectionne(this.lienSous(xSouris, ySouris));
 
+
+		
         if(this.modeDeplacement && indiceClasse != -1)
         {
 			this.indiceDeplace = indiceClasse;
@@ -240,13 +298,37 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         g2.translate(this.decalageX, this.decalageY);
         g2.scale(this.zoom, this.zoom);
 
-        for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+        this.dessinerDiagramme(g2);
+		this.dessinerSelection(g2);
+
+        g2.dispose();
+    }
+
+	private void dessinerDiagramme(Graphics2D g2)
+	{
+		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
             this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
+	}
 
-        g2.dispose();
+	private void dessinerSelection(Graphics2D g2)
+    {
+        Stroke plein = g2.getStroke();
+        int    lien  = this.ctrl.getIndiceLienSelectionne();
+
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
+
+        for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+            if(this.ctrl.getDiagramme().getClasse(cpt) == this.ctrl.getClasseSelectionnee())
+                g2.drawRect(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt), this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
+
+        if(lien >= 0 && lien < this.ctrl.getNbChemin())
+            this.dessinerChemin(g2, lien);
+
+        g2.setStroke(plein);
     }
 
     private void dessinerClasse(Graphics2D g2, int indice)
@@ -295,10 +377,11 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
 
-	public void setMode(boolean modeDeplacement, boolean modeSelectMulti)
+	public void setMode(boolean modeDeplacement, boolean modeSelectMulti, boolean modeLien)
 	{
         this.modeDeplacement = modeDeplacement;
 		this.modeSelectMulti = modeSelectMulti;
+		this.modeLien        = modeLien;
 
 		if(!modeDeplacement)
 		{
@@ -330,7 +413,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		g2.setColor(Color.BLACK);
 
 		if(type.equals("IMPLEMENTATION"))
-			g2.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[] {6, 4}, 0));
+			g2.setStroke(new BasicStroke(((BasicStroke) plein).getLineWidth(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[] {6, 4}, 0));
 
 		for(int cpt = 0; cpt < fin; cpt++)
 			g2.drawLine(points[cpt][0], points[cpt][1], points[cpt+1][0], points[cpt+1][1]);
@@ -347,6 +430,62 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			if(sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"))
 				this.dessinerFleche(g2, points[1], points[0]);
 		}
+
+		boolean pointeSource = type.equals("ASSOCIATION") && (sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"));
+		boolean pointeCible  = !type.equals("ASSOCIATION") || sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
+
+		int[] apresSource = points[Math.min(2, fin)];
+		int[] apresCible  = points[Math.max(fin - 2, 0)];
+
+		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , apresSource, pointeSource);
+		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], apresCible , pointeCible );
+	}
+
+	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, int[] apres, boolean pointe)
+	{
+		if(texte.isEmpty()) return;
+
+		FontMetrics fm    = g2.getFontMetrics();
+		int         ecart = MARGE_MULTIPLICITE;
+		int         dx    = suivant[0] - bout[0];
+		int         dy    = suivant[1] - bout[1];
+		int         x     = bout[0];
+		int         y     = bout[1];
+
+		if(pointe)
+			ecart += LONG_POINTE;
+
+		if(Math.abs(dx) >= Math.abs(dy))
+		{
+			boolean dessous = Math.abs(dx) < ecart + fm.stringWidth(texte) && apres[1] < suivant[1];
+
+			if(dx >= 0)
+				x += ecart;
+			else
+				x -= ecart + fm.stringWidth(texte);
+
+			if(dessous)
+				y += MARGE_MULTIPLICITE + fm.getAscent();
+			else
+				y -= MARGE_MULTIPLICITE;
+		}
+		else
+		{
+			boolean gauche = Math.abs(dy) < ecart + fm.getAscent() && apres[0] > suivant[0];
+
+			if(gauche)
+				x -= MARGE_MULTIPLICITE + fm.stringWidth(texte);
+			else
+				x += MARGE_MULTIPLICITE;
+
+			if(dy > 0)
+				y += ecart + fm.getAscent();
+			else
+				y -= ecart;
+		}
+
+		g2.setColor(Color.BLACK);
+		g2.drawString(texte, x, y);
 	}
 
 	private int[][] calculerPointe(int[] depart, int[] arrivee)
@@ -364,6 +503,33 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		ys[2] = (int) (arrivee[1] - LONG_POINTE * Math.sin(angle + ANGLE_POINTE));
 
 		return new int[][] {xs, ys};
+	}
+
+	private Rectangle calculerZone()
+	{
+		Rectangle zone = null;
+
+		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+        {
+            Rectangle classe = new Rectangle(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt),
+                                             this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
+
+            if(zone == null)
+                zone = classe;
+            else
+                zone.add(classe);
+        }
+
+        if(zone == null)
+            return null;
+
+        for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+            for(int[] point : this.ctrl.getPointsChemin(cpt))
+                zone.add(point[0], point[1]);
+
+        zone.grow(MARGE_EXPORT, MARGE_EXPORT);
+
+        return zone;
 	}
 
 	private void dessinerTriangle(Graphics2D g2, int[] depart, int[] arrivee)
@@ -483,9 +649,39 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		return affichees;
 	}
 
-	public void exporterPDF(String chemin)
+	public void exporterPDF(File fichier) throws IOException
 	{
-		
+		Rectangle zone = this.calculerZone();
+
+		if(zone == null) throw new IOException("Le diagramme est vide");
+
+		double echelle = Math.min(1.0, TAILLE_MAX_EXPORT / Math.max(zone.width, zone.height));
+		float  largeur = (float) (zone.width * echelle);
+		float  hauteur = (float) (zone.height * echelle);
+
+		Document document = new Document(new com.lowagie.text.Rectangle(largeur, hauteur),0 ,0, 0, 0);
+
+		try(FileOutputStream sortie = new FileOutputStream(fichier))
+		{
+			PdfWriter writer = PdfWriter.getInstance(document, sortie);
+
+			document.open();
+
+			Graphics2D g2 = writer.getDirectContent().createGraphicsShapes(largeur, hauteur);
+
+			g2.scale(echelle, echelle);
+			g2.translate(-zone.x, -zone.y);
+			g2.setFont(this.getFont());
+
+			this.dessinerDiagramme(g2);
+
+			g2.dispose();
+			document.close();
+		}
+		catch(DocumentException e)
+		{
+			throw new IOException(e.getMessage());
+		}
 	}
 
 }
