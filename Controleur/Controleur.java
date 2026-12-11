@@ -124,7 +124,7 @@ public class Controleur
 
 				String retour = methode.getRetourMethode();
 
-				if(retour != null && !retour.isEmpty() && !methode.getNomString().equals(classe.getNom()))
+				if(retour != null && !retour.isEmpty() && !retour.equals("void") && !methode.getNomString().equals(classe.getNom()))
 					ligne += " : " + retour;
 
 				if(methode.getEstAbstraite())
@@ -141,7 +141,7 @@ public class Controleur
 
 		return lignes;
 	}
-	
+
 	public List<List<String>> getArbre            ()
 	{
 		List<List<String>> arbre = new ArrayList<>();

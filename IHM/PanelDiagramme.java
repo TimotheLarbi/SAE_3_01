@@ -553,28 +553,80 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
     private void dessinerLignes(Graphics2D g2, List<String> lignes, List<Integer> styles, int x, int yCompartiment, FontMetrics fm)
 	{
-		int y = yCompartiment + MARGE_HAUT + fm.getAscent();
+		int y      = yCompartiment + MARGE_HAUT + fm.getAscent();
+		int gauche = this.largeurGauche(lignes, fm);
 
 		for(int cpt = 0; cpt < lignes.size(); cpt++)
 		{
-			g2.drawString(lignes.get(cpt), x, y);
+			String ligne = lignes.get(cpt);
+			int    pos   = this.positionDeuxPoints(ligne);
+			int    fin   = x + fm.stringWidth(ligne);
+
+			if(pos == -1)
+				g2.drawString(ligne, x, y);
+			else
+			{
+				String droite = ligne.substring(pos + 1);
+
+				g2.drawString(ligne.substring(0, pos), x, y);
+				g2.drawString(droite, x + gauche + fm.stringWidth(" "), y);
+
+				fin = x + gauche + fm.stringWidth(" ") + fm.stringWidth(droite);
+			}
 
 			if(styles.get(cpt) == Controleur.STYLE_SOULIGNE)
-				g2.drawLine(x, y + 2, x + fm.stringWidth(lignes.get(cpt)), y + 2);
+				g2.drawLine(x, y + 2, fin, y + 2);
 
 			y += fm.getHeight();
 		}
+	}
+
+	private int positionDeuxPoints(String ligne)
+	{
+		int debut = Math.max(ligne.lastIndexOf(')'), 0);
+
+		return ligne.indexOf(" : ", debut);
+	}
+
+	private int largeurGauche(List<String> lignes, FontMetrics fm)
+	{
+		int largeur = 0;
+
+		for(String ligne : lignes)
+		{
+			int pos = this.positionDeuxPoints(ligne);
+
+			if(pos != -1)
+				largeur = Math.max(largeur, fm.stringWidth(ligne.substring(0, pos)));
+		}
+
+		return largeur;
+	}
+
+	private int mesurerCompartiment(List<String> lignes, FontMetrics fm)
+	{
+		int gauche  = this.largeurGauche(lignes, fm);
+		int largeur = 0;
+
+		for(String ligne : lignes)
+		{
+			int pos = this.positionDeuxPoints(ligne);
+
+			if(pos == -1)
+				largeur = Math.max(largeur, fm.stringWidth(ligne));
+			else
+				largeur = Math.max(largeur, gauche + fm.stringWidth(" ") + fm.stringWidth(ligne.substring(pos + 1)));
+		}
+
+		return largeur;
 	}
 
     private int mesurerLargeur(int indice, FontMetrics fm)
 	{
 		int largeur = Math.max(fm.stringWidth(this.ctrl.getNomClasse(indice)), fm.stringWidth(this.libelleStereotype(indice)));
 
-		for(String ligne : this.ctrl.getLignesAttributs(indice))
-			largeur = Math.max(largeur, fm.stringWidth(ligne));
-
-		for(String ligne : this.ctrl.getLignesMethodes(indice))
-			largeur = Math.max(largeur, fm.stringWidth(ligne));
+		largeur = Math.max(largeur, this.mesurerCompartiment(this.ctrl.getLignesAttributs(indice), fm));
+		largeur = Math.max(largeur, this.mesurerCompartiment(this.ctrl.getLignesMethodes (indice), fm));
 
 		return Math.max(LARGEUR_MIN, largeur + 2 * MARGE_TEXTE);
 	}
