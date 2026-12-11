@@ -1,10 +1,13 @@
 package IHM;
 
 import Controleur.Controleur;
+import metier.Attribut;
 import metier.Classe;
+import metier.Methode;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Component;
 
@@ -14,16 +17,14 @@ import java.awt.event.*;
 import java.util.Locale;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JLabel;
-import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.BoxLayout;
-import javax.swing.JScrollPane;
-
 
 public class PanelModification extends JPanel  implements ActionListener
 {
@@ -49,7 +50,12 @@ public class PanelModification extends JPanel  implements ActionListener
 	private JTextField        txtMultCible;
 	private JTextField        txtRoleSource;
 	private JTextField        txtRoleCible;
-	private JPanel            formulaire;
+	private JButton           btnAjouterAttribut;
+	private JButton           btnAjouterMethode;
+	private JButton[]         btnVisiAttribut;
+	private JButton[]         btnVisiMethode;
+	private JButton[]         btnSupprimerAttribut;
+	private JButton[]         btnSupprimerMethode;
 
 	public PanelModification(Frame frameMere, int indiceClasse)
 	{
@@ -68,11 +74,23 @@ public class PanelModification extends JPanel  implements ActionListener
 			JPanel sectionAttribut = this.creerSectionEmpilee("Attributs");
 			JPanel sectionMethode  = this.creerSectionEmpilee("Méthodes");
 
+			this.btnAjouterAttribut = new JButton("Ajouter un attribut");
+			this.btnAjouterMethode  = new JButton("Ajouter une méthode");
+			this.btnAjouterAttribut.setAlignmentX(Component.LEFT_ALIGNMENT);
+			this.btnAjouterMethode .setAlignmentX(Component.LEFT_ALIGNMENT);
+			this.btnAjouterAttribut.addActionListener(this);
+			this.btnAjouterMethode .addActionListener(this);
+
 			this.Attributs       = new JTextField[nbAttribut];
 			this.TypesAttributs  = new JTextField[nbAttribut];
 			this.Methodes        = new JTextField[nbMethode];
 			this.RetoursMethodes = new JTextField[nbMethode];
 			this.Parametres      = new JTextField[nbMethode][];
+
+			this.btnVisiAttribut      = new JButton[nbAttribut];
+			this.btnVisiMethode       = new JButton[nbMethode ];
+			this.btnSupprimerAttribut = new JButton[nbAttribut];
+			this.btnSupprimerMethode  = new JButton[nbMethode ];
 
 			this.nomClasse = new JTextField();
 			this.nomClasse.addActionListener(this);
@@ -81,11 +99,22 @@ public class PanelModification extends JPanel  implements ActionListener
 			sectionClasse.add(this.nomClasse);
 
 			if(nbAttribut == 0)
-				sectionAttribut.add(this.creerEtiquette("Aucun attribut"));
+				sectionAttribut.add(this.creerLigneVide("Aucun attribut", this.btnAjouterAttribut));
 
 			for (int cptAttribut = 0 ; cptAttribut < nbAttribut ; cptAttribut++)
 			{
-				JPanel attribut = this.creerSection("Attribut " + (cptAttribut + 1));
+				this.btnSupprimerAttribut[cptAttribut] = new JButton("Supprimer");
+				this.btnSupprimerAttribut[cptAttribut].setToolTipText("Supprimer cet attribut");
+				this.btnSupprimerAttribut[cptAttribut].addActionListener(this);
+
+				this.btnVisiAttribut[cptAttribut] = new JButton();
+				this.actualiserBoutonVisibilite(
+					this.btnVisiAttribut[cptAttribut],
+					this.ctrl.getDiagramme().getClasse(indiceClasse).getAttribut(cptAttribut).getEstVisible(),
+					"cet attribut");
+				this.btnVisiAttribut     [cptAttribut].addActionListener(this);
+
+				JPanel attribut = this.creerSection("Attribut " + (cptAttribut + 1), this.btnSupprimerAttribut[cptAttribut], this.btnVisiAttribut[cptAttribut]);
 
 				this.Attributs     [cptAttribut] = new JTextField();
 				this.TypesAttributs[cptAttribut] = new JTextField();
@@ -100,13 +129,27 @@ public class PanelModification extends JPanel  implements ActionListener
 				sectionAttribut.add(attribut);
 			}
 
+			if(nbAttribut > 0)
+				sectionAttribut.add(this.btnAjouterAttribut);
+
 			if(nbMethode == 0)
-				sectionMethode.add(this.creerEtiquette("Aucune méthode"));
+				sectionMethode.add(this.creerLigneVide("Aucune méthode", this.btnAjouterMethode));
 
 			for (int cptMethode = 0 ; cptMethode < nbMethode ; cptMethode++)
 			{
 				int    nbParametre = this.ctrl.getDiagramme().getClasse(indiceClasse).getMethode(cptMethode).getNbParametre();
-				JPanel methode     = this.creerSection("Méthode " + (cptMethode + 1));
+				this.btnSupprimerMethode[cptMethode] = new JButton("Supprimer");
+				this.btnSupprimerMethode[cptMethode].setToolTipText("Supprimer cette méthode");
+				this.btnSupprimerMethode[cptMethode].addActionListener(this);
+
+				this.btnVisiMethode[cptMethode] = new JButton();
+				this.actualiserBoutonVisibilite(
+					this.btnVisiMethode[cptMethode],
+					this.ctrl.getDiagramme().getClasse(indiceClasse).getMethode(cptMethode).estVisible(),
+					"cette méthode");
+				this.btnVisiMethode     [cptMethode].addActionListener(this);
+
+				JPanel methode     = this.creerSection("Méthode " + (cptMethode + 1), this.btnSupprimerMethode[cptMethode], this.btnVisiMethode[cptMethode]);
 
 				this.Methodes       [cptMethode] = new JTextField();
 				this.RetoursMethodes[cptMethode] = new JTextField();
@@ -131,6 +174,9 @@ public class PanelModification extends JPanel  implements ActionListener
 				sectionMethode.add(methode);
 			}
 
+			if(nbMethode > 0)
+				sectionMethode.add(this.btnAjouterMethode);
+
 			contenu.add(sectionClasse);
 			contenu.add(sectionAttribut);
 			contenu.add(sectionMethode);
@@ -149,23 +195,40 @@ public class PanelModification extends JPanel  implements ActionListener
 
 		for (int cptAttribut = 0 ; cptAttribut < this.Attributs.length ; cptAttribut++)
 		{
-			this.Attributs     [cptAttribut].setText(this.ctrl.getDiagramme().getClasse(indice).getAttribut(cptAttribut).getNomAttribut());
-			this.TypesAttributs[cptAttribut].setText(this.ctrl.getDiagramme().getClasse(indice).getAttribut(cptAttribut).getRetourAttribut());
+			Attribut attribut = this.ctrl.getDiagramme().getClasse(indice).getAttribut(cptAttribut);
+
+			this.Attributs     [cptAttribut].setText(attribut.getNomAttribut());
+			this.TypesAttributs[cptAttribut].setText(attribut.getRetourAttribut());
+			this.actualiserBoutonVisibilite(this.btnVisiAttribut[cptAttribut], attribut.getEstVisible(), "cet attribut");
 		}
 
 		for (int cptMethode = 0 ; cptMethode < this.Methodes.length ; cptMethode++)
 		{
-			String retour = this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode).getRetourMethode();
+			Methode methode = this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode);
+			String retour = methode.getRetourMethode();
 
 			if(retour == null)
 				retour = "";
 
-			this.Methodes       [cptMethode].setText(this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode).getNomString());
+			this.Methodes       [cptMethode].setText(methode.getNomString());
 			this.RetoursMethodes[cptMethode].setText(retour);
+			this.actualiserBoutonVisibilite(this.btnVisiMethode[cptMethode], methode.estVisible(), "cette méthode");
 
 			for (int cptParametre = 0 ; cptParametre < this.Parametres[cptMethode].length ; cptParametre++)
-				this.Parametres[cptMethode][cptParametre].setText(this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode).getParametreMethode()[cptParametre]);
+				this.Parametres[cptMethode][cptParametre].setText(methode.getParametreMethode()[cptParametre]);
 		}
+	}
+
+	private boolean structureModifiee(Classe classe)
+	{
+		if(this.Attributs.length != classe.getNbAttribut() || this.Methodes.length != classe.getNbMethode())
+			return true;
+
+		for(int cptMethode = 0; cptMethode < this.Parametres.length; cptMethode++)
+			if(this.Parametres[cptMethode].length != classe.getMethode(cptMethode).getNbParametre())
+				return true;
+
+		return false;
 	}
 
 	private JPanel preparerContenu()
@@ -177,7 +240,9 @@ public class PanelModification extends JPanel  implements ActionListener
 		haut.add(contenu, BorderLayout.NORTH);
 
 		this.setLayout(new BorderLayout());
-		this.setPreferredSize(new Dimension(340, 200));
+		this.setPreferredSize(new Dimension(340, 300));
+		this.setMinimumSize(new Dimension(300, 300));
+		this.setMaximumSize(new Dimension(500, Integer.MAX_VALUE));
 		this.setBorder(BorderFactory.createTitledBorder("Modifications"));
 		this.add(new JScrollPane(haut), BorderLayout.CENTER);
 
@@ -190,6 +255,23 @@ public class PanelModification extends JPanel  implements ActionListener
 
 		section.setAlignmentX(Component.LEFT_ALIGNMENT);
 		section.setBorder(BorderFactory.createTitledBorder(titre));
+
+		return section;
+	}
+
+	private JPanel creerSection(String titre, JButton boutonSuppr, JButton boutonVisi)
+	{
+		JPanel section = new JPanel(new GridLayout(0, 2, 5, 5));
+		JPanel boutons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
+		JLabel etiquette = new JLabel(titre);
+
+		section.setAlignmentX(Component.LEFT_ALIGNMENT);
+		section.setBorder(BorderFactory.createEtchedBorder());
+		etiquette.setFont(etiquette.getFont().deriveFont(java.awt.Font.BOLD));
+		boutons.add(boutonVisi);
+		boutons.add(boutonSuppr);
+		section.add(etiquette);
+		section.add(boutons);
 
 		return section;
 	}
@@ -212,6 +294,121 @@ public class PanelModification extends JPanel  implements ActionListener
 		etiquette.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		return etiquette;
+	}
+
+	private JPanel creerLigneVide(String texte, JButton bouton)
+	{
+		JPanel ligne = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+
+		ligne.setAlignmentX(Component.LEFT_ALIGNMENT);
+		ligne.add(this.creerEtiquette(texte));
+		ligne.add(bouton);
+
+		return ligne;
+	}
+
+	private void ajouterAttribut()
+	{
+		Classe classe = this.ctrl.getDiagramme().getClasse(this.indiceClasse);
+		String nom = this.nomAttributDisponible(classe);
+
+		this.ctrl.ajouterAttribut(classe, new Attribut("public", "String", nom, false, true, false));
+		this.frameMere.afficherModification(this.indiceClasse);
+		this.frameMere.actualiserPanelGraphique();
+	}
+
+	private void ajouterMethode()
+	{
+		Classe classe = this.ctrl.getDiagramme().getClasse(this.indiceClasse);
+		String nom = this.nomMethodeDisponible(classe);
+
+		this.ctrl.ajouterMethode(classe, new Methode("public", nom, new String[0], "void", 0, true));
+		this.frameMere.afficherModification(this.indiceClasse);
+		this.frameMere.actualiserPanelGraphique();
+	}
+
+	private void supprimerAttribut(int indiceAttribut)
+	{
+		Classe classe = this.ctrl.getDiagramme().getClasse(this.indiceClasse);
+		this.ctrl.supprimerAttribut(classe, classe.getAttribut(indiceAttribut));
+		this.rafraichirPanelClasse();
+	}
+
+	private void supprimerMethode(int indiceMethode)
+	{
+		Classe classe = this.ctrl.getDiagramme().getClasse(this.indiceClasse);
+		this.ctrl.supprimerMethode(classe, classe.getMethode(indiceMethode));
+		this.rafraichirPanelClasse();
+	}
+
+	private void rafraichirPanelClasse()
+	{
+		this.frameMere.afficherModification(this.indiceClasse);
+		this.frameMere.actualiserPanelGraphique();
+	}
+
+	private void actualiserBoutonVisibilite(JButton bouton, boolean visible, String element)
+	{
+		String action = visible ? "Cacher" : "Afficher";
+
+		bouton.setText(action);
+		bouton.setToolTipText(action + " " + element);
+	}
+
+	private void basculerVisibiliteAttribut(int indiceAttribut)
+	{
+		Attribut attribut = this.ctrl.getDiagramme().getClasse(this.indiceClasse).getAttribut(indiceAttribut);
+		attribut.setEstVisible(!attribut.getEstVisible());
+		this.actualiserBoutonVisibilite(this.btnVisiAttribut[indiceAttribut], attribut.getEstVisible(), "cet attribut");
+		this.frameMere.actualiserPanelGraphique();
+	}
+
+	private void basculerVisibiliteMethode(int indiceMethode)
+	{
+		Methode methode = this.ctrl.getDiagramme().getClasse(this.indiceClasse).getMethode(indiceMethode);
+		methode.setEstVisible(!methode.estVisible());
+		this.actualiserBoutonVisibilite(this.btnVisiMethode[indiceMethode], methode.estVisible(), "cette méthode");
+		this.frameMere.actualiserPanelGraphique();
+	}
+
+	private String nomAttributDisponible(Classe classe)
+	{
+		int suffixe = 1;
+
+		while(true)
+		{
+			String nom = suffixe == 1 ? "nouvelAttribut" : "nouvelAttribut" + suffixe;
+			boolean existe = false;
+
+			for(int cpt = 0; cpt < classe.getNbAttribut(); cpt++)
+				if(nom.equals(classe.getAttribut(cpt).getNomAttribut()))
+					existe = true;
+
+			if(!existe)
+				return nom;
+
+			suffixe++;
+		}
+	}
+
+	private String nomMethodeDisponible(Classe classe)
+	{
+		int suffixe = 1;
+
+		while(true)
+		{
+			String nom = suffixe == 1 ? "nouvelleMethode" : "nouvelleMethode" + suffixe;
+			boolean existe = false;
+
+			for(int cpt = 0; cpt < classe.getNbMethode(); cpt++)
+				if(nom.equals(classe.getMethode(cpt).getNomString()))
+					existe = true;
+
+			if(!existe)
+				return nom;
+
+			suffixe++;
+		}
 	}
 
 	public void afficherLien(int indiceLien)
@@ -332,10 +529,52 @@ public class PanelModification extends JPanel  implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
-		if(this.modeLien)
+		if(e.getSource() == this.btnAjouterAttribut)
+		{
+			this.ajouterAttribut();
+			return;
+		}
+
+		else if(e.getSource() == this.btnAjouterMethode)
+		{
+			this.ajouterMethode();
+			return;
+		}
+
+		else if(this.modeLien)
 		{
 			this.modifierLien();
 			return;
+		}
+		else
+		{
+			for(int cpt = 0; cpt < this.btnSupprimerAttribut.length; cpt++)
+			{
+				if(e.getSource() == this.btnSupprimerAttribut[cpt])
+				{
+					this.supprimerAttribut(cpt);
+					return;
+				}
+				else if(e.getSource() == this.btnVisiAttribut[cpt])
+				{
+					this.basculerVisibiliteAttribut(cpt);
+					return;
+				}
+			}
+
+			for(int cpt = 0; cpt < this.btnSupprimerMethode.length; cpt++)
+			{
+				if(e.getSource() == this.btnSupprimerMethode[cpt])
+				{
+					this.supprimerMethode(cpt);
+					return;
+				}
+				else if(e.getSource() == this.btnVisiMethode[cpt])
+				{
+					this.basculerVisibiliteMethode(cpt);
+					return;
+				}
+			}
 		}
 
 		String erreur = null;
@@ -376,5 +615,26 @@ public class PanelModification extends JPanel  implements ActionListener
 		this.frameMere.getPanelParametrage().majArbre();
 	}
 
+	public void actualiser()
+	{
+		if(this.modeLien)
+		{
+			this.afficherValeurs();
+		}
+		else if(this.ctrl != null && this.indiceClasse >= 0 && this.indiceClasse < this.ctrl.getNbClasse())
+		{
+			Classe classe = this.ctrl.getDiagramme().getClasse(this.indiceClasse);
 
+			if(this.structureModifiee(classe))
+			{
+				this.frameMere.afficherModification(this.indiceClasse);
+				return;
+			}
+
+			this.rafraichirClasse();
+		}
+
+		this.revalidate();
+		this.repaint();
+	}
 }

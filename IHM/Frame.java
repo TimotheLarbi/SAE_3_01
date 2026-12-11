@@ -30,7 +30,7 @@ public class Frame extends JFrame
 
 		this.setTitle("FrameUML");
 		this.setExtendedState(this.getExtendedState() | JFrame.MAXIMIZED_BOTH);
-		this.setMinimumSize(new Dimension(600, 300));
+		this.setMinimumSize(new Dimension(1100, 700));
 		this.setLocationRelativeTo(null);
 
 		this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -54,7 +54,6 @@ public class Frame extends JFrame
 
 		this.add(splitParamGraph, BorderLayout.CENTER);
 		this.setVisible(true);
-		this.panelGraphique.initPosSplit();
 	}
 
 	public PanelParametrage getPanelParametrage () { return this.panelParametrage ; }
