@@ -220,7 +220,7 @@ public class Frame extends JFrame
 
 	private void enregistrerSousFichier()
 	{
-		JFileChooser fileChooser = new JFileChooser(".");
+		JFileChooser fileChooser = new JFileChooser(" ./data");
 		fileChooser.setDialogTitle("Enregistrer le diagramme UML");
 		fileChooser.setFileFilter(new FileNameExtensionFilter("Diagrammes UML (*.xml)", "xml"));
 

@@ -263,8 +263,19 @@ public class Controleur
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
+	{
+		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
+		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + indiceClasse + ";" + indiceMethode + ";" + visible);
+	}
+	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
+	{
+		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		
+	}
+	public void setVisibiliteMethodeSansEmpiler(int indiceClasse, int indiceMethode, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
 	}
@@ -300,6 +311,12 @@ public class Controleur
 		{
 			this.recalculerChemins();
 			this.frame.getPanelParametrage().majArbre();
+
+			if (this.classeSelectionnee != null)
+				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+			else if (this.indiceLienSelectionne != -1)
+				this.frame.afficherModificationLien(this.indiceLienSelectionne);
+
 			this.frame.repaint();
 		}
 	}
@@ -310,7 +327,7 @@ public class Controleur
 		{
 			this.diagramme      = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
-      this.pile.vider();
+      		this.pile.vider();
 			this.setClasseSelectionnee(null);
 			this.frame.getPanelParametrage().majArbre();
 		}
@@ -694,6 +711,7 @@ public class Controleur
 	{
 		Classe   classe   = this.diagramme.getClasse(indiceClasse);
 		Attribut attribut = classe.getAttribut(indiceAttribut);
+		String   ancienNom = attribut.getNomAttribut();
 		String   texte    = TexteChange.trim();
 
 		if(texte.equals(attribut.getNomAttribut()))
@@ -710,6 +728,7 @@ public class Controleur
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_NOM_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + ancienNom);
 		classe.modifierAttribut(attribut, texte);
 
 		return null;
@@ -784,6 +803,7 @@ public class Controleur
 	{
 		Classe  classe  = this.diagramme.getClasse(indiceClasse);
 		Methode methode = classe.getMethode(indiceMethode);
+		String  ancienNom = methode.getNomString();
 		String  texte   = TexteChange.trim();
 
 		if(texte.equals(methode.getNomString()))
@@ -794,6 +814,7 @@ public class Controleur
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler("MODIFIER_METHODE;MODIF_NOM_METHODE;" + indiceClasse + ";" + indiceMethode + ";" + ancienNom);
 		classe.modifierMethode(methode, texte);
 
 		return null;
