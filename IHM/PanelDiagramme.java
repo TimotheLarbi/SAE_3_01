@@ -434,11 +434,14 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		boolean pointeSource = type.equals("ASSOCIATION") && (sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE"));
 		boolean pointeCible  = !type.equals("ASSOCIATION") || sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
 
-		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , pointeSource);
-		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], pointeCible );
+		int[] apresSource = points[Math.min(2, fin)];
+		int[] apresCible  = points[Math.max(fin - 2, 0)];
+
+		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , apresSource, pointeSource);
+		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], apresCible , pointeCible );
 	}
 
-	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, boolean pointe)
+	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, int[] apres, boolean pointe)
 	{
 		if(texte.isEmpty()) return;
 
@@ -454,16 +457,26 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		if(Math.abs(dx) >= Math.abs(dy))
 		{
+			boolean dessous = Math.abs(dx) < ecart + fm.stringWidth(texte) && apres[1] < suivant[1];
+
 			if(dx >= 0)
 				x += ecart;
 			else
 				x -= ecart + fm.stringWidth(texte);
 
-			y -= MARGE_MULTIPLICITE;
+			if(dessous)
+				y += MARGE_MULTIPLICITE + fm.getAscent();
+			else
+				y -= MARGE_MULTIPLICITE;
 		}
 		else
 		{
-			x += MARGE_MULTIPLICITE;
+			boolean gauche = Math.abs(dy) < ecart + fm.getAscent() && apres[0] > suivant[0];
+
+			if(gauche)
+				x -= MARGE_MULTIPLICITE + fm.stringWidth(texte);
+			else
+				x += MARGE_MULTIPLICITE;
 
 			if(dy > 0)
 				y += ecart + fm.getAscent();
