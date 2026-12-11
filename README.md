@@ -13,7 +13,6 @@ Les diagrammes sont stockés au format **XML** (validé par une DTD) et peuvent 
 4. [Lancer l'application](#lancer-lapplication)
    - [Windows](#windows)
    - [Linux / macOS](#linux--macos)
-   - [Compilation et lancement manuels](#compilation-et-lancement-manuels)
 5. [Utiliser l'application](#utiliser-lapplication)
 6. [Format des fichiers XML](#format-des-fichiers-xml)
 ---
