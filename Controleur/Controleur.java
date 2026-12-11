@@ -327,7 +327,7 @@ public class Controleur
 		{
 			this.diagramme      = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
-      this.pile.vider();
+      		this.pile.vider();
 			this.setClasseSelectionnee(null);
 			this.frame.getPanelParametrage().majArbre();
 		}
