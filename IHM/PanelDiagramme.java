@@ -306,7 +306,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         Stroke plein = g2.getStroke();
         int    lien  = this.ctrl.getIndiceLienSelectionne();
 
-        g2.setColor(Color.BLACK);
+        g2.setColor(new Color(160, 190, 230));
         g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
