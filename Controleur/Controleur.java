@@ -13,6 +13,8 @@ import IHM.*;
 
 public class Controleur 
 {
+	public static final int STYLE_SOULIGNE = 1;
+
 	private Frame      frame;
     private Diagramme  diagramme;
 	private LecteurXML lecteur;
@@ -78,7 +80,14 @@ public class Controleur
 			Attribut attribut = classe.getAttribut(cpt);
 
 			if(classe.getAfficherAttributs() && attribut.getEstVisible())
-				lignes.add(this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut());
+			{
+				String ligne = this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut();
+
+				if(attribut.getEstFinal())
+					ligne += " {gelé}";
+
+				lignes.add(ligne);
+			}
 			else
 				incomplet = true;
 		}
@@ -115,8 +124,11 @@ public class Controleur
 
 				String retour = methode.getRetourMethode();
 
-				if(retour != null && !retour.isEmpty() && !retour.equals("void"))
+				if(retour != null && !retour.isEmpty() && !methode.getNomString().equals(classe.getNom()))
 					ligne += " : " + retour;
+
+				if(methode.getEstAbstraite())
+					ligne += " {abstract}";
 
 				lignes.add(ligne);
 			}
@@ -129,6 +141,7 @@ public class Controleur
 
 		return lignes;
 	}
+	
 	public List<List<String>> getArbre            ()
 	{
 		List<List<String>> arbre = new ArrayList<>();
@@ -148,6 +161,61 @@ public class Controleur
 		}
 		return arbre;
 	}
+
+	public List<Integer> getStylesAttributs(int indice)
+	{
+		Classe        classe    = this.diagramme.getClasse(indice);
+		List<Integer> styles    = new ArrayList<Integer>();
+		boolean       incomplet = false;
+
+		for(int cpt = 0; cpt < classe.getNbAttribut(); cpt++)
+		{
+			Attribut attribut = classe.getAttribut(cpt);
+
+			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+			{
+				if(attribut.getEstStatique())
+					styles.add(STYLE_SOULIGNE);
+				else
+					styles.add(0);
+			}
+			else
+				incomplet = true;
+		}
+
+		if(incomplet)
+			styles.add(0);
+
+		return styles;
+	}
+
+	public List<Integer> getStylesMethodes(int indice)
+	{
+		Classe        classe    = this.diagramme.getClasse(indice);
+		List<Integer> styles    = new ArrayList<Integer>();
+		boolean       incomplet = false;
+
+		for(int cpt = 0; cpt < classe.getNbMethode(); cpt++)
+		{
+			Methode methode = classe.getMethode(cpt);
+
+			if(classe.getAfficherMethodes() && methode.estVisible())
+			{
+				if(methode.getEstStatique())
+					styles.add(STYLE_SOULIGNE);
+				else
+					styles.add(0);
+			}
+			else
+				incomplet = true;
+		}
+
+		if(incomplet)
+			styles.add(0);
+
+		return styles;
+	}
+
 	public int                getNbChemin         ()           { return this.diagramme.getEnsChemins().size();         }
 	public int[][]            getPointsChemin     (int indice)
 	{

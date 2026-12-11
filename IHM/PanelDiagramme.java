@@ -364,8 +364,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			g2.drawString(abstrait, x + (largeur - fm.stringWidth(abstrait)) / 2, yTexte);
 		}
 
-		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
-		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesAttributs(indice), this.ctrl.getStylesAttributs(indice), x + MARGE_TEXTE, yAttributs, fm);
+		this.dessinerLignes(g2, this.ctrl.getLignesMethodes (indice), this.ctrl.getStylesMethodes (indice), x + MARGE_TEXTE, yMethodes , fm);
     }
 
 	public void setMode(boolean modeDeplacement, boolean modeSelectMulti, boolean modeLien)
@@ -551,16 +551,20 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		g2.drawLine(pointe[0][0], pointe[1][0], pointe[0][2], pointe[1][2]);
 	}
 
-    private void dessinerLignes(Graphics2D g2, List<String> lignes, int x, int yCompartiment, FontMetrics fm)
-    {
-        int y = yCompartiment + MARGE_HAUT + fm.getAscent();
+    private void dessinerLignes(Graphics2D g2, List<String> lignes, List<Integer> styles, int x, int yCompartiment, FontMetrics fm)
+	{
+		int y = yCompartiment + MARGE_HAUT + fm.getAscent();
 
-        for(String ligne : lignes)
-        {   
-            g2.drawString(ligne, x, y);
-            y += fm.getHeight();
-        }
-    }
+		for(int cpt = 0; cpt < lignes.size(); cpt++)
+		{
+			g2.drawString(lignes.get(cpt), x, y);
+
+			if(styles.get(cpt) == Controleur.STYLE_SOULIGNE)
+				g2.drawLine(x, y + 2, x + fm.stringWidth(lignes.get(cpt)), y + 2);
+
+			y += fm.getHeight();
+		}
+	}
 
     private int mesurerLargeur(int indice, FontMetrics fm)
 	{
