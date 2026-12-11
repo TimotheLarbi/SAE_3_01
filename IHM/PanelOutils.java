@@ -69,30 +69,48 @@ public class PanelOutils extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
-		this.frameMere.getControleur().setMode(e.getSource() == this.btnDeplacement, e.getSource() == this.btnSelecMulti, e.getSource() == this.btnRelier);
+		if(e.getSource() == this.btnDeplacement || e.getSource() == this.btnSelecMulti || e.getSource() == this.btnRelier)
+		{
+			this.modeActif = (JButton) e.getSource();
+			this.updateMode();
+		}
+		if(e.getSource() == this.btnAnnuler)
+		{
 
-		if(e.getSource() == this.btnRelier)
+		}
+		else if(e.getSource() == this.btnRefaire)
 		{
 			
 		}
 		else if(e.getSource() == this.btnAjouter)
 		{
-			this.frameMere.getControleur().appliquerAjout();
-			this.updateMode();
+
 		}
 		else if(e.getSource() == this.btnSupprimer)
 		{
-			this.frameMere.getControleur().appliquerSuppression();
-			this.updateMode();
-		}
-		else if(e.getSource() == this.btnAnnuler)
-		{
-			this.frameMere.getControleur().appliquerAnnulation();
-			this.updateMode();
-		}
-		else if(e.getSource() == this.btnRefaire)
-		{
+			Controleur.Controleur ctrl = this.frameMere.getControleur();
+			if(ctrl.getClasseSelectionnee() != null)
+			{
+				ctrl.supprimerClasse(ctrl.getClasseSelectionnee());
+				ctrl.setClasseSelectionnee(null);
+				this.frameMere.getPanelParametrage().majArbre();
+				this.frameMere.actualiserPanelGraphique();
+			}
+			else if(ctrl.getIndiceLienSelectionne() >= 0)
+			{
+				ctrl.supprimerLien(ctrl.getIndiceLienSelectionne());
+				ctrl.setClasseSelectionnee(null);
+				this.frameMere.actualiserPanelGraphique();
+			}
 			
+		}
+		else if (e.getSource() == this.btnSelecMulti)
+		{
+
+		}
+		else if(e.getSource() == this.btnRelier)
+		{
+
 		}
 	}
 
