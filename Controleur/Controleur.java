@@ -366,6 +366,30 @@ public class Controleur
 
 	public void appliquerAjout()
 	{
+		String nom = this.nomNouvelleClasse();
+
+		this.ajouterClasse(nom, nom, null, false, 0, 0, true, true);
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
+
+	public void ajouterClasseAssociation(int indiceLien)
+	{
+		Lien    ancien = this.diagramme.getEnsChemins().get(indiceLien).getLien();
+		int[][] points = this.getPointsChemin(indiceLien);
+		int     x      = (points[0][0] + points[points.length - 1][0]) / 2;
+		int     y      = (points[0][1] + points[points.length - 1][1]) / 2 + 80;
+		String  nom    = this.nomNouvelleClasse();
+		Classe  classe = new Classe(nom, nom, null, false, x, y, true, true);
+
+		this.ajouterClasseSansEmpiler(classe);
+		this.diagramme.remplacerLien(ancien, new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe));
+		this.diagramme.recalculerChemins();
+		this.frame.getPanelParametrage().majArbre();
+	}
+
+	private String nomNouvelleClasse()
+	{
 		int    numero = 1;
 		String nom    = "NouvelleClasse1";
 
@@ -375,9 +399,7 @@ public class Controleur
 			nom = "NouvelleClasse" + numero;
 		}
 
-		this.ajouterClasse(nom, nom, null, false, 0, 0, true, true);
-		this.frame.getPanelParametrage().majArbre();
-		this.frame.actualiserPanelGraphique();
+		return nom;
 	}
 
 	private boolean nomOuIdExiste(String texte)
@@ -487,12 +509,19 @@ public class Controleur
 		this.recalculerChemins();
 		this.frame.repaint();
 	}
-	public void ajouterLienEntreClasses(int indiceSource, int indiceCible)
+	public String ajouterLienEntreClasses(int indiceSource, int indiceCible)
 	{
+		Classe source = this.diagramme.getClasse(indiceSource);
+		Classe cible  = this.diagramme.getClasse(indiceCible);
+		String erreur = Verification.verifierNouveauLien(this.diagramme.getEnsLiens(), source, cible);
+
+		if(erreur != null)
+			return erreur;
+
 		this.ajouterLien(new Lien(
 			EnumTypeLien.ASSOCIATION,
-			this.diagramme.getClasse(indiceSource),
-			this.diagramme.getClasse(indiceCible),
+			source,
+			cible,
 			EnumSens.AUCUN,
 			"1",
 			"1",
@@ -500,6 +529,8 @@ public class Controleur
 			null,
 			null
 		));
+
+		return null;
 	}
 	/*------------------*
 	 *    Supprimer     *
@@ -658,7 +689,10 @@ public class Controleur
 		if(nouveau.equals(ancien))
 			return null;
 
-		String erreur = this.verifierTexteLien(nouveau.multSource(), ancien.multSource(), true , "de la source");
+		String erreur = Verification.verifierClasseAssociation(this.diagramme.getEnsLiens(), nouveau);
+
+		if(erreur == null)
+			erreur = this.verifierTexteLien(nouveau.multSource(), ancien.multSource(), true , "de la source");
 
 		if(erreur == null)
 			erreur = this.verifierTexteLien(nouveau.multCible(), ancien.multCible(), true , "de la cible");

@@ -285,9 +285,60 @@ public class Verification
 
 			if(erreur != null)
 				erreurs.add(lieu + " : " + erreur);
+
+			erreur = Verification.verifierClasseAssociation(diagramme.getEnsLiens(), lien);
+
+			if(erreur != null)
+				erreurs.add(lieu + " : " + erreur);
 		}
 
 		return erreurs;
+	}
+
+
+	public static String verifierClasseAssociation(List<Lien> liens, Lien lien)
+	{
+		Classe classe = lien.classeAssociation();
+
+		if(classe == null)
+			return null;
+
+		if(classe == lien.source() || classe == lien.cible())
+			return "La classe-association ne peut pas être la source ou la cible du lien.";
+
+		for(Lien autre : liens)
+		{
+			Classe voisine = null;
+
+			if(autre.source() == classe)
+				voisine = autre.cible();
+			else if(autre.cible() == classe)
+				voisine = autre.source();
+
+			if(voisine == lien.source() || voisine == lien.cible())
+				return "La classe \"" + classe.getNom() + "\" est déjà liée à \"" + voisine.getNom() + "\" : elle ne peut pas être la classe-association de ce lien.";
+		}
+
+		return null;
+	}
+
+	public static String verifierNouveauLien(List<Lien> liens, Classe source, Classe cible)
+	{
+		for(Lien lien : liens)
+		{
+			Classe classe = lien.classeAssociation();
+
+			if(classe == null)
+				continue;
+
+			boolean sourceEstAssociation = classe == source && (cible  == lien.source() || cible  == lien.cible());
+			boolean cibleEstAssociation  = classe == cible  && (source == lien.source() || source == lien.cible());
+
+			if(sourceEstAssociation || cibleEstAssociation)
+				return "La classe \"" + classe.getNom() + "\" est la classe-association du lien \"" + lien.source().getNom() + "\" -> \"" + lien.cible().getNom() + "\" : elle ne peut pas être liée à ses extrémités.";
+		}
+
+		return null;
 	}
 
 	public static String resumerErreurs(List<String> erreurs)
