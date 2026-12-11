@@ -16,8 +16,6 @@ Les diagrammes sont stockés au format **XML** (validé par une DTD) et peuvent 
    - [Compilation et lancement manuels](#compilation-et-lancement-manuels)
 5. [Utiliser l'application](#utiliser-lapplication)
 6. [Format des fichiers XML](#format-des-fichiers-xml)
-7. [Limitations connues](#limitations-connues)
-
 ---
 
 ## Fonctionnalités
@@ -217,15 +215,3 @@ Valeurs possibles :
 | `lien` | `sens` | `aucun`, `source_vers_cible`, `cible_vers_source`, `double` |
 
 Le dossier `data/` contient deux diagrammes d'exemple : `test_affichage_complet.xml` (bibliothèque) et `stressTest.xml` (diagramme volumineux).
-
----
-
-## Limitations connues
-
-Fonctionnalités visibles dans l'interface mais **pas encore branchées** dans cette version :
-
-- Menu **Fichier → Nouveau Fichier**
-- **Édition → Refaire** et le bouton « refaire » de la barre d'outils
-- Menu **Aide → Documentation**
-- Mode **Sélection multiple**
-- Les boutons « annuler » et « ajouter » de la barre d'outils (utilisez `Ctrl+Z` et le bouton **Ajouter** de l'explorateur)
