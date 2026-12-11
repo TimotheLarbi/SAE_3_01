@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+<diagramme nom="Diagramme de test complet - gestion de bibliothèque">
+  <classe id="Personne" nom="Personne" abstraite="true" x="80" y="80" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="id" type="int" statique="false" affiche="true" final="true" visibilite="private" />
+    <attribut nom="nom" type="String" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="email" type="String" statique="false" affiche="true" final="false" visibilite="protege" />
+    <attribut nom="NB_PERSONNES" type="int" statique="true" affiche="true" final="true" visibilite="package" />
+    <methode nom="Personne" affiche="true" statique="false" abstraite="false" visibilite="public">
+      <parametre nom="nom" type="String" />
+      <parametre nom="email" type="String" />
+    </methode>
+    <methode nom="getNom" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="String" />
+    <methode nom="setEmail" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+      <parametre nom="email" type="String" />
+    </methode>
+    <methode nom="afficherIdentite" affiche="true" statique="false" abstraite="true" visibilite="protege" typeRetour="String" />
+  </classe>
+  <classe id="Adherent" nom="Adherent" abstraite="false" x="380" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="numeroAdherent" type="String" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="dateInscription" type="LocalDate" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="actif" type="boolean" statique="false" affiche="true" final="false" visibilite="private" />
+    <methode nom="emprunter" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="boolean">
+      <parametre nom="livre" type="Livre" />
+    </methode>
+    <methode nom="rendre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+      <parametre nom="livre" type="Livre" />
+    </methode>
+    <methode nom="afficherIdentite" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="String" />
+  </classe>
+  <classe id="Bibliothecaire" nom="Bibliothecaire" abstraite="false" x="338" y="375" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="matricule" type="String" statique="false" affiche="true" final="false" visibilite="private" />
+    <methode nom="inscrire" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="Adherent">
+      <parametre nom="nom" type="String" />
+      <parametre nom="email" type="String" />
+    </methode>
+    <methode nom="enregistrerRetour" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+      <parametre nom="emprunt" type="Emprunt" />
+    </methode>
+  </classe>
+  <classe id="Livre" nom="Livre" abstraite="false" x="720" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="isbn" type="String" statique="false" affiche="true" final="true" visibilite="private" />
+    <attribut nom="titre" type="String" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="disponible" type="boolean" statique="false" affiche="true" final="false" visibilite="private" />
+    <methode nom="estDisponible" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="boolean" />
+    <methode nom="changerDisponibilite" affiche="true" statique="false" abstraite="false" visibilite="package" typeRetour="void">
+      <parametre nom="disponible" type="boolean" />
+    </methode>
+  </classe>
+  <classe id="Emprunt" nom="Emprunt" abstraite="false" x="720" y="340" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="dateEmprunt" type="LocalDate" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="dateRetourPrevue" type="LocalDate" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="dateRetourEffective" type="LocalDate" statique="false" affiche="false" final="false" visibilite="private" />
+    <methode nom="estEnRetard" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="boolean" />
+    <methode nom="calculerPenalite" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="double" />
+  </classe>
+  <classe id="Catalogue" nom="Catalogue" abstraite="false" x="1080" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="service">
+    <attribut nom="livres" type="List&lt;Livre&gt;" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="VERSION" type="String" statique="true" affiche="true" final="true" visibilite="public" />
+    <methode nom="rechercherParTitre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="List&lt;Livre&gt;">
+      <parametre nom="motCle" type="String" />
+    </methode>
+    <methode nom="ajouterLivre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+      <parametre nom="livre" type="Livre" />
+    </methode>
+    <methode nom="supprimerLivre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="boolean">
+      <parametre nom="isbn" type="String" />
+    </methode>
+  </classe>
+  <classe id="Payable" nom="Payable" abstraite="false" x="1080" y="340" afficherAttributs="false" afficherMethodes="true" stereotype="interface">
+    <methode nom="calculerMontant" affiche="true" statique="false" abstraite="true" visibilite="public" typeRetour="double" />
+  </classe>
+  <classe id="Amende" nom="Amende" abstraite="false" x="1380" y="340" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="montant" type="double" statique="false" affiche="true" final="false" visibilite="private" />
+    <attribut nom="reglee" type="boolean" statique="false" affiche="true" final="false" visibilite="private" />
+    <methode nom="calculerMontant" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="double" />
+    <methode nom="payer" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+  </classe>
+  <lien type="heritage" source="Adherent" cible="Personne" sens="source_vers_cible" />
+  <lien type="heritage" source="Bibliothecaire" cible="Personne" sens="source_vers_cible" />
+  <lien type="association" source="Adherent" cible="Emprunt" sens="double" multSource="1" multCible="0..*" roleSource="adherent" roleCible="emprunts" />
+  <lien type="association" source="Livre" cible="Emprunt" sens="double" multSource="1" multCible="0..*" roleSource="livre" roleCible="historique" />
+  <lien type="association" source="Bibliothecaire" cible="Emprunt" sens="source_vers_cible" multSource="1" multCible="0..*" roleSource="responsable" roleCible="empruntsGeres" />
+  <lien type="association" source="Catalogue" cible="Livre" sens="aucun" multSource="1" multCible="0..*" roleSource="catalogue" roleCible="livres" />
+  <lien type="association" source="Emprunt" cible="Amende" sens="cible_vers_source" multSource="0..1" multCible="0..1" roleSource="emprunt" roleCible="amende" />
+  <lien type="implementation" source="Amende" cible="Payable" sens="source_vers_cible" />
+  <lien type="association" source="Bibliothecaire" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Emprunt" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+</diagramme>
