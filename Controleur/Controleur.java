@@ -38,6 +38,7 @@ public class Controleur
 	 *  Guetters
 	 *-----------------*/
 
+	public Pile               getPile                 ()           { return this.pile;                                                                                                       }
 	public File               getFichierCourant       ()           { return this.fichierCourant;                                                                                             }
 	public Diagramme          getDiagramme            ()           { return this.diagramme;                                                                                                  }
 	public Classe             getClasseSelectionnee   ()           { return this.classeSelectionnee;                                                                                         }
@@ -179,6 +180,7 @@ public class Controleur
 	 *-----------------*/
 	public void setDimensionsClasse  (int indice, int largeur, int hauteur)   { this.diagramme.getClasse(indice).setDimensions(largeur, hauteur); }
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
+	public void setVisibiliteAttribut(Attribut attribut, boolean visibe)      { attribut.setEstVisible(visibe);                                   }
 	public void setMode              (boolean deplacement, boolean selection, boolean lien)
 	{
 		this.frame.getPanelGraphique().getPanelDiagramme().setMode(deplacement, selection, lien);
