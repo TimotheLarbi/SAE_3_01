@@ -140,6 +140,7 @@ public class Frame extends JFrame
 		JMenuItem menuEditRefaire = new JMenuItem("Refaire");
 		menuEditRefaire.setMnemonic('R');
 		menuEditRefaire.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
+		menuEditRefaire.addActionListener(e -> this.getControleur().appliquerRefaire());
 		menuEdition.add(menuEditRefaire);
 
 		menuBar.add(menuEdition);

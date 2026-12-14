@@ -331,6 +331,22 @@ public class Controleur
 		}
 	}
 
+	public void refaire()
+	{
+		if (this.pile.refaire())
+		{
+			this.recalculerChemins();
+			this.frame.getPanelParametrage().majArbre();
+
+			if (this.classeSelectionnee != null)
+				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+			else if (this.indiceLienSelectionne != -1)
+				this.frame.afficherModificationLien(this.indiceLienSelectionne);
+
+			this.frame.repaint();
+		}
+	}
+
 	public void chargerDiagramme (File fichier) throws IOException
 	{
 		if (fichier == null)
@@ -434,6 +450,13 @@ public class Controleur
 	public void appliquerAnnulation()
 	{
 		this.depiler();
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
+
+	public void appliquerRefaire()
+	{
+		this.refaire();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
 	}
