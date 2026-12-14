@@ -124,7 +124,7 @@ public class Controleur
 		{
 			Methode methode = classe.getMethode(cpt);
 
-			if(classe.estAfficherAttributs() && methode.estVisible())
+			if(classe.estAfficherMethodes() && methode.estVisible())
 			{
 				String ligne = this.symbole(methode.getVisibiliteMethode()) + " " + methode.getNomString() + "(";
 
@@ -143,8 +143,10 @@ public class Controleur
 				if(retour != null && !retour.isEmpty() && !retour.equals("void") && !methode.getNomString().equals(classe.getNom()))
 					ligne += " : " + retour;
 
-				if(methode.getEstAbstraite())
-					ligne += " {abstract}";
+				String proprietes = this.proprietes(methode.getEstAbstraite(), methode.getEstGele(), methode.getEstFeuille());
+
+				if(!proprietes.isEmpty())
+					ligne += " " + proprietes;
 
 				lignes.add(ligne);
 			}
