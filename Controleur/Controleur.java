@@ -376,6 +376,12 @@ public class Controleur
 			this.frame.getPanelParametrage().majArbre();
 			this.frame.actualiserPanelGraphique();
 		}
+		else if(this.indiceLienSelectionne >= 0)
+		{
+			this.supprimerLien(this.indiceLienSelectionne);
+			this.setClasseSelectionnee(null);
+			this.frame.actualiserPanelGraphique();
+		}
 	}
 
 	public void appliquerAjout()
