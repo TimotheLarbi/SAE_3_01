@@ -284,13 +284,13 @@ public class LecteurXML
 		Element element = new Element("attribut")
 			.setAttribute("nom", attribut.getNomAttribut())
 			.setAttribute("type", attribut.getRetourAttribut())
-			.setAttribute("portee", attribut.getEstStatique() ? PORTEE_CLASSE : PORTEE_INSTANCE)
-			.setAttribute("affiche", Boolean.toString(attribut.getEstVisible()));
+			.setAttribute("portee", attribut.estStatique() ? PORTEE_CLASSE : PORTEE_INSTANCE)
+			.setAttribute("affiche", Boolean.toString(attribut.estVisible()));
 
 		if (attribut.getVisibiliteAttribut() != null)
 			element.setAttribute("visibilite", attribut.getVisibiliteAttribut());
 
-		ecrireProprietes(element, false, attribut.getEstFinal(), false);
+		ecrireProprietes(element, false, attribut.estFinale(), false);
 
 		return element;
 	}

@@ -52,8 +52,8 @@ public class Attribut
     public void setNomAttribut           (String  nomAttribut       ) { this.nomAttribut        = nomAttribut        ;}
    
 
-    public void modifierEstStatique ( boolean statique ) { this.statique = statique ;}
-    public void modifierEstVisible  ( boolean visible  ) { this.visible  = visible  ;}
-    public void modiferEstFinale    ( boolean finale   ) { this.finale   = finale   ;}
+    public void setStatique ( boolean statique ) { this.statique = statique ;}
+    public void setVisible  ( boolean visible  ) { this.visible  = visible  ;}
+    public void setFinale   ( boolean finale   ) { this.finale   = finale   ;}
 
 }

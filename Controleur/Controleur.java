@@ -61,7 +61,7 @@ public class Controleur
 	public String             getNomMethode           (int indiceClasse, int indiceMethode) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).getNomString();       }
 	public String             getRetourMethode        (int indiceClasse, int indiceMethode) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).getRetourMethode();    }
 	public String             getParametreMethode     (int indiceClasse, int indiceMethode, int indiceParametre) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).getStringParametre(indiceParametre); }
-	public boolean            estAttributVisible      (int indiceClasse, int indiceAttribut) { return this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).getEstVisible(); }
+	public boolean            estAttributVisible      (int indiceClasse, int indiceAttribut) { return this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).estVisible(); }
 	public boolean            estMethodeVisible       (int indiceClasse, int indiceMethode) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).estVisible();               }
 	public int                getIndiceSourceLien     (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().source());            }
 	public int                getIndiceCibleLien      (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().cible());             }
@@ -95,11 +95,11 @@ public class Controleur
 		{
 			Attribut attribut = classe.getAttribut(cpt);
 
-			if(classe.estAfficherAttributs() && attribut.getEstVisible())
+			if(classe.estAfficherAttributs() && attribut.estVisible())
 			{
 				String ligne = this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut();
 
-				if(attribut.getEstFinal())
+				if(attribut.estFinale())
 					ligne += " {gelé}";
 
 				lignes.add(ligne);
@@ -188,9 +188,9 @@ public class Controleur
 		{
 			Attribut attribut = classe.getAttribut(cpt);
 
-			if(classe.estAfficherAttributs() && attribut.getEstVisible())
+			if(classe.estAfficherAttributs() && attribut.estVisible())
 			{
-				if(attribut.getEstStatique())
+				if(attribut.estStatique())
 					styles.add(STYLE_SOULIGNE);
 				else
 					styles.add(0);
@@ -270,7 +270,7 @@ public class Controleur
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
-		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
@@ -280,7 +280,7 @@ public class Controleur
 	}
 	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
 	{
-		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		
 	}
 	public void setVisibiliteMethodeSansEmpiler(int indiceClasse, int indiceMethode, boolean visible)
