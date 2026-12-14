@@ -47,6 +47,9 @@ public class Classe
 	public String              getNom       () { return this.nom       ; }
 	public String              getStereotype() { return this.stereotype; }
 	public String              getPropriete () { return this.propriete ; }
+	public boolean             estAbstraite () { return this.propriete != null && this.propriete.contains("abstract"); }
+	public boolean             estGelee     () { return this.propriete != null && this.propriete.contains("gele")    ; }
+	public boolean             estFeuille   () { return this.propriete != null && this.propriete.contains("feuille") ; }
 
 	public int                 getX      () { return this.x      ; }
 	public int                 getY      () { return this.y      ; }
@@ -86,20 +89,17 @@ public class Classe
 	 *---------------------*/
 	public void    ajouterMethode          (Methode methode) { this.methode.add   (methode); }
 	public void    supprimerMethode        (Methode methode) { this.methode.remove(methode); }
-	public boolean modifierMethode         (Methode methode, String texteChange)
+	public void    modifierMethode         (Methode methode, String texteChange)
 	{
 		methode.setNomString(texteChange);
-		return true;
 	}
-	public boolean modifierParametreMethode(Methode methode, int indiceParametre, String texteChange)
+	public void    modifierParametreMethode(Methode methode, int indiceParametre, String texteChange)
 	{
 		methode.getParametreMethode()[indiceParametre] = texteChange;
-		return true;
 	}
-	public boolean modifierRetourMethode   (Methode methode, String texteChange)
+	public void    modifierRetourMethode   (Methode methode, String texteChange)
 	{
 		methode.setRetourMethode(texteChange);
-		return true;
 	}
 
 	/*----------------------*
@@ -108,15 +108,13 @@ public class Classe
 
 	public void    ajouterAttribut     (Attribut attribut) { this.attribut.add   (attribut); }
 	public void    supprimerAttribut   (Attribut attribut) { this.attribut.remove(attribut); }
-	public boolean modifierAttribut    (Attribut attribut, String texteChange)
+	public void    modifierAttribut    (Attribut attribut, String texteChange)
 	{
 		attribut.setNomAttribut(texteChange);
-		return true;
 	}
-	public boolean modifierTypeAttribut(Attribut attribut, String texteChange)
+	public void    modifierTypeAttribut(Attribut attribut, String texteChange)
 	{
 		attribut.setRetourAttribut(texteChange);
-		return true;
 	}
 
 }

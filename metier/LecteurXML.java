@@ -25,8 +25,9 @@ public class LecteurXML
 	private static final String PORTEE_CLASSE   = "classe";
 	private static final String PORTEE_INSTANCE = "instance";
 
-	private static final String PROP_ABSTRAITE  = "abstraite";
-	private static final String PROP_FINAL      = "final";
+	private static final String PROP_ABSTRAITE  = "abstract";
+	private static final String PROP_GELE       = "gele";
+	private static final String PROP_FEUILLE    = "feuille";
 
 	public LecteurXML() {}
 	/*--------------------------------------------------------------------------*
@@ -79,7 +80,7 @@ public class LecteurXML
 			element.getAttributeValue("id"),
 			element.getAttributeValue("nom"),
 			element.getAttributeValue("stereotype"),
-			aPropriete(element, PROP_ABSTRAITE),
+			lirePropriete(element),
 			lireEntier(element, "x"),
 			lireEntier(element, "y"),
 			Boolean.parseBoolean(element.getAttributeValue("afficherAttributs")),
@@ -107,7 +108,7 @@ public class LecteurXML
 			element.getAttributeValue("nom"),
 			estStatique(element),
 			Boolean.parseBoolean(element.getAttributeValue("affiche")),
-			aPropriete(element, PROP_FINAL)
+			aPropriete(element, PROP_GELE)
 		);
 	}
 
@@ -123,7 +124,7 @@ public class LecteurXML
 			parametres[i] = parametre.getAttributeValue("nom") + " : " + parametre.getAttributeValue("type");
 		}
 
-		return new Methode(
+		Methode methode = new Methode(
 			element.getAttributeValue("visibilite"),
 			element.getAttributeValue("nom"),
 			parametres,
@@ -133,6 +134,11 @@ public class LecteurXML
 			estStatique(element),
 			aPropriete(element, PROP_ABSTRAITE)
 		);
+
+		methode.setEstGele   (aPropriete(element, PROP_GELE));
+		methode.setEstFeuille(aPropriete(element, PROP_FEUILLE));
+
+		return methode;
 	}
 
 	private Lien lireLien(Element element, Diagramme diagramme) throws JDOMException
@@ -205,6 +211,20 @@ public class LecteurXML
 		return false;
 	}
 
+	private String lirePropriete(Element element)
+	{
+		List<String> proprietes = new ArrayList<String>();
+
+		if (aPropriete(element, PROP_ABSTRAITE)) proprietes.add(PROP_ABSTRAITE);
+		if (aPropriete(element, PROP_GELE     )) proprietes.add(PROP_GELE);
+		if (aPropriete(element, PROP_FEUILLE  )) proprietes.add(PROP_FEUILLE);
+
+		if (proprietes.isEmpty())
+			return null;
+
+		return String.join(",", proprietes);
+	}
+
 	/* ------------------------------------------------------------------------- *
 	 * ---------------------------------Ecriture-------------------------------- *
 	 * ------------------------------------------------------------------------- */
@@ -242,13 +262,13 @@ public class LecteurXML
 			.setAttribute("nom", classe.getNom())
 			.setAttribute("x", Integer.toString(classe.getX()))
 			.setAttribute("y", Integer.toString(classe.getY()))
-			.setAttribute("afficherAttributs", Boolean.toString(classe.getAfficherAttributs()))
-			.setAttribute("afficherMethodes", Boolean.toString(classe.getAfficherMethodes()));
+			.setAttribute("afficherAttributs", Boolean.toString(classe.estAfficherAttributs()))
+			.setAttribute("afficherMethodes", Boolean.toString(classe.estAfficherMethodes()));
 
 		if (classe.getStereotype() != null)
 			element.setAttribute("stereotype", classe.getStereotype());
 
-		ecrireProprietes(element, classe.estAbstraite(), false);
+		ecrireProprietes(element, classe.estAbstraite(), classe.estGelee(), classe.estFeuille());
 
 		for (Attribut attribut : classe.getEnsAttribut())
 			element.addContent(ecrireAttribut(attribut));
@@ -270,7 +290,7 @@ public class LecteurXML
 		if (attribut.getVisibiliteAttribut() != null)
 			element.setAttribute("visibilite", attribut.getVisibiliteAttribut());
 
-		ecrireProprietes(element, false, attribut.getEstFinal());
+		ecrireProprietes(element, false, attribut.getEstFinal(), false);
 
 		return element;
 	}
@@ -287,7 +307,7 @@ public class LecteurXML
 		if (methode.getRetourMethode() != null)
 			element.setAttribute("typeRetour", methode.getRetourMethode());
 
-		ecrireProprietes(element, methode.getEstAbstraite(), false);
+		ecrireProprietes(element, methode.getEstAbstraite(), methode.getEstGele(), methode.getEstFeuille());
 
 		String[] parametres = methode.getParametreMethode();
 		if (parametres == null)
@@ -332,12 +352,13 @@ public class LecteurXML
 		return element;
 	}
 
-	private void ecrireProprietes(Element element, boolean abstraite, boolean estFinal)
+	private void ecrireProprietes(Element element, boolean abstraite, boolean gele, boolean feuille)
 	{
 		List<String> proprietes = new ArrayList<String>();
 
 		if (abstraite) proprietes.add(PROP_ABSTRAITE);
-		if (estFinal ) proprietes.add(PROP_FINAL);
+		if (gele     ) proprietes.add(PROP_GELE);
+		if (feuille  ) proprietes.add(PROP_FEUILLE);
 
 		if (!proprietes.isEmpty())
 			element.setAttribute("proprietes", String.join(",", proprietes));

@@ -251,7 +251,12 @@ public class Controleur
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
 	
-	public String estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).getPropriete(); }
+	public String getProprietesClasse(int indice)
+	{
+		Classe classe = this.diagramme.getClasse(indice);
+
+		return this.proprietes(classe.estAbstraite(), classe.estGelee(), classe.estFeuille());
+	}
 
 	public boolean estFichierModifie () throws IOException
 	{
@@ -908,6 +913,20 @@ public class Controleur
 		if(visibilite.equals("package")) return "~";
 
 		return "+";
+	}
+
+	private String proprietes(boolean abstraite, boolean gele, boolean feuille)
+	{
+		List<String> proprietes = new ArrayList<String>();
+
+		if(abstraite) proprietes.add("abstract");
+		if(gele     ) proprietes.add("gelé");
+		if(feuille  ) proprietes.add("feuille");
+
+		if(proprietes.isEmpty())
+			return "";
+
+		return "{" + String.join(", ", proprietes) + "}";
 	}
 
 	/*------------------*
