@@ -140,6 +140,7 @@ public class Frame extends JFrame
 		JMenuItem menuEditRefaire = new JMenuItem("Refaire");
 		menuEditRefaire.setMnemonic('R');
 		menuEditRefaire.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
+		menuEditRefaire.addActionListener(e -> this.getControleur().appliquerRefaire());
 		menuEdition.add(menuEditRefaire);
 
 		menuBar.add(menuEdition);
@@ -212,6 +213,11 @@ public class Frame extends JFrame
 	public void afficherModificationLien(int indiceLien)
 	{
 		this.panelGraphique.afficherModificationLien(indiceLien);
+	}
+
+	public void coordSouris(int x, int y) // Methode permettant de transmettre les coordonnées de la souris au panelOutils afin de les afficher
+	{
+		this.panelGraphique.getPanelOutils().coordSouris(x, y);
 	}
 
 	protected void enregistrerFichier()
