@@ -215,6 +215,11 @@ public class Frame extends JFrame
 		this.panelGraphique.afficherModificationLien(indiceLien);
 	}
 
+	public void coordSouris(int x, int y) // Methode permettant de transmettre les coordonnées de la souris au panelOutils afin de les afficher
+	{
+		this.panelGraphique.getPanelOutils().coordSouris(x, y);
+	}
+
 	protected void enregistrerFichier()
 	{
 		if (this.ctrl.getFichierCourant() == null)
