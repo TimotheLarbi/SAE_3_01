@@ -12,6 +12,8 @@ public class Methode
     private boolean  estVisible ;
     private boolean  estStatique;
     private boolean  estAbstraite;
+    private boolean  estGele;
+    private boolean  estFeuille;
 
     public Methode( String visibiliteMethode , String nomMethode , String[] parametreMethode , String retourMethode , int nbParametre , boolean estVisible  )
     {
@@ -41,6 +43,8 @@ public class Methode
     public boolean  estVisible           ()        { return this.estVisible ;}
     public boolean  getEstStatique       ()        { return this.estStatique ;}
     public boolean  getEstAbstraite      ()        { return this.estAbstraite ;}
+    public boolean  getEstGele           ()        { return this.estGele ;}
+    public boolean  getEstFeuille        ()        { return this.estFeuille ;}
 
     public void setvisibiliteMethode (String   visibiliteMethode ) { this.visibiliteMethode = visibiliteMethode ;}
     public void setNomString         (String   nomMethode        ) { this.nomMethode        = nomMethode        ;}
@@ -50,6 +54,8 @@ public class Methode
     public void setEstVisible        (boolean  estVisible        ) { this.estVisible        = estVisible        ;}
     public void setEstStatique       (boolean  estStatique        ) { this.estStatique       = estStatique ;}
     public void setEstAbstraite      (boolean  estAbstraite       ) { this.estAbstraite      = estAbstraite ;}
+    public void setEstGele           (boolean  estGele            ) { this.estGele           = estGele ;}
+    public void setEstFeuille        (boolean  estFeuille         ) { this.estFeuille        = estFeuille ;}
 
     public void ajoutParametreMethode ( String parametre) { this.parametreMethode[this.nbParametre ++] = parametre ;}
 }
