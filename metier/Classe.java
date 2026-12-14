@@ -43,7 +43,7 @@ public class Classe
 	 *  Guetters
 	 *-----------------*/
 
-	public String              getI         () { return this.id        ; }
+	public String              getId        () { return this.id        ; }
 	public String              getNom       () { return this.nom       ; }
 	public String              getStereotype() { return this.stereotype; }
 	public String              getPropriete () { return this.propriete ; }
