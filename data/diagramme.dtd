@@ -9,7 +9,7 @@
     id                ID             #REQUIRED
     nom               CDATA          #REQUIRED
     stereotype        CDATA          #IMPLIED
-    abstraite         (true | false) "false"
+    proprietes        CDATA          #IMPLIED
     x                 CDATA          #IMPLIED
     y                 CDATA          #IMPLIED
     afficherAttributs (true | false) "true"
@@ -21,9 +21,9 @@
     nom        CDATA                                 #REQUIRED
     type       CDATA                                 #REQUIRED
     visibilite (public | private | protege |package) "public"
-    statique   (true | false)                        "false"
+    portee     (instance | classe)                   "instance"
+    proprietes CDATA                                 #IMPLIED
     affiche    (true | false)                        "true"
-    final      (true | false)                        "false"
 >
 
 <!ELEMENT methode (parametre*)>
@@ -31,8 +31,8 @@
     nom        CDATA                                 #REQUIRED
     typeRetour CDATA                                 #IMPLIED
     visibilite (public | private | protege |package) "public"
-    statique   (true | false)                        "false"
-    abstraite  (true | false)                        "false"
+    portee     (instance | classe)                   "instance"
+    proprietes CDATA                                 #IMPLIED
     affiche    (true | false)                        "true"
 >
 
@@ -52,5 +52,5 @@
     multCible         CDATA                                                    #IMPLIED
     roleSource        CDATA                                                    #IMPLIED
     roleCible         CDATA                                                    #IMPLIED
-    classeAssociation CDATA                                                    #IMPLIED
+    classeAssociation IDREF                                                    #IMPLIED
 >
