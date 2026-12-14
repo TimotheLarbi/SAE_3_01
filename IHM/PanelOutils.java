@@ -117,7 +117,7 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 			
 		}
 	}
-
+	
 	private void updateMode()
 	{
 		this.frameMere.getControleur().setMode(this.modeActif == this.btnDeplacement, this.modeActif == this.btnSelecMulti, this.modeActif == this.btnRelier);

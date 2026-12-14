@@ -117,6 +117,20 @@ public class Frame extends JFrame
 		menuEdition.setDisplayedMnemonicIndex(0);
 		menuEdition.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
+		JMenuItem menuAjouter = new JMenuItem("Nouvelle classe");
+		menuAjouter.setMnemonic('A');
+		menuAjouter.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, KeyEvent.CTRL_DOWN_MASK | KeyEvent.SHIFT_DOWN_MASK));
+		menuAjouter.addActionListener(e -> this.getControleur().appliquerAjout());
+		menuEdition.add(menuAjouter);
+
+		JMenuItem menuSupprimer = new JMenuItem("Supprimer la classe");
+		menuSupprimer.setMnemonic('S');
+		menuSupprimer.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, KeyEvent.CTRL_DOWN_MASK | KeyEvent.ALT_DOWN_MASK));
+		menuSupprimer.addActionListener(e -> this.getControleur().appliquerSuppression());
+		menuEdition.add(menuSupprimer);
+		
+		menuEdition.addSeparator();
+		
 		JMenuItem menuAnnuler = new JMenuItem("Annuler");
 		menuAnnuler.setMnemonic('A');
 		menuAnnuler.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, KeyEvent.CTRL_DOWN_MASK));
