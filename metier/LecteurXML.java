@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,6 +22,12 @@ import org.jdom2.output.XMLOutputter;
 
 public class LecteurXML
 {
+	private static final String PORTEE_CLASSE   = "classe";
+	private static final String PORTEE_INSTANCE = "instance";
+
+	private static final String PROP_ABSTRAITE  = "abstraite";
+	private static final String PROP_FINAL      = "final";
+
 	public LecteurXML() {}
 	/*--------------------------------------------------------------------------*
 	 * ---------------------------------Lecture---------------------------------*
@@ -56,7 +63,7 @@ public class LecteurXML
 			}
 		}
 
-				List<String> erreurs = Verification.verifierDiagramme(diagramme);
+		List<String> erreurs = Verification.verifierDiagramme(diagramme);
 
 		if (!erreurs.isEmpty())
 		{
@@ -68,14 +75,16 @@ public class LecteurXML
 
 	private Classe lireClasse(Element element) throws JDOMException
 	{
-		Classe classe = new Classe(element.getAttributeValue("id"),
-								element.getAttributeValue("nom"),
-								element.getAttributeValue("stereotype"),
-								Boolean.parseBoolean(element.getAttributeValue("abstraite")),
-								lireEntier(element, "x"),
-								lireEntier(element, "y"),
-								Boolean.parseBoolean(element.getAttributeValue("afficherAttributs")),
-								Boolean.parseBoolean(element.getAttributeValue("afficherMethodes")));
+		Classe classe = new Classe(
+			element.getAttributeValue("id"),
+			element.getAttributeValue("nom"),
+			element.getAttributeValue("stereotype"),
+			aPropriete(element, PROP_ABSTRAITE),
+			lireEntier(element, "x"),
+			lireEntier(element, "y"),
+			Boolean.parseBoolean(element.getAttributeValue("afficherAttributs")),
+			Boolean.parseBoolean(element.getAttributeValue("afficherMethodes"))
+		);
 
 		for (Element elementAttribut : element.getChildren("attribut"))
 		{
@@ -92,12 +101,14 @@ public class LecteurXML
 
 	private Attribut lireAttribut(Element element)
 	{
-		return new Attribut(element.getAttributeValue("visibilite"),
-							element.getAttributeValue("type"),
-							element.getAttributeValue("nom"),
-							Boolean.parseBoolean(element.getAttributeValue("statique")),
-							Boolean.parseBoolean(element.getAttributeValue("affiche")),
-							Boolean.parseBoolean(element.getAttributeValue("final")));
+		return new Attribut(
+			element.getAttributeValue("visibilite"),
+			element.getAttributeValue("type"),
+			element.getAttributeValue("nom"),
+			estStatique(element),
+			Boolean.parseBoolean(element.getAttributeValue("affiche")),
+			aPropriete(element, PROP_FINAL)
+		);
 	}
 
 	private Methode lireMethode(Element element)
@@ -112,14 +123,16 @@ public class LecteurXML
 			parametres[i] = parametre.getAttributeValue("nom") + " : " + parametre.getAttributeValue("type");
 		}
 
-		return new Methode(element.getAttributeValue("visibilite"),
-						element.getAttributeValue("nom"),
-						parametres,
-						element.getAttributeValue("typeRetour"),
-						parametres.length,
-						Boolean.parseBoolean(element.getAttributeValue("affiche")),
-						Boolean.parseBoolean(element.getAttributeValue("statique")),
-						Boolean.parseBoolean(element.getAttributeValue("abstraite")));
+		return new Methode(
+			element.getAttributeValue("visibilite"),
+			element.getAttributeValue("nom"),
+			parametres,
+			element.getAttributeValue("typeRetour"),
+			parametres.length,
+			Boolean.parseBoolean(element.getAttributeValue("affiche")),
+			estStatique(element),
+			aPropriete(element, PROP_ABSTRAITE)
+		);
 	}
 
 	private Lien lireLien(Element element, Diagramme diagramme) throws JDOMException
@@ -141,15 +154,17 @@ public class LecteurXML
 			}
 		}
 
-		return new Lien(type,
-						diagramme.getClasseParId(element.getAttributeValue("source")),
-						diagramme.getClasseParId(element.getAttributeValue("cible")),
-						sens,
-						Verification.normaliserMultiplicite(element.getAttributeValue("multSource")),
-						Verification.normaliserMultiplicite(element.getAttributeValue("multCible")),
-						element.getAttributeValue("roleSource"),
-						element.getAttributeValue("roleCible"),
-						association);
+		return new Lien(
+			type,
+			diagramme.getClasseParId(element.getAttributeValue("source")),
+			diagramme.getClasseParId(element.getAttributeValue("cible")),
+			sens,
+			Verification.normaliserMultiplicite(element.getAttributeValue("multSource")),
+			Verification.normaliserMultiplicite(element.getAttributeValue("multCible")),
+			element.getAttributeValue("roleSource"),
+			element.getAttributeValue("roleCible"),
+			association
+		);
 	}
 
 	private int lireEntier(Element element, String nomAttribut) throws JDOMException
@@ -167,6 +182,27 @@ public class LecteurXML
 		{
 			throw new JDOMException("Classe " + element.getAttributeValue("nom") + " : " + nomAttribut + " doit etre un entier (valeur lue : " + valeur + ")");
 		}
+	}
+
+	private boolean estStatique(Element element)
+	{
+		return PORTEE_CLASSE.equals(element.getAttributeValue("portee"));
+	}
+
+	private boolean aPropriete(Element element, String propriete)
+	{
+		String valeur = element.getAttributeValue("proprietes");
+
+		if (valeur == null)
+			return false;
+
+		for (String p : valeur.trim().split("[,\\s]+"))
+		{
+			if (p.equalsIgnoreCase(propriete))
+				return true;
+		}
+
+		return false;
 	}
 
 	/* ------------------------------------------------------------------------- *
@@ -204,7 +240,6 @@ public class LecteurXML
 		Element element = new Element("classe")
 			.setAttribute("id", classe.getId())
 			.setAttribute("nom", classe.getNom())
-			.setAttribute("abstraite", Boolean.toString(classe.estAbstraite()))
 			.setAttribute("x", Integer.toString(classe.getX()))
 			.setAttribute("y", Integer.toString(classe.getY()))
 			.setAttribute("afficherAttributs", Boolean.toString(classe.getAfficherAttributs()))
@@ -212,6 +247,8 @@ public class LecteurXML
 
 		if (classe.getStereotype() != null)
 			element.setAttribute("stereotype", classe.getStereotype());
+
+		ecrireProprietes(element, classe.estAbstraite(), false);
 
 		for (Attribut attribut : classe.getEnsAttribut())
 			element.addContent(ecrireAttribut(attribut));
@@ -227,12 +264,13 @@ public class LecteurXML
 		Element element = new Element("attribut")
 			.setAttribute("nom", attribut.getNomAttribut())
 			.setAttribute("type", attribut.getRetourAttribut())
-			.setAttribute("statique", Boolean.toString(attribut.getEstStatique()))
-			.setAttribute("affiche", Boolean.toString(attribut.getEstVisible()))
-			.setAttribute("final", Boolean.toString(attribut.getEstFinal()));
+			.setAttribute("portee", attribut.getEstStatique() ? PORTEE_CLASSE : PORTEE_INSTANCE)
+			.setAttribute("affiche", Boolean.toString(attribut.getEstVisible()));
 
 		if (attribut.getVisibiliteAttribut() != null)
 			element.setAttribute("visibilite", attribut.getVisibiliteAttribut());
+
+		ecrireProprietes(element, false, attribut.getEstFinal());
 
 		return element;
 	}
@@ -241,14 +279,15 @@ public class LecteurXML
 	{
 		Element element = new Element("methode")
 			.setAttribute("nom", methode.getNomString())
-			.setAttribute("affiche", Boolean.toString(methode.estVisible()))
-			.setAttribute("statique", Boolean.toString(methode.getEstStatique()))
-			.setAttribute("abstraite", Boolean.toString(methode.getEstAbstraite()));
+			.setAttribute("portee", methode.getEstStatique() ? PORTEE_CLASSE : PORTEE_INSTANCE)
+			.setAttribute("affiche", Boolean.toString(methode.estVisible()));
 
 		if (methode.getVisibiliteMethode() != null)
 			element.setAttribute("visibilite", methode.getVisibiliteMethode());
 		if (methode.getRetourMethode() != null)
 			element.setAttribute("typeRetour", methode.getRetourMethode());
+
+		ecrireProprietes(element, methode.getEstAbstraite(), false);
 
 		String[] parametres = methode.getParametreMethode();
 		if (parametres == null)
@@ -293,7 +332,16 @@ public class LecteurXML
 		return element;
 	}
 
+	private void ecrireProprietes(Element element, boolean abstraite, boolean estFinal)
+	{
+		List<String> proprietes = new ArrayList<String>();
 
+		if (abstraite) proprietes.add(PROP_ABSTRAITE);
+		if (estFinal ) proprietes.add(PROP_FINAL);
+
+		if (!proprietes.isEmpty())
+			element.setAttribute("proprietes", String.join(",", proprietes));
+	}
 
 	public boolean estIdentique(File fichier, Diagramme diagramme) throws IOException
 	{
@@ -308,8 +356,7 @@ public class LecteurXML
 		}
 
 		XMLOutputter sortie = new XMLOutputter(Format.getPrettyFormat().setEncoding("UTF-8"));
-		return sortie.outputString(creerDocument(diagrammeCharge))
-			.equals(sortie.outputString(creerDocument(diagramme)));
+		return sortie.outputString(creerDocument(diagrammeCharge)).equals(sortie.outputString(creerDocument(diagramme)));
 	}
 
 	private Document creerDocument(Diagramme diagramme) throws IOException
