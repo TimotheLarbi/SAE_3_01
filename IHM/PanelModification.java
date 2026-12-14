@@ -44,6 +44,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JTextField[] TypesAttributs;
 	private JTextField[] RetoursMethodes;
 	private JTextField[][] Parametres;
+	private JTextField[] Coordonees;
 	private int indiceClasse;
 
 	private Controleur        ctrl;
@@ -70,6 +71,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	{
 		this.frameMere    = frameMere;
 		this.indiceClasse = indiceClasse;
+		this.Coordonees   = new JTextField[2];
 
 		if (indiceClasse != -1)
 		{
@@ -78,10 +80,11 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			int nbAttribut = this.ctrl.getNbAttribut(indiceClasse);
 			int nbMethode  = this.ctrl.getNbMethode(indiceClasse);
 
-			JPanel contenu         = this.preparerContenu();
-			JPanel sectionClasse   = this.creerSection("Classe");
-			JPanel sectionAttribut = this.creerSectionEmpilee("Attributs");
-			JPanel sectionMethode  = this.creerSectionEmpilee("Méthodes");
+			JPanel contenu            = this.preparerContenu();
+			JPanel sectionClasse      = this.creerSection("Classe");
+			JPanel sectionCoordonnees = this.creerSection("Coordonnees");
+			JPanel sectionAttribut    = this.creerSectionEmpilee("Attributs");
+			JPanel sectionMethode     = this.creerSectionEmpilee("Méthodes");
 
 			ImageIcon iconeAjouter = new ImageIcon(
 				new ImageIcon("./images/ajouter.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)
@@ -125,6 +128,16 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.nomClasse.addActionListener(this);
 
 			this.ajouterChamp(sectionClasse, "Nom", this.nomClasse);
+
+			
+			this.Coordonees[0] = new JTextField(String.valueOf(this.frameMere.getControleur().getDiagramme().getClasse(this.indiceClasse).getX()));
+			this.Coordonees[1] = new JTextField(String.valueOf(this.frameMere.getControleur().getDiagramme().getClasse(this.indiceClasse).getY()));
+
+			this.Coordonees[0].addActionListener(this);
+			this.Coordonees[1].addActionListener(this);
+			
+			this.ajouterChamp(sectionCoordonnees, "X", this.Coordonees[0]);
+			this.ajouterChamp(sectionCoordonnees, "Y", this.Coordonees[1]);
 
 			if(nbAttribut == 0)
 				sectionAttribut.add(this.creerLigneVide("Aucun attribut", this.btnAjouterAttribut));
@@ -193,6 +206,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				sectionMethode.add(this.btnAjouterMethode);
 
 			contenu.add(sectionClasse);
+			contenu.add(sectionCoordonnees);
 			contenu.add(sectionAttribut);
 			contenu.add(sectionMethode);
 
@@ -214,6 +228,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.TypesAttributs[cptAttribut].setText(this.ctrl.getTypeAttribut(indice, cptAttribut));
 			this.actualiserBoutonVisibilite(this.btnVisiAttribut[cptAttribut], this.ctrl.estAttributVisible(indice, cptAttribut), "cet attribut");
 		}
+
+		this.Coordonees[0].setText(String.valueOf(this.ctrl.getDiagramme().getClasse(indice).getX()));
+		this.Coordonees[1].setText(String.valueOf(this.ctrl.getDiagramme().getClasse(indice).getY()));
 
 		for (int cptMethode = 0 ; cptMethode < this.Methodes.length ; cptMethode++)
 		{
@@ -639,6 +656,32 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 					erreur = this.ctrl.modifierParametre(this.indiceClasse, cptMethode, cptParametre, this.Parametres[cptMethode][cptParametre].getText());
 			}
 		}
+
+		
+		if (e.getSource() == this.Coordonees[0])
+		{
+			try
+			{
+				this.ctrl.getDiagramme().getClasse(this.indiceClasse).setX(Integer.parseInt(this.Coordonees[0].getText()));
+			}
+			catch(NumberFormatException exception)
+			{
+				erreur = "La coordonnée X doit être un entier.";
+			}
+		}
+
+		if (e.getSource() == this.Coordonees[1])
+		{
+			try
+			{
+				this.ctrl.getDiagramme().getClasse(this.indiceClasse).setY(Integer.parseInt(this.Coordonees[1].getText()));
+			}
+			catch(NumberFormatException exception)
+			{
+				erreur = "La coordonnée Y doit être un entier.";
+			}
+		}
+
 
 		if(erreur != null)
 			JOptionPane.showMessageDialog(this, erreur, "Valeur invalide", JOptionPane.ERROR_MESSAGE);
