@@ -15,11 +15,6 @@ public class Attribut
     private boolean  visible   ;
     private boolean  finale    ;
 
-    /**
- 	 * Permet de créer les différente Attribut du diagramme
-     * et de connaitre leur propriete.
- 	 */
-
     public Attribut ( String visibiliteAttribut , String retourAttribut , String nomAttribut , boolean statique , boolean visible , boolean finale )
     {
         this.visibiliteAttribut = visibiliteAttribut ;
@@ -39,17 +34,17 @@ public class Attribut
     public String  getRetourAttribut     () { return this.retourAttribut     ;}
     public String  getNomAttribut        () { return this.nomAttribut        ;}
 
-    public boolean estStatique           () { return this.statique           ;}
-    public boolean estVisible            () { return this.visible            ;}
-    public boolean estFinale             () { return this.finale             ;}
+    public boolean estStatique () { return this.statique           ;}
+    public boolean estVisible  () { return this.visible            ;}
+    public boolean estFinale   () { return this.finale             ;}
 
     /*------------------*
 	 * Setters
 	 *-----------------*/
 
-    public void setVisibiliteAttribut    (String  visibiliteAttribut) { this.visibiliteAttribut = visibiliteAttribut ;}
-    public void setRetourAttribut        (String  retourAttribut    ) { this.retourAttribut     = retourAttribut     ;}
-    public void setNomAttribut           (String  nomAttribut       ) { this.nomAttribut        = nomAttribut        ;}
+    public void setVisibiliteAttribut (String  visibiliteAttribut) { this.visibiliteAttribut = visibiliteAttribut ;}
+    public void setRetourAttribut     (String  retourAttribut    ) { this.retourAttribut     = retourAttribut     ;}
+    public void setNomAttribut        (String  nomAttribut       ) { this.nomAttribut        = nomAttribut        ;}
    
 
     public void setStatique ( boolean statique ) { this.statique = statique ;}
