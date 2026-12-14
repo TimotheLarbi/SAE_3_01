@@ -1,7 +1,5 @@
 package metier;
 
-import javax.swing.Action;
-
 import Controleur.Controleur;
 
 public class Pile 
@@ -22,6 +20,10 @@ public class Pile
 
 	private Lien[]     pileLien; 
 	private int        nbrElementPileLien ;
+
+	private Runnable[] pileRefaire;
+	private int        nbrElementPileRefaire;
+	private boolean    refaireEnCours;
 	
 
 	public Pile(Controleur ctrl) 
@@ -42,6 +44,9 @@ public class Pile
 		
 		this.pileLien               = new Lien[100];
 		this.nbrElementPileLien     = 0;
+
+		this.refaireEnCours         = false;
+		this.viderRefaire();
 	}
 
 	public void vider()
@@ -60,11 +65,25 @@ public class Pile
 
 		this.pileLien               = new Lien[100];
 		this.nbrElementPileLien     = 0;
+
+		this.refaireEnCours         = false;
+		this.viderRefaire();
 	}
 
 	public boolean estVide()
 	{
 		return this.nbrElementPile == 0;
+	}
+
+	public boolean peutRefaire()
+	{
+		return this.nbrElementPileRefaire > 0;
+	}
+
+	private void viderRefaire()
+	{
+		this.pileRefaire           = new Runnable[100];
+		this.nbrElementPileRefaire = 0;
 	}
 
 	/*------------------*
@@ -105,6 +124,9 @@ public class Pile
 	{
 		if (this.nbrElementPile < this.pile.length)
 		{
+			if (!this.refaireEnCours)
+				this.viderRefaire();
+
 			this.pile[this.nbrElementPile] = str;
 			this.nbrElementPile++;
 		}
@@ -141,7 +163,15 @@ public class Pile
 			{
 				Classe c = this.depilerClasse();
 				if (c != null)
+				{
 					this.ctrl.supprimerClasseSansEmpiler(c);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.ajouterClasseSansEmpiler(c);
+						this.empiler(str, c);
+					});
+				}
 			}
 			case "SUPPR_CLASSE" ->
 			{
@@ -152,73 +182,171 @@ public class Pile
 				int nbLiens = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
 				for (int i = 0; i < nbLiens; i++)
 					this.depiler();
+
+				if (c != null)
+				{
+					this.empilerRefaire(() ->
+					{
+						for (int i = 0; i < nbLiens; i++)
+							this.refaire();
+
+						this.ctrl.supprimerClasseSansEmpiler(c);
+						this.empiler(str, c);
+					});
+				}
 			}
 			case "AJOUT_METHODE" ->
 			{
 				Methode m = this.depilerMethode();
 				Classe  c = this.ctrl.getIdClasse(parts[1]);
 				if (c != null && m != null)
+				{
 					this.ctrl.supprimerMethodeSansEmpiler(c, m);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.ajouterMethodeSansEmpiler(c, m);
+						this.empiler(str, m);
+					});
+				}
 			}
 			case "SUPPR_METHODE" ->
 			{
 				Methode m = this.depilerMethode();
 				Classe  c = this.ctrl.getIdClasse(parts[1]);
 				if (c != null && m != null)
+				{
 					this.ctrl.ajouterMethodeSansEmpiler(c, m);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.supprimerMethodeSansEmpiler(c, m);
+						this.empiler(str, m);
+					});
+				}
 			}
 			case "AJOUT_ATTRIBUT" ->
 			{
 				Attribut a = this.depilerAttribut();
 				Classe   c = this.ctrl.getIdClasse(parts[1]);
 				if (c != null && a != null)
+				{
 					this.ctrl.supprimerAttributSansEmpiler(c, a);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.ajouterAttributSansEmpiler(c, a);
+						this.empiler(str, a);
+					});
+				}
 			}
 			case "SUPPR_ATTRIBUT" ->
 			{
 				Attribut a = this.depilerAttribut();
 				Classe   c = this.ctrl.getIdClasse(parts[1]);
 				if (c != null && a != null)
+				{
 					this.ctrl.ajouterAttributSansEmpiler(c, a);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.supprimerAttributSansEmpiler(c, a);
+						this.empiler(str, a);
+					});
+				}
 			}
 			case "DEPLACER_CLASSE" ->
 			{
 				Classe c = this.ctrl.getIdClasse(parts[1]);
 				if (c != null)
+				{
+					int xActuel = c.getX();
+					int yActuel = c.getY();
+
 					this.ctrl.deplacerClasseSansEmpiler(c, Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.deplacerClasseSansEmpiler(c, xActuel, yActuel);
+						this.empiler(str);
+					});
+				}
 			}
 
 
 			case "MODIFIER_CLASSE" ->
 			{
-	
-				this.ctrl.modifierClasseSansEmpiler(  Integer.parseInt(parts[1]) , parts[2]);
-				
+				int    indice    = Integer.parseInt(parts[1]);
+				String nomActuel = this.ctrl.getNomClasse(indice);
+
+				this.ctrl.modifierClasseSansEmpiler(indice, parts[2]);
+
+				this.empilerRefaire(() ->
+				{
+					this.ctrl.modifierClasseSansEmpiler(indice, nomActuel);
+					this.empiler(str);
+				});
 			}
 			case "MODIFIER_ATTRIBUT" ->
 			{
+				int indiceClasse    = Integer.parseInt(parts[2]);
+				int indiceAttribut  = Integer.parseInt(parts[3]);
+
 				if ( parts[1].equals( "MODIF_NOM_ATTRIBUT" ) )
-					this.ctrl.modifierAttributSansEmpiler(  Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , parts[4]);
+				{
+					String nomActuel = this.ctrl.getNomAttribut(indiceClasse, indiceAttribut);
+
+					this.ctrl.modifierAttributSansEmpiler(indiceClasse, indiceAttribut, parts[4]);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.modifierAttributSansEmpiler(indiceClasse, indiceAttribut, nomActuel);
+						this.empiler(str);
+					});
+				}
 
 				if ( parts[1] .equals( "MODIF_VISU_ATTRIBUT" ) )
 				{
-					if ( parts[4].equals("true") )
-						this.ctrl.setVisibiliteAttributSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , false ) ;
-					else 
-						this.ctrl.setVisibiliteAttributSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , true ) ;
+					boolean visible = Boolean.parseBoolean(parts[4]);
+
+					this.ctrl.setVisibiliteAttributSansEmpiler(indiceClasse, indiceAttribut, !visible);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.setVisibiliteAttributSansEmpiler(indiceClasse, indiceAttribut, visible);
+						this.empiler(str);
+					});
 				}
 			}
 			case "MODIFIER_METHODE" ->
 			{
+				int indiceClasse   = Integer.parseInt(parts[2]);
+				int indiceMethode  = Integer.parseInt(parts[3]);
+
 				if ( parts[1] .equals( "MODIF_NOM_METHODE" ) )
-					this.ctrl.modifierMethodeSansEmpiler(  Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , parts[4]);
-				
+				{
+					String nomActuel = this.ctrl.getNomMethode(indiceClasse, indiceMethode);
+
+					this.ctrl.modifierMethodeSansEmpiler(indiceClasse, indiceMethode, parts[4]);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.modifierMethodeSansEmpiler(indiceClasse, indiceMethode, nomActuel);
+						this.empiler(str);
+					});
+				}
+
 				if ( parts[1] .equals ( "MODIF_VISU_METH" ) )
 				{
-					if ( parts[4].equals("true") )
-						this.ctrl.setVisibiliteMethodeSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , false ) ;
-					else 
-						this.ctrl.setVisibiliteMethodeSansEmpiler( Integer.parseInt(parts[2])  , Integer.parseInt(parts[3]) , true ) ;
+					boolean visible = Boolean.parseBoolean(parts[4]);
+
+					this.ctrl.setVisibiliteMethodeSansEmpiler(indiceClasse, indiceMethode, !visible);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.setVisibiliteMethodeSansEmpiler(indiceClasse, indiceMethode, visible);
+						this.empiler(str);
+					});
 				}
 			}
 
@@ -229,13 +357,29 @@ public class Pile
 			{
 				Lien l = this.depilerLien();
 				if (l != null)
+				{
 					this.ctrl.supprimerLienSansEmpiler(l);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.ajouterLienSansEmpiler(l);
+						this.empiler(str, l);
+					});
+				}
 			}
 			case "SUPPR_LIEN" ->
 			{
 				Lien l = this.depilerLien();
 				if (l != null)
+				{
 					this.ctrl.ajouterLienSansEmpiler(l);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.supprimerLienSansEmpiler(l);
+						this.empiler(str, l);
+					});
+				}
 			}
 			case "SUPPR_CLASSE_et_LIEN" ->
 			{
@@ -254,6 +398,38 @@ public class Pile
 
 		return true;
 	}
+
+	/*------------------*
+	 * Refaire
+	 *-----------------*/
+
+	public boolean refaire()
+	{
+		if (!this.peutRefaire())
+			return false;
+
+		this.nbrElementPileRefaire--;
+		Runnable action = this.pileRefaire[this.nbrElementPileRefaire];
+		this.pileRefaire[this.nbrElementPileRefaire] = null;
+
+		boolean avant = this.refaireEnCours;
+
+		this.refaireEnCours = true;
+		action.run();
+		this.refaireEnCours = avant;
+
+		return true;
+	}
+
+	private void empilerRefaire(Runnable action)
+	{
+		if (this.nbrElementPileRefaire < this.pileRefaire.length)
+		{
+			this.pileRefaire[this.nbrElementPileRefaire] = action;
+			this.nbrElementPileRefaire++;
+		}
+	}
+
 	private Classe depilerClasse()
 	{
 		if (this.nbrElementPileClasse == 0)

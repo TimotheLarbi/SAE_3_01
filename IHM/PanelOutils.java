@@ -126,7 +126,8 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 		}
 		else if(e.getSource() == this.btnRefaire)
 		{
-			
+			this.frameMere.getControleur().appliquerRefaire();
+			this.updateMode();
 		}
 	}
 	
