@@ -2,6 +2,11 @@ package metier;
 
 import java.util.ArrayList;
 
+/**
+* Permet de créer les différentes classes du diagramme
+* et de stocker leurs attributs et méthodes
+*/
+
 public class Classe
 {
 	private String  id;
@@ -17,11 +22,6 @@ public class Classe
 
 	private ArrayList<Methode>  methode;
 	private ArrayList<Attribut> attribut;
-
-	/**
- 	 * Permet de créer les différentes classes du diagramme
-     * et de stocker leurs attributs et méthodes.
- 	 */
 
 	public Classe(String id, String nom, String stereotype, String propriete, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
