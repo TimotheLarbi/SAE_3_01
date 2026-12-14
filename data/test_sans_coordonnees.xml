@@ -1,50 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme nom="Test sans coordonnées - bibliothèque">
-  <classe id="Personne" nom="Personne" abstraite="true" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="nom" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="prenom" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="getNom" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="String" />
-    <methode nom="getPrenom" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="String" />
+  <classe id="Personne" nom="Personne" proprietes="abstract" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="nom" type="String" affiche="true" visibilite="private" />
+    <attribut nom="prenom" type="String" affiche="true" visibilite="private" />
+    <methode nom="getNom" affiche="true" visibilite="public" typeRetour="String" />
+    <methode nom="getPrenom" affiche="true" visibilite="public" typeRetour="String" />
   </classe>
-  <classe id="Membre" nom="Membre" abstraite="false" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="numero" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="dateInscription" type="LocalDate" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="emprunter" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+  <classe id="Membre" nom="Membre" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="numero" type="int" affiche="true" visibilite="private" />
+    <attribut nom="dateInscription" type="LocalDate" affiche="true" visibilite="private" />
+    <methode nom="emprunter" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="rendre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+    <methode nom="rendre" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
   </classe>
-  <classe id="Livre" nom="Livre" abstraite="false" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="titre" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="isbn" type="String" statique="false" affiche="true" final="true" visibilite="private" />
-    <attribut nom="disponible" type="boolean" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="estDisponible" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="boolean" />
-    <methode nom="getTitre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="String" />
+  <classe id="Livre" nom="Livre" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="titre" type="String" affiche="true" visibilite="private" />
+    <attribut nom="isbn" type="String" affiche="true" proprietes="gele" visibilite="private" />
+    <attribut nom="disponible" type="boolean" affiche="true" visibilite="private" />
+    <methode nom="estDisponible" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="getTitre" affiche="true" visibilite="public" typeRetour="String" />
   </classe>
-  <classe id="Pret" nom="Pret" abstraite="false" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="dateDebut" type="LocalDate" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="dateFin" type="LocalDate" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="Pret" nom="Pret" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="dateDebut" type="LocalDate" affiche="true" visibilite="private" />
+    <attribut nom="dateFin" type="LocalDate" affiche="true" visibilite="private" />
   </classe>
-  <classe id="Bibliotheque" nom="Bibliotheque" abstraite="false" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="livres" type="List&lt;Livre&gt;" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="membres" type="List&lt;Membre&gt;" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="ajouterLivre" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+  <classe id="Bibliotheque" nom="Bibliotheque" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="livres" type="List&lt;Livre&gt;" affiche="true" visibilite="private" />
+    <attribut nom="membres" type="List&lt;Membre&gt;" affiche="true" visibilite="private" />
+    <methode nom="ajouterLivre" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="chercher" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="List&lt;Livre&gt;">
+    <methode nom="chercher" affiche="true" visibilite="public" typeRetour="List&lt;Livre&gt;">
       <parametre nom="titre" type="String" />
     </methode>
   </classe>
-  <classe id="Empruntable" nom="Empruntable" abstraite="true" afficherAttributs="true" afficherMethodes="true" stereotype="interface">
-    <methode nom="estDisponible" affiche="true" statique="false" abstraite="true" visibilite="public" typeRetour="boolean" />
+  <classe id="Empruntable" nom="Empruntable" proprietes="abstract" afficherAttributs="true" afficherMethodes="true" stereotype="interface">
+    <methode nom="estDisponible" affiche="true" proprietes="abstract" visibilite="public" typeRetour="boolean" />
   </classe>
-  <classe id="Vide" nom="Vide" abstraite="false" x="300" afficherAttributs="true" afficherMethodes="true" />
-  <classe id="ServiceGestionEmpruntsEtRetours" nom="ServiceGestionEmpruntsEtRetours" abstraite="false" afficherAttributs="true" afficherMethodes="true" stereotype="service">
-    <attribut nom="bibliotheque" type="Bibliotheque" statique="false" affiche="true" final="true" visibilite="private" />
-    <methode nom="enregistrerPret" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="Pret">
+  <classe id="Vide" nom="Vide" x="300" afficherAttributs="true" afficherMethodes="true" />
+  <classe id="ServiceGestionEmpruntsEtRetours" nom="ServiceGestionEmpruntsEtRetours" afficherAttributs="true" afficherMethodes="true" stereotype="service">
+    <attribut nom="bibliotheque" type="Bibliotheque" affiche="true" proprietes="gele" visibilite="private" />
+    <methode nom="enregistrerPret" affiche="true" visibilite="public" typeRetour="Pret">
       <parametre nom="membre" type="Membre" />
       <parametre nom="livre" type="Livre" />
     </methode>

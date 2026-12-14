@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme nom="Diagramme de test infernal - nom volontairement très très long pour voir comment le titre et la fenêtre se débrouillent avec un texte qui n'en finit plus &amp; des caractères spéciaux : é à ç ñ 日本語">
-  <classe id="Vide" nom="Vide" abstraite="false" x="80" y="80" afficherAttributs="true" afficherMethodes="true" />
-  <classe id="Cachee" nom="Cachee" abstraite="false" x="380" y="80" afficherAttributs="false" afficherMethodes="false">
-    <attribut nom="secret" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="code" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="reveler" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="cacher" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+  <classe id="Vide" nom="Vide" x="80" y="80" afficherAttributs="true" afficherMethodes="true" />
+  <classe id="Cachee" nom="Cachee" x="380" y="80" afficherAttributs="false" afficherMethodes="false">
+    <attribut nom="secret" type="String" affiche="true" visibilite="private" />
+    <attribut nom="code" type="int" affiche="true" visibilite="private" />
+    <methode nom="reveler" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="cacher" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="MembresMasques" nom="MembresMasques" abstraite="false" x="680" y="80" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="visible1" type="int" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="invisible1" type="int" statique="false" affiche="false" final="false" visibilite="public" />
-    <attribut nom="invisible2" type="int" statique="false" affiche="false" final="false" visibilite="public" />
-    <methode nom="tousMasques1" affiche="false" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="tousMasques2" affiche="false" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+  <classe id="MembresMasques" nom="MembresMasques" x="680" y="80" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="visible1" type="int" affiche="true" visibilite="public" />
+    <attribut nom="invisible1" type="int" affiche="false" visibilite="public" />
+    <attribut nom="invisible2" type="int" affiche="false" visibilite="public" />
+    <methode nom="tousMasques1" affiche="false" visibilite="public" typeRetour="void" />
+    <methode nom="tousMasques2" affiche="false" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="NomLong" nom="ClasseAuNomExtremementLongQuiDepasseLargementLaLargeurNormaleDUneClasseUML" abstraite="false" x="980" y="80" afficherAttributs="true" afficherMethodes="true" stereotype="serviceMetierTresLongPourVoirCommentLAffichageSeDebrouille">
-    <attribut nom="attributAuNomInterminableQuiNeTientDansAucuneBoiteRaisonnable" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Optional&lt;CompletableFuture&lt;ResponseEntity&lt;List&lt;ClasseAuNomExtremementLong&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="methodeAvecBeaucoupTropDeParametres" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="Map&lt;String, List&lt;Integer&gt;&gt;">
+  <classe id="NomLong" nom="ClasseAuNomExtremementLongQuiDepasseLargementLaLargeurNormaleDUneClasseUML" x="980" y="80" afficherAttributs="true" afficherMethodes="true" stereotype="serviceMetierTresLongPourVoirCommentLAffichageSeDebrouille">
+    <attribut nom="attributAuNomInterminableQuiNeTientDansAucuneBoiteRaisonnable" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Optional&lt;CompletableFuture&lt;ResponseEntity&lt;List&lt;ClasseAuNomExtremementLong&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;" affiche="true" visibilite="private" />
+    <methode nom="methodeAvecBeaucoupTropDeParametres" affiche="true" visibilite="public" typeRetour="Map&lt;String, List&lt;Integer&gt;&gt;">
       <parametre nom="premierParametre" type="String" />
       <parametre nom="deuxiemeParametre" type="List&lt;Map&lt;String, Integer&gt;&gt;" />
       <parametre nom="troisiemeParametre" type="int" />
@@ -30,114 +30,114 @@
       <parametre nom="dixiemeParametre" type="Class&lt;?&gt;" />
     </methode>
   </classe>
-  <classe id="Debordement" nom="Debordement" abstraite="false" x="80" y="500" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="attr01" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="attr02" type="String" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="attr03" type="double" statique="false" affiche="true" final="false" visibilite="protege" />
-    <attribut nom="attr04" type="boolean" statique="true" affiche="true" final="false" visibilite="package" />
-    <attribut nom="attr05" type="long" statique="false" affiche="true" final="true" visibilite="private" />
-    <attribut nom="attr06" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="attr07" type="String" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="attr08" type="double" statique="false" affiche="true" final="false" visibilite="protege" />
-    <attribut nom="attr09" type="boolean" statique="false" affiche="true" final="false" visibilite="package" />
-    <attribut nom="attr10" type="long" statique="true" affiche="true" final="true" visibilite="private" />
-    <attribut nom="attr11" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="attr12" type="String" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="attr13" type="double" statique="false" affiche="true" final="false" visibilite="protege" />
-    <attribut nom="attr14" type="boolean" statique="false" affiche="true" final="false" visibilite="package" />
-    <attribut nom="attr15" type="long" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="attr16" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="attr17" type="String" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="attr18" type="double" statique="false" affiche="true" final="false" visibilite="protege" />
-    <attribut nom="attr19" type="boolean" statique="false" affiche="true" final="false" visibilite="package" />
-    <attribut nom="attr20" type="long" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="m01" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="m02" affiche="true" statique="false" abstraite="false" visibilite="private" typeRetour="int" />
-    <methode nom="m03" affiche="true" statique="false" abstraite="false" visibilite="protege" typeRetour="String" />
-    <methode nom="m04" affiche="true" statique="true" abstraite="false" visibilite="package" typeRetour="void" />
-    <methode nom="m05" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+  <classe id="Debordement" nom="Debordement" x="80" y="500" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="attr01" type="int" affiche="true" visibilite="private" />
+    <attribut nom="attr02" type="String" affiche="true" visibilite="public" />
+    <attribut nom="attr03" type="double" affiche="true" visibilite="protege" />
+    <attribut nom="attr04" type="boolean" portee="classe" affiche="true" visibilite="package" />
+    <attribut nom="attr05" type="long" affiche="true" proprietes="gele" visibilite="private" />
+    <attribut nom="attr06" type="int" affiche="true" visibilite="private" />
+    <attribut nom="attr07" type="String" affiche="true" visibilite="public" />
+    <attribut nom="attr08" type="double" affiche="true" visibilite="protege" />
+    <attribut nom="attr09" type="boolean" affiche="true" visibilite="package" />
+    <attribut nom="attr10" type="long" portee="classe" affiche="true" proprietes="gele" visibilite="private" />
+    <attribut nom="attr11" type="int" affiche="true" visibilite="private" />
+    <attribut nom="attr12" type="String" affiche="true" visibilite="public" />
+    <attribut nom="attr13" type="double" affiche="true" visibilite="protege" />
+    <attribut nom="attr14" type="boolean" affiche="true" visibilite="package" />
+    <attribut nom="attr15" type="long" affiche="true" visibilite="private" />
+    <attribut nom="attr16" type="int" affiche="true" visibilite="private" />
+    <attribut nom="attr17" type="String" affiche="true" visibilite="public" />
+    <attribut nom="attr18" type="double" affiche="true" visibilite="protege" />
+    <attribut nom="attr19" type="boolean" affiche="true" visibilite="package" />
+    <attribut nom="attr20" type="long" affiche="true" visibilite="private" />
+    <methode nom="m01" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="m02" affiche="true" visibilite="private" typeRetour="int" />
+    <methode nom="m03" affiche="true" visibilite="protege" typeRetour="String" />
+    <methode nom="m04" affiche="true" portee="classe" visibilite="package" typeRetour="void" />
+    <methode nom="m05" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="a" type="int" />
     </methode>
-    <methode nom="m06" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="m07" affiche="true" statique="false" abstraite="false" visibilite="private" typeRetour="int" />
-    <methode nom="m08" affiche="true" statique="false" abstraite="false" visibilite="protege" typeRetour="String" />
-    <methode nom="m09" affiche="true" statique="false" abstraite="false" visibilite="package" typeRetour="void" />
-    <methode nom="m10" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void">
+    <methode nom="m06" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="m07" affiche="true" visibilite="private" typeRetour="int" />
+    <methode nom="m08" affiche="true" visibilite="protege" typeRetour="String" />
+    <methode nom="m09" affiche="true" visibilite="package" typeRetour="void" />
+    <methode nom="m10" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="a" type="int" />
       <parametre nom="b" type="int" />
     </methode>
-    <methode nom="m11" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="m12" affiche="true" statique="false" abstraite="false" visibilite="private" typeRetour="int" />
-    <methode nom="m13" affiche="true" statique="false" abstraite="false" visibilite="protege" typeRetour="String" />
-    <methode nom="m14" affiche="true" statique="false" abstraite="false" visibilite="package" typeRetour="void" />
-    <methode nom="m15" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="m16" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
-    <methode nom="m17" affiche="true" statique="false" abstraite="false" visibilite="private" typeRetour="int" />
-    <methode nom="m18" affiche="true" statique="false" abstraite="false" visibilite="protege" typeRetour="String" />
-    <methode nom="m19" affiche="true" statique="false" abstraite="false" visibilite="package" typeRetour="void" />
-    <methode nom="m20" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+    <methode nom="m11" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="m12" affiche="true" visibilite="private" typeRetour="int" />
+    <methode nom="m13" affiche="true" visibilite="protege" typeRetour="String" />
+    <methode nom="m14" affiche="true" visibilite="package" typeRetour="void" />
+    <methode nom="m15" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="m16" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="m17" affiche="true" visibilite="private" typeRetour="int" />
+    <methode nom="m18" affiche="true" visibilite="protege" typeRetour="String" />
+    <methode nom="m19" affiche="true" visibilite="package" typeRetour="void" />
+    <methode nom="m20" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="Speciaux" nom="Spéciaux_Ünïcödé_日本語$" abstraite="false" x="500" y="500" afficherAttributs="true" afficherMethodes="true" stereotype="spécial &amp; &quot;guillemets&quot; l'apostrophe — ★">
-    <attribut nom="nom_avec_underscore" type="String" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="$dollar" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="日本語" type="Élève" statique="false" affiche="true" final="false" visibilite="protege" />
-    <attribut nom="matrice" type="int[][][]" statique="false" affiche="true" final="false" visibilite="package" />
-    <attribut nom="dictionnaireImbrique" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Livre&gt;&gt;&gt;&gt;" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="jokerExtends" type="List&lt;? extends Number&gt;" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="jokerSuper" type="Map&lt;String, ? super Integer&gt;" statique="false" affiche="true" final="false" visibilite="private" />
-    <attribut nom="qualifie" type="java.util.List&lt;java.lang.String&gt;" statique="false" affiche="true" final="false" visibilite="public" />
-    <attribut nom="tableauGenerique" type="List&lt;String&gt;[]" statique="false" affiche="true" final="false" visibilite="package" />
-    <methode nom="méthodeAvecÀccents" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="">
+  <classe id="Speciaux" nom="Spéciaux_Ünïcödé_日本語$" x="500" y="500" afficherAttributs="true" afficherMethodes="true" stereotype="spécial &amp; &quot;guillemets&quot; l'apostrophe — ★">
+    <attribut nom="nom_avec_underscore" type="String" affiche="true" visibilite="private" />
+    <attribut nom="$dollar" type="int" affiche="true" visibilite="private" />
+    <attribut nom="日本語" type="Élève" affiche="true" visibilite="protege" />
+    <attribut nom="matrice" type="int[][][]" affiche="true" visibilite="package" />
+    <attribut nom="dictionnaireImbrique" type="Map&lt;String, List&lt;Map&lt;Integer, Set&lt;Livre&gt;&gt;&gt;&gt;" affiche="true" visibilite="public" />
+    <attribut nom="jokerExtends" type="List&lt;? extends Number&gt;" affiche="true" visibilite="private" />
+    <attribut nom="jokerSuper" type="Map&lt;String, ? super Integer&gt;" affiche="true" visibilite="private" />
+    <attribut nom="qualifie" type="java.util.List&lt;java.lang.String&gt;" affiche="true" visibilite="public" />
+    <attribut nom="tableauGenerique" type="List&lt;String&gt;[]" affiche="true" visibilite="package" />
+    <methode nom="méthodeAvecÀccents" affiche="true" visibilite="public" typeRetour="">
       <parametre nom="p" type="String" />
       <parametre nom="q" type="Map&lt;String, ? extends Number&gt;" />
     </methode>
-    <methode nom="Spéciaux_Ünïcödé_日本語$" affiche="true" statique="false" abstraite="false" visibilite="public" />
-    <methode nom="init$" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+    <methode nom="Spéciaux_Ünïcödé_日本語$" affiche="true" visibilite="public" />
+    <methode nom="init$" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="Doublon1" nom="Doublon" abstraite="false" x="900" y="500" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="premier" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="Doublon1" nom="Doublon" x="900" y="500" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="premier" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="Doublon2" nom="doublon" abstraite="false" x="1200" y="500" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="second" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="Doublon2" nom="doublon" x="1200" y="500" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="second" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="Superposee1" nom="Superposee1" abstraite="false" x="80" y="1100" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="a" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="f" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+  <classe id="Superposee1" nom="Superposee1" x="80" y="1100" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="a" type="int" affiche="true" visibilite="private" />
+    <methode nom="f" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="Superposee2" nom="Superposee2" abstraite="false" x="80" y="1100" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="b" type="int" statique="false" affiche="true" final="false" visibilite="private" />
-    <methode nom="g" affiche="true" statique="false" abstraite="false" visibilite="public" typeRetour="void" />
+  <classe id="Superposee2" nom="Superposee2" x="80" y="1100" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="b" type="int" affiche="true" visibilite="private" />
+    <methode nom="g" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
-  <classe id="Negative" nom="Negative" abstraite="false" x="-300" y="-150" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="enHautAGauche" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="Negative" nom="Negative" x="-300" y="-150" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="enHautAGauche" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="Lointaine" nom="Lointaine" abstraite="false" x="50000" y="40000" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="auBoutDuMonde" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="Lointaine" nom="Lointaine" x="50000" y="40000" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="auBoutDuMonde" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="NomMinimal" nom="X" abstraite="false" x="500" y="1100" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="orphelin" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="NomMinimal" nom="X" x="500" y="1100" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="orphelin" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="Combos" nom="Combos" abstraite="true" x="900" y="1100" afficherAttributs="true" afficherMethodes="true" stereotype="interface">
-    <attribut nom="toutLeMonde" type="int" statique="true" affiche="true" final="true" visibilite="public" />
-    <attribut nom="statiqueFinalCache" type="int" statique="true" affiche="false" final="true" visibilite="private" />
-    <attribut nom="packageFinal" type="int" statique="false" affiche="true" final="true" visibilite="package" />
-    <attribut nom="protegeStatique" type="int" statique="true" affiche="true" final="false" visibilite="protege" />
-    <methode nom="staticEtAbstraite" affiche="true" statique="true" abstraite="true" visibilite="public" typeRetour="void" />
-    <methode nom="privateEtAbstraite" affiche="true" statique="false" abstraite="true" visibilite="private" typeRetour="void" />
-    <methode nom="Combos" affiche="true" statique="false" abstraite="true" visibilite="package" />
-    <methode nom="toutVrai" affiche="false" statique="true" abstraite="true" visibilite="protege" typeRetour="void" />
+  <classe id="Combos" nom="Combos" proprietes="abstract" x="900" y="1100" afficherAttributs="true" afficherMethodes="true" stereotype="interface">
+    <attribut nom="toutLeMonde" type="int" portee="classe" affiche="true" proprietes="gele" visibilite="public" />
+    <attribut nom="statiqueFinalCache" type="int" portee="classe" affiche="false" proprietes="gele" visibilite="private" />
+    <attribut nom="packageFinal" type="int" affiche="true" proprietes="gele" visibilite="package" />
+    <attribut nom="protegeStatique" type="int" portee="classe" affiche="true" visibilite="protege" />
+    <methode nom="staticEtAbstraite" affiche="true" portee="classe" proprietes="abstract" visibilite="public" typeRetour="void" />
+    <methode nom="privateEtAbstraite" affiche="true" proprietes="abstract" visibilite="private" typeRetour="void" />
+    <methode nom="Combos" affiche="true" proprietes="abstract" visibilite="package" />
+    <methode nom="toutVrai" affiche="false" portee="classe" proprietes="abstract" visibilite="protege" typeRetour="void" />
   </classe>
-  <classe id="Classe-Id.Bizarre_1" nom="IdBizarre" abstraite="false" x="1300" y="1100" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="x" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="Classe-Id.Bizarre_1" nom="IdBizarre" x="1300" y="1100" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="x" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="CycleA" nom="CycleA" abstraite="false" x="80" y="1500" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="a" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="CycleA" nom="CycleA" x="80" y="1500" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="a" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="CycleB" nom="CycleB" abstraite="false" x="400" y="1500" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="b" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="CycleB" nom="CycleB" x="400" y="1500" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="b" type="int" affiche="true" visibilite="private" />
   </classe>
-  <classe id="CycleC" nom="CycleC" abstraite="false" x="240" y="1700" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="c" type="int" statique="false" affiche="true" final="false" visibilite="private" />
+  <classe id="CycleC" nom="CycleC" x="240" y="1700" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="c" type="int" affiche="true" visibilite="private" />
   </classe>
   <lien type="heritage" source="CycleA" cible="CycleB" sens="source_vers_cible" />
   <lien type="heritage" source="CycleB" cible="CycleC" sens="source_vers_cible" />
