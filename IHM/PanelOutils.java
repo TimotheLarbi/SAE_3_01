@@ -7,6 +7,7 @@ import java.awt.event.*;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class PanelOutils extends JPanel implements ActionListener, MouseListener
@@ -28,6 +29,9 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 	private ImageIcon iconeSelectionMultipleSelectionnee;
 	private ImageIcon iconeRelier;
 	private ImageIcon iconeRelierSelectionne;
+
+	private JLabel    labelX;
+	private JLabel    labelY;
 
 	public PanelOutils(Frame frameMere)
 	{
@@ -57,6 +61,9 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 		this.btnAnnuler     = new JButton(new ImageIcon(new ImageIcon("./images/annuler.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 		this.btnRefaire     = new JButton(new ImageIcon(new ImageIcon("./images/refaire.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 
+		this.labelX = new JLabel();
+		this.labelY = new JLabel();
+
 		this.modeActif = this.btnDeplacement;
 
 		JButton[] tabBtn = {
@@ -69,6 +76,7 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 			this.btnRefaire,			
 		};
 
+
 		for(JButton btn : tabBtn )
 		{
 			btn.setSize(new Dimension(32, 32));
@@ -80,6 +88,10 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 			btn.addMouseListener(this);
 			this.add(btn);
 		}
+
+		this.add(this.labelX);
+		this.add(this.labelY);
+
 	}
 
 	private ImageIcon chargerIcone(String nomFichier)
@@ -124,6 +136,12 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 		this.btnDeplacement.setIcon(this.modeActif == this.btnDeplacement ? this.iconeDeplacementSelectionne : this.iconeDeplacement);
 		this.btnSelecMulti.setIcon(this.modeActif == this.btnSelecMulti ? this.iconeSelectionMultipleSelectionnee : this.iconeSelectionMultiple);
 		this.btnRelier.setIcon(this.modeActif == this.btnRelier ? this.iconeRelierSelectionne : this.iconeRelier);
+	}
+
+	public void coordSouris(int x, int y)
+	{
+		this.labelX.setText("X : " + x);
+		this.labelY.setText("Y : " + y);
 	}
 
 	public void mouseEntered(MouseEvent e)

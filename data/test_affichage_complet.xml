@@ -1,80 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme nom="Diagramme de test complet - gestion de bibliothèque">
-  <classe id="Personne" nom="Personne" proprietes="abstract" x="80" y="80" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="id" type="int" affiche="true" proprietes="gele" visibilite="private" />
-    <attribut nom="nom" type="String" affiche="true" visibilite="private" />
-    <attribut nom="email" type="String" affiche="true" visibilite="protege" />
-    <attribut nom="NB_PERSONNES" type="int" portee="classe" affiche="true" proprietes="gele" visibilite="package" />
-    <methode nom="Personne" affiche="true" visibilite="public">
+  <classe id="Personne" nom="Personne" x="0" y="0" afficherAttributs="true" afficherMethodes="true" proprietes="abstract">
+    <attribut nom="id" type="int" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="nom" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="email" type="String" portee="instance" affiche="true" visibilite="protege" />
+    <attribut nom="NB_PERSONNES" type="int" portee="classe" affiche="true" visibilite="package" proprietes="gele" />
+    <methode nom="Personne" portee="instance" affiche="true" visibilite="public">
       <parametre nom="nom" type="String" />
       <parametre nom="email" type="String" />
     </methode>
-    <methode nom="getNom" affiche="true" visibilite="public" typeRetour="String" />
-    <methode nom="setEmail" affiche="true" visibilite="public" typeRetour="void">
+    <methode nom="getNom" portee="instance" affiche="true" visibilite="public" typeRetour="String" />
+    <methode nom="setEmail" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="email" type="String" />
     </methode>
-    <methode nom="afficherIdentite" affiche="true" proprietes="abstract" visibilite="protege" typeRetour="String" />
+    <methode nom="afficherIdentite" portee="instance" affiche="true" visibilite="protege" typeRetour="String" proprietes="abstract" />
   </classe>
   <classe id="Adherent" nom="Adherent" x="380" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="numeroAdherent" type="String" affiche="true" visibilite="private" />
-    <attribut nom="dateInscription" type="LocalDate" affiche="true" visibilite="private" />
-    <attribut nom="actif" type="boolean" affiche="true" visibilite="private" />
-    <methode nom="emprunter" affiche="true" visibilite="public" typeRetour="boolean">
+    <attribut nom="numeroAdherent" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateInscription" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="actif" type="boolean" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="emprunter" portee="instance" affiche="true" visibilite="public" typeRetour="boolean">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="rendre" affiche="true" visibilite="public" typeRetour="void">
+    <methode nom="rendre" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="afficherIdentite" affiche="true" visibilite="public" typeRetour="String" />
+    <methode nom="afficherIdentite" portee="instance" affiche="true" visibilite="public" typeRetour="String" />
   </classe>
   <classe id="Bibliothecaire" nom="Bibliothecaire" x="380" y="340" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="matricule" type="String" affiche="true" visibilite="private" />
-    <methode nom="inscrire" affiche="true" visibilite="public" typeRetour="Adherent">
+    <attribut nom="matricule" type="String" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="inscrire" portee="instance" affiche="true" visibilite="public" typeRetour="Adherent">
       <parametre nom="nom" type="String" />
       <parametre nom="email" type="String" />
     </methode>
-    <methode nom="enregistrerRetour" affiche="true" visibilite="public" typeRetour="void">
+    <methode nom="enregistrerRetour" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="emprunt" type="Emprunt" />
     </methode>
   </classe>
   <classe id="Livre" nom="Livre" x="720" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="isbn" type="String" affiche="true" proprietes="gele" visibilite="private" />
-    <attribut nom="titre" type="String" affiche="true" visibilite="private" />
-    <attribut nom="disponible" type="boolean" affiche="true" visibilite="private" />
-    <methode nom="estDisponible" affiche="true" visibilite="public" typeRetour="boolean" />
-    <methode nom="changerDisponibilite" affiche="true" visibilite="package" typeRetour="void">
+    <attribut nom="isbn" type="String" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="titre" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="disponible" type="boolean" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="estDisponible" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="changerDisponibilite" portee="instance" affiche="true" visibilite="package" typeRetour="void">
       <parametre nom="disponible" type="boolean" />
     </methode>
   </classe>
   <classe id="Emprunt" nom="Emprunt" x="720" y="340" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="dateEmprunt" type="LocalDate" affiche="true" visibilite="private" />
-    <attribut nom="dateRetourPrevue" type="LocalDate" affiche="true" visibilite="private" />
-    <attribut nom="dateRetourEffective" type="LocalDate" affiche="false" visibilite="private" />
-    <methode nom="estEnRetard" affiche="true" visibilite="public" typeRetour="boolean" />
-    <methode nom="calculerPenalite" affiche="true" visibilite="public" typeRetour="double" />
+    <attribut nom="dateEmprunt" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateRetourPrevue" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateRetourEffective" type="LocalDate" portee="instance" affiche="false" visibilite="private" />
+    <methode nom="estEnRetard" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="calculerPenalite" portee="instance" affiche="true" visibilite="public" typeRetour="double" />
   </classe>
   <classe id="Catalogue" nom="Catalogue" x="1080" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="service">
-    <attribut nom="livres" type="List&lt;Livre&gt;" affiche="true" visibilite="private" />
-    <attribut nom="VERSION" type="String" portee="classe" affiche="true" proprietes="gele" visibilite="public" />
-    <methode nom="rechercherParTitre" affiche="true" visibilite="public" typeRetour="List&lt;Livre&gt;">
+    <attribut nom="livres" type="List&lt;Livre&gt;" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="VERSION" type="String" portee="classe" affiche="true" visibilite="public" proprietes="gele" />
+    <methode nom="rechercherParTitre" portee="instance" affiche="true" visibilite="public" typeRetour="List&lt;Livre&gt;">
       <parametre nom="motCle" type="String" />
     </methode>
-    <methode nom="ajouterLivre" affiche="true" visibilite="public" typeRetour="void">
+    <methode nom="ajouterLivre" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="supprimerLivre" affiche="true" visibilite="public" typeRetour="boolean">
+    <methode nom="supprimerLivre" portee="instance" affiche="true" visibilite="public" typeRetour="boolean">
       <parametre nom="isbn" type="String" />
     </methode>
   </classe>
   <classe id="Payable" nom="Payable" x="1080" y="340" afficherAttributs="false" afficherMethodes="true" stereotype="interface">
-    <methode nom="calculerMontant" affiche="true" proprietes="abstract" visibilite="public" typeRetour="double" />
+    <methode nom="calculerMontant" portee="instance" affiche="true" visibilite="public" typeRetour="double" proprietes="abstract" />
   </classe>
   <classe id="Amende" nom="Amende" x="1380" y="340" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="montant" type="double" affiche="true" visibilite="private" />
-    <attribut nom="reglee" type="boolean" affiche="true" visibilite="private" />
-    <methode nom="calculerMontant" affiche="true" visibilite="public" typeRetour="double" />
-    <methode nom="payer" affiche="true" visibilite="public" typeRetour="void" />
+    <attribut nom="montant" type="double" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="reglee" type="boolean" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="calculerMontant" portee="instance" affiche="true" visibilite="public" typeRetour="double" />
+    <methode nom="payer" portee="instance" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
   <lien type="heritage" source="Adherent" cible="Personne" sens="source_vers_cible" />
   <lien type="heritage" source="Bibliothecaire" cible="Personne" sens="source_vers_cible" />
