@@ -95,7 +95,7 @@ public class Controleur
 		{
 			Attribut attribut = classe.getAttribut(cpt);
 
-			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+			if(classe.estAfficherAttributs() && attribut.getEstVisible())
 			{
 				String ligne = this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut();
 
@@ -124,7 +124,7 @@ public class Controleur
 		{
 			Methode methode = classe.getMethode(cpt);
 
-			if(classe.getAfficherMethodes() && methode.estVisible())
+			if(classe.estAfficherAttributs() && methode.estVisible())
 			{
 				String ligne = this.symbole(methode.getVisibiliteMethode()) + " " + methode.getNomString() + "(";
 
@@ -188,7 +188,7 @@ public class Controleur
 		{
 			Attribut attribut = classe.getAttribut(cpt);
 
-			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+			if(classe.estAfficherAttributs() && attribut.getEstVisible())
 			{
 				if(attribut.getEstStatique())
 					styles.add(STYLE_SOULIGNE);
@@ -215,7 +215,7 @@ public class Controleur
 		{
 			Methode methode = classe.getMethode(cpt);
 
-			if(classe.getAfficherMethodes() && methode.estVisible())
+			if(classe.estAfficherMethodes() && methode.estVisible())
 			{
 				if(methode.getEstStatique())
 					styles.add(STYLE_SOULIGNE);
@@ -251,7 +251,7 @@ public class Controleur
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
 	
-	public boolean estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
+	public String estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).getPropriete(); }
 
 	public boolean estFichierModifie () throws IOException
 	{
@@ -375,7 +375,7 @@ public class Controleur
 	{
 		String nom = this.nomNouvelleClasse();
 
-		this.ajouterClasse(nom, nom, null, false, 0, 0, true, true);
+		this.ajouterClasse(nom, nom, null, "false", 0, 0, true, true);
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
 	}
@@ -387,7 +387,7 @@ public class Controleur
 		int     x      = (points[0][0] + points[points.length - 1][0]) / 2;
 		int     y      = (points[0][1] + points[points.length - 1][1]) / 2 + 80;
 		String  nom    = this.nomNouvelleClasse();
-		Classe  classe = new Classe(nom, nom, null, false, x, y, true, true);
+		Classe  classe = new Classe(nom, nom, null, "false", x, y, true, true);
 
 		this.ajouterClasseSansEmpiler(classe);
 		this.diagramme.remplacerLien(ancien, new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe));
@@ -429,9 +429,9 @@ public class Controleur
 	 *     Ajouter      *
 	 *------------------*/
 
-	public void ajouterClasse(String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	public void ajouterClasse(String id, String nom, String stereotype, String propriete, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
-		Classe c = new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes);
+		Classe c = new Classe(id, nom, stereotype, propriete, x, y, afficherAttributs, afficherMethodes);
 		this.ajouterClasse(c);
 	}
 

@@ -1,37 +1,59 @@
 package metier;
 
+/**
+ * Permet de créer les différents attributs du diagramme
+ * et de connaître leurs propriétés.
+ */
+
 public class Attribut 
 {
     private String   visibiliteAttribut ;
-    private String   retourAttribut ;
-    private String   nomAttribut ;
+    private String   retourAttribut     ;
+    private String   nomAttribut        ;
 
-    private boolean  estStatique ;
-    private boolean  estVisible ;
-    private boolean  estFinal ;
+    private boolean  statique  ;
+    private boolean  visible   ;
+    private boolean  finale    ;
 
-    public Attribut ( String visibiliteAttribut , String retourAttribut , String nomAttribut , boolean estStatique , boolean estVisible , boolean estFinal )
+    /**
+ 	 * Permet de créer les différente Attribut du diagramme
+     * et de connaitre leur propriete.
+ 	 */
+
+    public Attribut ( String visibiliteAttribut , String retourAttribut , String nomAttribut , boolean statique , boolean visible , boolean finale )
     {
         this.visibiliteAttribut = visibiliteAttribut ;
         this.retourAttribut     = retourAttribut     ;
         this.nomAttribut        = nomAttribut        ;
-        this.estStatique        = estStatique        ;
-        this.estVisible         = estVisible         ;
-        this.estFinal           = estFinal           ;
+
+        this.statique           = statique           ;
+        this.visible            = visible            ;
+        this.finale             = finale             ;
     }
+
+    /*------------------*
+	 *  Guetters
+	 *-----------------*/
 
     public String  getVisibiliteAttribut () { return this.visibiliteAttribut ;}
     public String  getRetourAttribut     () { return this.retourAttribut     ;}
     public String  getNomAttribut        () { return this.nomAttribut        ;}
-    public boolean getEstStatique        () { return this.estStatique        ;}
-    public boolean getEstVisible         () { return this.estVisible         ;}
-    public boolean getEstFinal           () { return this.estFinal           ;}
+
+    public boolean estStatique           () { return this.statique           ;}
+    public boolean estVisible            () { return this.visible            ;}
+    public boolean estFinale             () { return this.finale             ;}
+
+    /*------------------*
+	 * Setters
+	 *-----------------*/
 
     public void setVisibiliteAttribut    (String  visibiliteAttribut) { this.visibiliteAttribut = visibiliteAttribut ;}
     public void setRetourAttribut        (String  retourAttribut    ) { this.retourAttribut     = retourAttribut     ;}
     public void setNomAttribut           (String  nomAttribut       ) { this.nomAttribut        = nomAttribut        ;}
-    public void setEstStatique           (boolean estStatique       ) { this.estStatique        = estStatique        ;}
-    public void setEstVisible            (boolean estVisible        ) { this.estVisible         = estVisible         ;}
-    public void setEstFinal              (boolean estFinal          ) { this.estFinal           = estFinal           ;}
-    
+   
+
+    public void modifierEstStatique ( boolean statique ) { this.statique = statique ;}
+    public void modifierEstVisible  ( boolean visible  ) { this.visible  = visible  ;}
+    public void modiferEstFinale    ( boolean finale   ) { this.finale   = finale   ;}
+
 }
