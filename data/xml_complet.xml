@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+<diagramme nom="Test_Exhaustif_SAE_3_01">
+
+    <!-- =================================================================== -->
+    <!-- 1. INTERFACE & IMPLÉMENTATION (Stéréotype, visibilités, void)       -->
+    <!-- =================================================================== -->
+    <classe id="C_Payable" nom="Payable" stereotype="interface" x="50" y="50">
+        <methode nom="calculerMontant" typeRetour="double" visibilite="public" />
+        <methode nom="validerPaiement" visibilite="public">
+            <parametre nom="codeSecurite" type="String" />
+            <parametre nom="montant" type="double" />
+        </methode>
+    </classe>
+
+    <!-- =================================================================== -->
+    <!-- 2. CLASSE ABSTRAITE & HÉRITAGE (Italique, static, final, package)   -->
+    <!-- =================================================================== -->
+    <classe id="C_Personne" nom="Personne" abstraite="true" x="420" y="50">
+        <attribut nom="COMPTEUR_INSTANCES" type="int" visibilite="public" statique="true" />
+        <attribut nom="CODE_PAYS" type="String" visibilite="public" statique="true" final="true" />
+        <attribut nom="id" type="long" visibilite="private" final="true" />
+        <attribut nom="nom" type="String" visibilite="protege" />
+        <attribut nom="commentaireInterne" type="String" visibilite="package" />
+
+        <methode nom="getNom" typeRetour="String" visibilite="public" />
+        <methode nom="sePresenter" typeRetour="String" visibilite="public" abstraite="true" />
+        <methode nom="resetCompteur" visibilite="package" statique="true" />
+    </classe>
+
+    <!-- =================================================================== -->
+    <!-- 3. CLASSE CONCRÈTE (Hérite de Personne, implémente Payable)         -->
+    <!-- =================================================================== -->
+    <classe id="C_Client" nom="Client" x="230" y="340">
+        <attribut nom="email" type="String" visibilite="private" />
+        <attribut nom="solde" type="double" visibilite="private" />
+        
+        <methode nom="calculerMontant" typeRetour="double" visibilite="public" />
+        <methode nom="validerPaiement" visibilite="public">
+            <parametre nom="codeSecurite" type="String" />
+            <parametre nom="montant" type="double" />
+        </methode>
+        <methode nom="sePresenter" typeRetour="String" visibilite="public" />
+    </classe>
+
+    <!-- =================================================================== -->
+    <!-- 4. TEST EXIGENCE L3 : MASQUAGE PARTIEL DES MEMBRES (affiche="false")-->
+    <!-- Doit afficher un indicateur de vue incomplète (ex: "...")           -->
+    <!-- =================================================================== -->
+    <classe id="C_Commande" nom="Commande" x="620" y="340">
+        <attribut nom="numero" type="String" visibilite="public" affiche="true" />
+        <attribut nom="dateCreation" type="LocalDate" visibilite="private" affiche="false" />
+        <attribut nom="remiseSecrete" type="double" visibilite="private" affiche="false" />
+        
+        <methode nom="valider" typeRetour="boolean" visibilite="public" affiche="true" />
+        <methode nom="calculerMarge" typeRetour="double" visibilite="private" affiche="false" />
+    </classe>
+
+    <!-- =================================================================== -->
+    <!-- 5. TEST EXIGENCE L3 : MASQUAGE TOTAL DES COMPARTIMENTS              -->
+    <!-- =================================================================== -->
+    <classe id="C_Produit" nom="Produit" x="980" y="340" afficherAttributs="false" afficherMethodes="false">
+        <attribut nom="reference" type="String" visibilite="public" />
+        <attribut nom="prixHT" type="double" visibilite="private" />
+        <methode nom="getPrixTTC" typeRetour="double" visibilite="public">
+            <parametre nom="tva" type="double" />
+        </methode>
+    </classe>
+
+    <!-- =================================================================== -->
+    <!-- 6. CLASSE-ASSOCIATION (Reliée au lien C_Commande <-> C_Produit)     -->
+    <!-- =================================================================== -->
+    <classe id="C_LigneDeCommande" nom="LigneDeCommande" x="800" y="180">
+        <attribut nom="quantite" type="int" visibilite="private" />
+        <attribut nom="prixUnitaire" type="double" visibilite="private" />
+        <methode nom="calculerSousTotal" typeRetour="double" visibilite="public" />
+    </classe>
+
+    <!-- =================================================================== -->
+    <!-- 7. CAS LIMITES UML (Énumération, classe vide, sans coordonnées x/y) -->
+    <!-- =================================================================== -->
+    <classe id="C_Statut" nom="StatutCommande" stereotype="enumeration" x="620" y="620">
+        <attribut nom="EN_COURS" type="StatutCommande" visibilite="public" statique="true" final="true" />
+        <attribut nom="LIVREE" type="StatutCommande" visibilite="public" statique="true" final="true" />
+    </classe>
+
+    <classe id="C_Tag" nom="Tag" x="980" y="620" />
+
+    <!-- Test des valeurs #IMPLIED sur x et y (positionnement par défaut) -->
+    <classe id="C_Orpheline" nom="ClasseSansPosition" />
+
+    <!-- =================================================================== -->
+    <!-- 8. TEST EXIGENCE M3 : GRAND DIAGRAMME (Scrolling / Navigation loin) -->
+    <!-- =================================================================== -->
+    <classe id="C_Archive" nom="ArchiveLointaine" x="1850" y="1250">
+        <attribut nom="annee" type="int" visibilite="private" />
+        <methode nom="archiver" visibilite="public" />
+    </classe>
+
+
+    <!-- =================================================================== -->
+    <!-- LIENS : HÉRITAGE, IMPLÉMENTATION & ASSOCIATIONS VARIÉES             -->
+    <!-- =================================================================== -->
+
+    <!-- Héritage -->
+    <lien type="heritage" source="C_Client" cible="C_Personne" />
+
+    <!-- Implémentation -->
+    <lien type="implementation" source="C_Client" cible="C_Payable" />
+
+    <!-- Association orientée simple (source_vers_cible) avec multiplicités et rôles -->
+    <lien type="association" 
+          source="C_Client" 
+          cible="C_Commande" 
+          sens="source_vers_cible" 
+          multSource="1" 
+          multCible="0..*" 
+          roleSource="acheteur" 
+          roleCible="historiqueCommandes" />
+
+    <!-- Association avec CLASSE-ASSOCIATION -->
+    <lien type="association" 
+          source="C_Commande" 
+          cible="C_Produit" 
+          sens="aucun" 
+          multSource="0..*" 
+          multCible="1..*" 
+          classeAssociation="C_LigneDeCommande" />
+
+    <!-- Association bidirectionnelle (double) -->
+    <lien type="association" 
+          source="C_Commande" 
+          cible="C_Statut" 
+          sens="double" 
+          multSource="*" 
+          multCible="1" 
+          roleCible="etatActuel" />
+
+    <!-- Association réflexive (une classe reliée à elle-même : parrainage) -->
+    <lien type="association" 
+          source="C_Client" 
+          cible="C_Client" 
+          sens="cible_vers_source" 
+          multSource="0..1" 
+          multCible="0..*" 
+          roleSource="parrain" 
+          roleCible="filleuls" />
+
+    <!-- Lien longue distance pour tester le tracé lors du défilement (M3) -->
+    <lien type="association" 
+          source="C_Commande" 
+          cible="C_Archive" 
+          sens="source_vers_cible" 
+          multSource="1" 
+          multCible="0..1" />
+
+</diagramme>
