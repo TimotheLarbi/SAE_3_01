@@ -82,6 +82,8 @@ public class Classe
 
 	public void setStereotype (String s) { this.stereotype = s ;}
 	public void setPropriete  (String p) { this.propriete  = p ;}
+	public void setAfficherAttributs(boolean afficherAttributs) { this.afficherAttributs = afficherAttributs; }
+	public void setAfficherMethodes (boolean afficherMethodes ) { this.afficherMethodes  = afficherMethodes ; }
 
 	/*------------------*
 	 * Methodes

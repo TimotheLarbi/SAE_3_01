@@ -300,17 +300,26 @@ public class Controleur
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
+		if (visible)
+    		this.diagramme.getClasse(indiceClasse).setAfficherAttributs(true);
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
 	{
+		if (visible)
+    		this.diagramme.getClasse(indiceClasse).setAfficherMethodes(true);
 		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
 		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + indiceClasse + ";" + indiceMethode + ";" + visible);
 	}
 	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
+		
+	}
+	public void setVisibiliteAttributSansEmpiler(Classe c, int indiceAttribut, boolean visible)
+	{
+		c.getAttribut(indiceAttribut).setVisible(visible);
 		
 	}
 	public void setVisibiliteMethodeSansEmpiler(int indiceClasse, int indiceMethode, boolean visible)
@@ -469,6 +478,8 @@ public void depiler()
 
 	public void appliquerAffichageAttributs(int indiceClasse, boolean afficher)
 	{
+		if (afficher)
+    		this.diagramme.getClasse(indiceClasse).setAfficherAttributs(true);
 		List<Attribut> modifies = new ArrayList<Attribut>();
 
 		for(Attribut attribut : this.diagramme.getClasse(indiceClasse).getEnsAttribut())
@@ -486,6 +497,8 @@ public void depiler()
 
 	public void appliquerAffichageMethodes(int indiceClasse, boolean afficher)
 	{
+		if (afficher)
+    		this.diagramme.getClasse(indiceClasse).setAfficherMethodes(true);
 		List<Methode> modifiees = new ArrayList<Methode>();
 
 		for(Methode methode : this.diagramme.getClasse(indiceClasse).getEnsMethode())
@@ -562,14 +575,9 @@ public void depiler()
 		int     y      = (points[0][1] + points[points.length - 1][1]) / 2 + 80;
 		String  nom    = this.nomNouvelleClasse();
 		Classe  classe = new Classe(nom, nom, null, "false", x, y, true, true);
-		Lien    nouveau = new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe);
-
-		this.pile.empiler("AJOUT_CLASSE", classe);
-		this.pile.empilerRemplacementLien(ancien, nouveau);
-		this.pile.empilerGroupe(2);
 
 		this.ajouterClasseSansEmpiler(classe);
-		this.remplacerLienSansEmpiler(ancien, nouveau);
+		this.diagramme.remplacerLien(ancien, new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe));
 		this.diagramme.recalculerChemins();
 		this.frame.getPanelParametrage().majArbre();
 	}
@@ -744,7 +752,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
-		Lien nouveau = new Lien(
+		this.ajouterLien(new Lien(
 			EnumTypeLien.ASSOCIATION,
 			source,
 			cible,
@@ -754,12 +762,7 @@ public void depiler()
 			null,
 			null,
 			null
-		);
-
-		if(this.diagramme.getEnsLiens().contains(nouveau))
-			return "Un lien identique existe déjà entre \"" + source.getNom() + "\" et \"" + cible.getNom() + "\".";
-
-		this.ajouterLien(nouveau);
+		));
 
 		return null;
 	}
@@ -771,51 +774,28 @@ public void depiler()
 	public void ajouterMethodeSansEmpiler    (Classe c, Methode m)  { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);        }
 	public void ajouterAttributSansEmpiler   (Classe c, Attribut a) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a);       }
 	public void ajouterLienSansEmpiler       (Lien l)               { this.diagramme.ajouterLien(l); this.diagramme.recalculerChemins(); }
-	public void ajouterLienSansEmpiler       (Lien l, int indice)   { this.diagramme.ajouterLien(l, indice); this.diagramme.recalculerChemins(); }
+	public void supprimerClasseSansEmpiler   (Classe c)             { this.diagramme.supprimerClasse(c);                                 }
 	public void supprimerMethodeSansEmpiler  (Classe c, Methode m)  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);      }
 	public void supprimerAttributSansEmpiler (Classe c, Attribut a) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);     }
 	public void supprimerLienSansEmpiler     (Lien l )              { this.diagramme.supprimerLien( l );                                 }
 
 
-	public void supprimerClasseSansEmpiler(Classe c)
-	{
-		List<Lien> masquesAssociation = new ArrayList<Lien>();
-
-		for(Lien l : this.liensMasques)
-			if(l.classeAssociation() == c && l.source() != c && l.cible() != c)
-				masquesAssociation.add(l);
-
-		this.diagramme.supprimerClasse(c);
-
-		for(Lien l : masquesAssociation)
-		{
-			this.liensMasques.remove(l);
-			this.liensMasques.add(l.sansClasseAssociation());
-		}
-	}
-
 	public void supprimerClasse(Classe c)
 	{
-		List<Lien> liensRattaches   = new ArrayList<>();
-		List<Lien> liensAssociation = new ArrayList<>();
+		List<Lien> liensRattaches = new ArrayList<>();
 		for (Lien l : this.diagramme.getEnsLiens())
 		{
-			if (l.source() == c || l.cible() == c)
+			if (l.source() == c || l.cible() == c || l.classeAssociation() == c)
 				liensRattaches.add(l);
-			else if (l.classeAssociation() == c)
-				liensAssociation.add(l);
 		}
 
 		// 1. Empiler d'abord les liens rattachés (ils seront restaurés en premier au dépilement)
 		for (int cpt = liensRattaches.size() - 1; cpt >= 0; cpt--)
 			this.pile.empiler("SUPPR_LIEN;" + this.diagramme.getEnsLiens().indexOf(liensRattaches.get(cpt)), liensRattaches.get(cpt));
 
-		for (Lien l : liensAssociation)
-			this.pile.empilerRemplacementLien(l, l.sansClasseAssociation());
-
 		// 2. Supprimer la classe et empiler la suppression avec le nombre de liens associés
-		this.supprimerClasseSansEmpiler(c);
-		this.pile.empiler("SUPPR_CLASSE;" + (liensRattaches.size() + liensAssociation.size()), c);
+		this.diagramme.supprimerClasse(c);
+		this.pile.empiler("SUPPR_CLASSE;" + liensRattaches.size(), c);
 
 		this.recalculerChemins();
 		this.frame.getPanelParametrage().majArbre();
@@ -927,16 +907,6 @@ public void depiler()
 	}
 
 	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
-
-	public void recalculerCheminsClasse(int indice)
-	{
-		this.diagramme.recalculerCheminsClasses(List.of(this.diagramme.getClasse(indice)));
-	}
-
-	public void recalculerCheminsSelection()
-	{
-		this.diagramme.recalculerCheminsClasses(this.classesSelectionnees);
-	}
 	
 	public String modifierLien(int indice, int indiceType, int indiceSens, String multSource, String multCible, String roleSource, String roleCible, int indiceAssociation)
 	{
@@ -983,24 +953,10 @@ public void depiler()
 		if(this.diagramme.getEnsLiens().contains(nouveau))
 			return "Un lien identique existe déjà.";
 
-		this.pile.empilerRemplacementLien(ancien, nouveau);
-		this.remplacerLienSansEmpiler(ancien, nouveau);
+		this.diagramme.remplacerLien(ancien, nouveau);
 		this.diagramme.recalculerChemins();
 
 		return null;
-	}
-
-	public void remplacerLienSansEmpiler(Lien ancien, Lien nouveau)
-	{
-		boolean masque = this.liensMasques.contains(ancien);
-
-		this.diagramme.remplacerLien(ancien, nouveau);
-
-		if(masque)
-		{
-			this.liensMasques.remove(ancien);
-			this.liensMasques.add(nouveau);
-		}
 	}
 
 	private String verifierTexteLien(String nouveau, String ancien, boolean multiplicite, String libelle)
@@ -1173,6 +1129,10 @@ public void depiler()
 	public void modifierAttributSansEmpiler(int indiceClasse, int indiceAttribut, String texteChange)
 	{
 		this.diagramme.getClasse(indiceClasse).modifierAttribut(this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut), texteChange);
+	}
+	public void modifierAttributSansEmpiler(Classe c, int indiceAttribut, String texteChange)
+	{
+		c.modifierAttribut(c.getAttribut(indiceAttribut), texteChange);
 	}
 
 	public void modifierMethodeSansEmpiler(int indiceClasse, int indiceMethode, String texteChange)

@@ -350,15 +350,17 @@ public class Pile
 				int indiceClasse    = Integer.parseInt(parts[2]);
 				int indiceAttribut  = Integer.parseInt(parts[3]);
 
+				Classe c = this.ctrl.getIdClasse( "" + indiceClasse) ;
+
 				if ( parts[1].equals( "MODIF_NOM_ATTRIBUT" ) )
 				{
 					String nomActuel = this.ctrl.getNomAttribut(indiceClasse, indiceAttribut);
 
-					this.ctrl.modifierAttributSansEmpiler(indiceClasse, indiceAttribut, parts[4]);
+					this.ctrl.modifierAttributSansEmpiler(c, indiceAttribut, parts[4]);
 
 					this.empilerRefaire(() ->
 					{
-						this.ctrl.modifierAttributSansEmpiler(indiceClasse, indiceAttribut, nomActuel);
+						this.ctrl.modifierAttributSansEmpiler(c, indiceAttribut, nomActuel);
 						this.empiler(str);
 					});
 				}
@@ -367,11 +369,11 @@ public class Pile
 				{
 					boolean visible = Boolean.parseBoolean(parts[4]);
 
-					this.ctrl.setVisibiliteAttributSansEmpiler(indiceClasse, indiceAttribut, !visible);
+					this.ctrl.setVisibiliteAttributSansEmpiler(c, indiceAttribut, !visible);
 
 					this.empilerRefaire(() ->
 					{
-						this.ctrl.setVisibiliteAttributSansEmpiler(indiceClasse, indiceAttribut, visible);
+						this.ctrl.setVisibiliteAttributSansEmpiler(c, indiceAttribut, visible);
 						this.empiler(str);
 					});
 				}
@@ -407,9 +409,6 @@ public class Pile
 					});
 				}
 			}
-
-
-
 
 			case "VISU_TOUS_ATTRIBUTS" ->
 			{
