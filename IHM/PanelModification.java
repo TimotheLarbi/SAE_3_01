@@ -38,14 +38,19 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private static final ImageIcon ICONE_SUPPRIMER = new ImageIcon(
 		new ImageIcon("./images/supprimer.png").getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)
 	);
-  private Frame frameMere;
-  private JTextField   nomClasse;
-  private JTextField   stereotype;
-  private JTextField   propriete;
-  private JTextField[] Attributs;
-  private JTextField[] Methodes;
-  private JTextField[] TypesAttributs;
-  private JTextField[] RetoursMethodes;
+	private Frame frameMere;
+	private JTextField   nomClasse;
+	private JTextField   stereotype;
+	private JTextField   propriete;
+	private JTextField[] Attributs;
+	private JTextField[] visibiliteAttribut ;
+	private JTextField[] finalAttribut ;
+	private JTextField[] statiqueAttribut ;
+
+
+	private JTextField[] Methodes;
+	private JTextField[] TypesAttributs;
+	private JTextField[] RetoursMethodes;
 	private JTextField[][] Parametres;
 	private JTextField[]   Coordonees;
 	private int            indiceClasse;
@@ -133,6 +138,11 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			this.Attributs       = new JTextField[nbAttribut];
 			this.TypesAttributs  = new JTextField[nbAttribut];
+			this.visibiliteAttribut = new JTextField[nbAttribut] ;
+			this.finalAttribut      = new JTextField[nbAttribut] ;
+			this.statiqueAttribut   = new JTextField[nbAttribut] ;
+
+
 			this.Methodes        = new JTextField[nbMethode];
 			this.RetoursMethodes = new JTextField[nbMethode];
 			this.Parametres      = new JTextField[nbMethode][];
@@ -182,11 +192,24 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 				this.Attributs     [cptAttribut] = new JTextField();
 				this.TypesAttributs[cptAttribut] = new JTextField();
+
+				this.visibiliteAttribut[cptAttribut] = new JTextField();
+				this.finalAttribut     [cptAttribut] = new JTextField();
+				this.statiqueAttribut  [cptAttribut] = new JTextField();
+
 				this.Attributs     [cptAttribut].addActionListener(this);
 				this.TypesAttributs[cptAttribut].addActionListener(this);
 
+				this.visibiliteAttribut[cptAttribut].addActionListener(this);
+				this.finalAttribut     [cptAttribut].addActionListener(this);
+				this.statiqueAttribut  [cptAttribut].addActionListener(this);
+
 				this.ajouterChamp(attribut, "Nom", this.Attributs[cptAttribut]);
 				this.ajouterChamp(attribut, "Type", this.TypesAttributs[cptAttribut]);
+
+				this.ajouterChamp(attribut, "Visibilite", this.visibiliteAttribut[cptAttribut]);
+				this.ajouterChamp(attribut, "Final",      this.finalAttribut     [cptAttribut]);
+				this.ajouterChamp(attribut, "Visibilite", this.statiqueAttribut  [cptAttribut]);
 
 				sectionAttribut.add(attribut);
 			}
@@ -211,7 +234,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 				this.Methodes       [cptMethode] = new JTextField();
 				this.RetoursMethodes[cptMethode] = new JTextField();
+
 				this.Parametres     [cptMethode] = new JTextField[nbParametre];
+
 				this.Methodes       [cptMethode].addActionListener(this);
 				this.RetoursMethodes[cptMethode].addActionListener(this);
 
