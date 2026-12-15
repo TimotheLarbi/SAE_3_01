@@ -125,7 +125,7 @@ public class Frame extends JFrame
 
 		JMenuItem menuSupprimer = new JMenuItem("Supprimer la classe");
 		menuSupprimer.setMnemonic('S');
-		menuSupprimer.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, KeyEvent.CTRL_DOWN_MASK | KeyEvent.ALT_DOWN_MASK));
+		menuSupprimer.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0));
 		menuSupprimer.addActionListener(e -> this.getControleur().appliquerSuppression());
 		menuEdition.add(menuSupprimer);
 		
