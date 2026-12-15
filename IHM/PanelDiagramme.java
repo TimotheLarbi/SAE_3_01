@@ -37,9 +37,16 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final double RESOLUTION_EXPORT = 3;
 	private static final double PIXELS_MAX_EXPORT = 5000;
 	private static final float  EPAISSEUR_SELECTION = 3;
-	private static final int    MARGE_MULTIPLICITE  = 4;
+	private static final int    MARGE_LIEN          = 6;
+	private static final int    ECART_LIEN          = 10;
+	private static final int    PAS_LIEN            = 14;
+	private static final int    NB_ESSAIS_LIEN      = 4;
+	private static final int    NB_RANGEES_LIEN     = 2;
+	private static final int    PENALITE_TRAIT      = 150;
 
 	private Frame      frameMere;
+	private List<int[]>     segmentsLiens = new ArrayList<int[]>();
+	private List<Rectangle> textesLiens   = new ArrayList<Rectangle>();
     private Controleur ctrl;
 	private double     decalageX;
 	private double     decalageY;
@@ -414,44 +421,82 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 	private void dessinerDiagramme(Graphics2D g2)
 	{
+		this.preparerLiens();
+
 		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
 			if(this.ctrl.estLienAffiche(cpt))
 				this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
+
+		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+			if(this.ctrl.estLienAffiche(cpt))
+				this.dessinerTextesLien(g2, cpt);
+	}
+
+	private void preparerLiens()
+	{
+		this.segmentsLiens.clear();
+		this.textesLiens  .clear();
+
+		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
+		{
+			if(!this.ctrl.estLienAffiche(cpt)) continue;
+
+			int[][] points       = this.ctrl.getPointsChemin(cpt);
+			int     indiceClasse = this.ctrl.getIndiceAssociationLien(cpt);
+
+			if(points.length < 2) continue;
+
+			this.ajouterSegments(points);
+
+			if(this.ctrl.getTypeLien(cpt).equals("ASSOCIATION") && indiceClasse != -1)
+			{
+				int[][] trait = this.calculerTraitAssociation(points, indiceClasse);
+
+				if(trait != null)
+					this.ajouterSegments(trait);
+			}
+		}
+	}
+
+	private void ajouterSegments(int[][] points)
+	{
+		for(int cpt = 0; cpt < points.length - 1; cpt++)
+			this.segmentsLiens.add(new int[] { points[cpt][0], points[cpt][1], points[cpt+1][0], points[cpt+1][1] });
 	}
 
 	private void dessinerSelection(Graphics2D g2)
-  {
-    Stroke plein = g2.getStroke();
-    int    lien  = this.ctrl.getIndiceLienSelectionne();
+	{
+		Stroke plein = g2.getStroke();
+		int    lien  = this.ctrl.getIndiceLienSelectionne();
 
-    g2.setColor(new Color(160, 190, 230));
-    g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
+		g2.setColor(new Color(160, 190, 230));
+		g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
 
-    for(int cpt = 0; cpt < this.ctrl.getNbClasseSelectionnee(); cpt++)
-    {
-      int indice = this.ctrl.getIndClasseSelectionnee(cpt);
+		for(int cpt = 0; cpt < this.ctrl.getNbClasseSelectionnee(); cpt++)
+		{
+			int indice = this.ctrl.getIndClasseSelectionnee(cpt);
 
-      g2.drawRect(this.ctrl.getXClasse(indice), this.ctrl.getYClasse(indice), this.ctrl.getLargeurClasse(indice), this.ctrl.getHauteurClasse(indice));
-    }
+			g2.drawRect(this.ctrl.getXClasse(indice), this.ctrl.getYClasse(indice), this.ctrl.getLargeurClasse(indice), this.ctrl.getHauteurClasse(indice));
+		}
 
-    if(lien >= 0 && lien < this.ctrl.getNbChemin() && this.ctrl.estLienAffiche(lien))
-      this.dessinerChemin(g2, lien);
+		if(lien >= 0 && lien < this.ctrl.getNbChemin() && this.ctrl.estLienAffiche(lien))
+			this.dessinerChemin(g2, lien);
 
-    // Trace un rectangle bleu en mode Selection Multiple
-    if(this.zoneSelection != null)
-    {
-      g2.setStroke(new BasicStroke((float) (1 / this.zoom)));
-      g2.setColor(new Color(0, 120, 215, 60));
-      g2.fill(this.zoneSelection);
-      g2.setColor(new Color(0, 120, 215));
-      g2.draw(this.zoneSelection);
-    }
+		// Trace un rectangle bleu en mode Selection Multiple
+		if(this.zoneSelection != null)
+		{
+			g2.setStroke(new BasicStroke((float) (1 / this.zoom)));
+			g2.setColor(new Color(0, 120, 215, 60));
+			g2.fill(this.zoneSelection);
+			g2.setColor(new Color(0, 120, 215));
+			g2.draw(this.zoneSelection);
+		}
 
-    g2.setStroke(plein);
-  }
+		g2.setStroke(plein);
+	}
 
     private void dessinerClasse(Graphics2D g2, int indice)
     {
@@ -544,7 +589,6 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		if(points.length < 2) return;
 
 		String type  = this.ctrl.getTypeLien(indice);
-		String sens  = this.ctrl.getSensLien(indice);
 		int    fin   = points.length - 1;
 		Stroke plein = g2.getStroke();
 
@@ -559,10 +603,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		g2.setStroke(plein);
 
 		boolean association  = type.equals("ASSOCIATION");
-		boolean sensDirect   = sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE");
-		boolean sensInverse  = sens.equals("CIBLE_VERS_SOURCE")  || sens.equals("DOUBLE");
-		boolean pointeCible  = sensDirect || (!association && !sensInverse);
-		boolean pointeSource = sensInverse;
+		boolean pointeCible  = this.pointeCible (indice);
+		boolean pointeSource = this.pointeSource(indice);
 
 		if(pointeCible)
 		{
@@ -580,19 +622,45 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 				this.dessinerTriangle(g2, points[1], points[0]);
 		}
 
-		int[] apresSource = points[Math.min(2, fin)];
-		int[] apresCible  = points[Math.max(fin - 2, 0)];
-
-		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , apresSource, pointeSource);
-		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], apresCible , pointeCible );
-
 		int indiceClasseAssociation = this.ctrl.getIndiceAssociationLien(indice);
 
 		if(association && indiceClasseAssociation != -1)
 			this.dessinerClasseAssociation(g2, points, indiceClasseAssociation);
 	}
 
-	private void dessinerClasseAssociation(Graphics2D g2, int[][] points, int indiceClasse)
+	private boolean pointeSource(int indice)
+	{
+		String sens = this.ctrl.getSensLien(indice);
+
+		return sens.equals("CIBLE_VERS_SOURCE") || sens.equals("DOUBLE");
+	}
+
+	private boolean pointeCible(int indice)
+	{
+		String  sens        = this.ctrl.getSensLien(indice);
+		boolean association = this.ctrl.getTypeLien(indice).equals("ASSOCIATION");
+
+		return sens.equals("SOURCE_VERS_CIBLE") || sens.equals("DOUBLE") || (!association && !this.pointeSource(indice));
+	}
+
+	private void dessinerTextesLien(Graphics2D g2, int indice)
+	{
+		int[][] points = this.ctrl.getPointsChemin(indice);
+
+		if(points.length < 2) return;
+
+		int     fin          = points.length - 1;
+		boolean pointeSource = this.pointeSource(indice);
+		boolean pointeCible  = this.pointeCible (indice);
+
+		this.dessinerMultiplicite(g2, this.ctrl.getMultSourceLien(indice), points[0]  , points[1]    , pointeSource);
+		this.dessinerMultiplicite(g2, this.ctrl.getMultCibleLien (indice), points[fin], points[fin-1], pointeCible );
+
+		this.dessinerRole(g2, this.ctrl.getRoleSourceLien(indice), points[0]  , points[1]    , pointeSource);
+		this.dessinerRole(g2, this.ctrl.getRoleCibleLien (indice), points[fin], points[fin-1], pointeCible );
+	}
+
+	private int[][] calculerTraitAssociation(int[][] points, int indiceClasse)
 	{
 		int    segment     = 0;
 		double longueurMax = -1;
@@ -621,7 +689,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		{
 			if(xMilieu >= xClasse && xMilieu <= xClasse + largeur)
 			{
-				if(yMilieu >= yClasse && yMilieu <= yClasse + hauteur) return;
+				if(yMilieu >= yClasse && yMilieu <= yClasse + hauteur) return null;
 
 				int yArrivee = (yClasse > yMilieu) ? yClasse : yClasse + hauteur;
 
@@ -639,7 +707,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		{
 			if(yMilieu >= yClasse && yMilieu <= yClasse + hauteur)
 			{
-				if(xMilieu >= xClasse && xMilieu <= xClasse + largeur) return;
+				if(xMilieu >= xClasse && xMilieu <= xClasse + largeur) return null;
 
 				int xArrivee = (xClasse > xMilieu) ? xClasse : xClasse + largeur;
 
@@ -654,6 +722,15 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			}
 		}
 
+		return trait;
+	}
+
+	private void dessinerClasseAssociation(Graphics2D g2, int[][] points, int indiceClasse)
+	{
+		int[][] trait = this.calculerTraitAssociation(points, indiceClasse);
+
+		if(trait == null) return;
+
 		Stroke plein = g2.getStroke();
 
 		g2.setColor(Color.BLACK);
@@ -665,51 +742,130 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 		g2.setStroke(plein);
 	}
 
-	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, int[] apres, boolean pointe)
+	private void dessinerMultiplicite(Graphics2D g2, String texte, int[] bout, int[] suivant, boolean pointe)
+	{
+		this.dessinerTexteLien(g2, texte, bout, suivant, pointe, false);
+	}
+
+	private void dessinerRole(Graphics2D g2, String texte, int[] bout, int[] suivant, boolean pointe)
+	{
+		this.dessinerTexteLien(g2, texte, bout, suivant, pointe, true);
+	}
+
+	private void dessinerTexteLien(Graphics2D g2, String texte, int[] bout, int[] suivant, boolean pointe, boolean autreCote)
 	{
 		if(texte.isEmpty()) return;
 
-		FontMetrics fm    = g2.getFontMetrics();
-		int         ecart = MARGE_MULTIPLICITE;
-		int         dx    = suivant[0] - bout[0];
-		int         dy    = suivant[1] - bout[1];
-		int         x     = bout[0];
-		int         y     = bout[1];
+		FontMetrics fm     = g2.getFontMetrics();
+		int         depart = ECART_LIEN;
 
 		if(pointe)
-			ecart += LONG_POINTE;
+			depart += LONG_POINTE;
 
-		if(Math.abs(dx) >= Math.abs(dy))
+		Rectangle zone   = this.chercherZoneTexte(fm, texte, bout, suivant, depart, autreCote);
+		Rectangle occupe = new Rectangle(zone);
+
+		occupe.grow(3, 1);
+		this.textesLiens.add(occupe);
+
+		g2.setColor(Color.BLACK);
+		g2.drawString(texte, zone.x, zone.y + fm.getAscent());
+	}
+
+	private Rectangle chercherZoneTexte(FontMetrics fm, String texte, int[] bout, int[] suivant, int depart, boolean autreCote)
+	{
+		Rectangle meilleure = null;
+		int       minimum   = Integer.MAX_VALUE;
+
+		for(int essai = 0; essai < NB_ESSAIS_LIEN; essai++)
 		{
-			boolean dessous = Math.abs(dx) < ecart + fm.stringWidth(texte) && apres[1] < suivant[1];
+			for(int rangee = 0; rangee < NB_RANGEES_LIEN; rangee++)
+			{
+				for(int cote = 0; cote < 2; cote++)
+				{
+					boolean   inverse  = (cote == 1) != autreCote;
+					int       marge    = MARGE_LIEN + rangee * fm.getHeight();
+					Rectangle propose  = this.zoneTexteLien(fm, texte, bout, suivant, depart + essai * PAS_LIEN, marge, inverse);
+					int       penalite = this.penaliteZone(propose);
 
-			if(dx >= 0)
-				x += ecart;
-			else
-				x -= ecart + fm.stringWidth(texte);
+					if(penalite < minimum)
+					{
+						minimum   = penalite;
+						meilleure = propose;
+					}
 
-			if(dessous)
-				y += MARGE_MULTIPLICITE + fm.getAscent();
+					if(minimum == 0)
+						return meilleure;
+				}
+			}
+		}
+
+		return meilleure;
+	}
+
+	private Rectangle zoneTexteLien(FontMetrics fm, String texte, int[] bout, int[] suivant, int distance, int marge, boolean inverse)
+	{
+		int largeur = fm.stringWidth(texte);
+		int x;
+		int y;
+
+		if(Math.abs(suivant[0] - bout[0]) >= Math.abs(suivant[1] - bout[1]))
+		{
+			if(suivant[0] >= bout[0])
+				x = bout[0] + distance;
 			else
-				y -= MARGE_MULTIPLICITE;
+				x = bout[0] - distance - largeur;
+
+			if(inverse)
+				y = bout[1] + marge;
+			else
+				y = bout[1] - marge - fm.getAscent();
 		}
 		else
 		{
-			boolean gauche = Math.abs(dy) < ecart + fm.getAscent() && apres[0] > suivant[0];
-
-			if(gauche)
-				x -= MARGE_MULTIPLICITE + fm.stringWidth(texte);
+			if(inverse)
+				x = bout[0] - marge - largeur;
 			else
-				x += MARGE_MULTIPLICITE;
+				x = bout[0] + marge;
 
-			if(dy > 0)
-				y += ecart + fm.getAscent();
+			if(suivant[1] > bout[1])
+				y = bout[1] + distance;
 			else
-				y -= ecart;
+				y = bout[1] - distance - fm.getAscent();
 		}
 
-		g2.setColor(Color.BLACK);
-		g2.drawString(texte, x, y);
+		return new Rectangle(x, y, largeur, fm.getHeight());
+	}
+
+	private int penaliteZone(Rectangle zone)
+	{
+		int penalite = 0;
+
+		for(Rectangle texte : this.textesLiens)
+			penalite += this.aireCommune(zone, texte);
+
+		for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
+		{
+			Rectangle classe = new Rectangle(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt),
+											 this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
+
+			penalite += this.aireCommune(zone, classe);
+		}
+
+		for(int[] segment : this.segmentsLiens)
+			if(zone.intersectsLine(segment[0], segment[1], segment[2], segment[3]))
+				penalite += PENALITE_TRAIT;
+
+		return penalite;
+	}
+
+	private int aireCommune(Rectangle a, Rectangle b)
+	{
+		Rectangle commun = a.intersection(b);
+
+		if(commun.isEmpty()) return 0;
+
+		return commun.width * commun.height;
 	}
 
 	private int[][] calculerPointe(int[] depart, int[] arrivee)
