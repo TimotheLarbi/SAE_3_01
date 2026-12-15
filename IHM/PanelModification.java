@@ -720,7 +720,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		else if(this.ctrl != null
 			&& this.indiceClasse >= 0
 			&& this.indiceClasse < this.ctrl.getNbClasse()
-			&& this.indiceClasse == this.ctrl.getIndiceClasseSelectionnee())
+			&& this.indiceClasse == this.ctrl.getIndClasseSelectionnee(indiceClasse))
 		{
 			if(this.structureModifiee())
 			{

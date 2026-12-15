@@ -39,7 +39,7 @@ public class Controleur
 
 	}
 
-	/*------------------*
+	/*------------------* 
 	 *  Guetters
 	 *-----------------*/
 
@@ -58,7 +58,13 @@ public class Controleur
 	public String             getNomClasse            (int indice) { return this.diagramme.getClasse(indice).getNom();                                                                       }
 	public String             getNomDiagramme         ()           { return this.diagramme.getNom();                                                                                         }
 	//public int                getIndiceClasseSelectionnee()        { return this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee);                                                   }
-	public int                getIndClasseSelectionnee(int indice) { return this.diagramme.getEnsClasse().indexOf(classesSelectionnees.get(indice));                                         }
+	public int getIndClasseSelectionnee(int indice)
+	{
+		if (this.classesSelectionnees == null || indice < 0 || indice >= this.classesSelectionnees.size())
+			return -1;
+
+		return this.diagramme.getEnsClasse().indexOf(this.classesSelectionnees.get(indice));
+	}
 	public boolean            estClasseSelectionnee   (int indice) { return this.classesSelectionnees.contains(this.diagramme.getClasse(indice));                                            }
 	public int                getNbAttribut           (int indiceClasse) { return this.diagramme.getClasse(indiceClasse).getNbAttribut();                                                    }
 	public int                getNbMethode            (int indiceClasse) { return this.diagramme.getClasse(indiceClasse).getNbMethode();                                                     }
@@ -68,7 +74,7 @@ public class Controleur
 	public String             getNomMethode           (int indiceClasse, int indiceMethode) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).getNomString();        }
 	public String             getRetourMethode        (int indiceClasse, int indiceMethode) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).getRetourMethode();    }
 	public String             getParametreMethode     (int indiceClasse, int indiceMethode, int indiceParametre) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).getStringParametre(indiceParametre); }
-	public boolean            estAttributVisible      (int indiceClasse, int indiceAttribut) { return this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).getEstVisible();    }
+	public boolean            estAttributVisible      (int indiceClasse, int indiceAttribut) { return this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).estVisible();    }
 	public boolean            estMethodeVisible       (int indiceClasse, int indiceMethode) { return this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).estVisible();          }
 	public int                getIndiceSourceLien     (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().source());            }
 	public int                getIndiceCibleLien      (int indice) { return this.diagramme.getEnsClasse().indexOf(this.diagramme.getEnsChemins().get(indice).getLien().cible());             }
@@ -364,8 +370,8 @@ public class Controleur
 			this.recalculerChemins();
 			this.frame.getPanelParametrage().majArbre();
 
-			if (this.classeSelectionnee != null)
-				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+			if (this.classesSelectionnees.size() == 1)
+				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classesSelectionnees.get(0)));
 			else if (this.indiceLienSelectionne != -1)
 				this.frame.afficherModificationLien(this.indiceLienSelectionne);
 

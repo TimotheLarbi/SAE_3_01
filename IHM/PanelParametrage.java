@@ -189,7 +189,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherLien(int indiceClasse)
     {
         Controleur.Controleur ctrl         = this.frameMere.getControleur();
-        boolean               selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        boolean               selectionnee = indiceClasse == ctrl.getIndClasseSelectionnee( indiceClasse );
         String                nomClasse    = ctrl.getNomClasse(indiceClasse);
 
         JLabel lblTitreLien = new JLabel("    └──  Liens");
@@ -244,12 +244,6 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             this.configurerLabelLigne(lblLien, selectionnee);
             this.panelArbre.add(lblLien);
         }
-    }
-
-
-    private void configurerLabelLigne(JLabel lbl)
-    {
-        this.configurerLabelLigne(lbl, false);
     }
 
     private void configurerLabelLigne(JLabel lbl, boolean selectionnee)
