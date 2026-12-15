@@ -300,11 +300,15 @@ public class Controleur
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
+		if (visible)
+    		this.diagramme.getClasse(indiceClasse).setAfficherAttributs(true);
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
 	{
+		if (visible)
+    		this.diagramme.getClasse(indiceClasse).setAfficherMethodes(true);
 		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
 		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + indiceClasse + ";" + indiceMethode + ";" + visible);
 	}
@@ -469,6 +473,8 @@ public void depiler()
 
 	public void appliquerAffichageAttributs(int indiceClasse, boolean afficher)
 	{
+		if (afficher)
+    		this.diagramme.getClasse(indiceClasse).setAfficherAttributs(true);
 		List<Attribut> modifies = new ArrayList<Attribut>();
 
 		for(Attribut attribut : this.diagramme.getClasse(indiceClasse).getEnsAttribut())
@@ -486,6 +492,8 @@ public void depiler()
 
 	public void appliquerAffichageMethodes(int indiceClasse, boolean afficher)
 	{
+		if (afficher)
+    		this.diagramme.getClasse(indiceClasse).setAfficherMethodes(true);
 		List<Methode> modifiees = new ArrayList<Methode>();
 
 		for(Methode methode : this.diagramme.getClasse(indiceClasse).getEnsMethode())
