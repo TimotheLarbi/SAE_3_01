@@ -15,16 +15,12 @@ import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-
-import com.lowagie.text.Document;
-import com.lowagie.text.DocumentException;
-import com.lowagie.text.pdf.PdfWriter;
 
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
@@ -38,6 +34,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final double ANGLE_POINTE = Math.PI / 6;
 	private static final int    MARGE_EXPORT      = 20;
 	private static final double TAILLE_MAX_EXPORT = 14400;
+	private static final double RESOLUTION_EXPORT = 3;
+	private static final double PIXELS_MAX_EXPORT = 5000;
 	private static final float  EPAISSEUR_SELECTION = 3;
 	private static final int    MARGE_MULTIPLICITE  = 4;
 
@@ -907,33 +905,42 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		if(zone == null) throw new IOException("Le diagramme est vide");
 
-		double echelle = Math.min(1.0, TAILLE_MAX_EXPORT / Math.max(zone.width, zone.height));
-		float  largeur = (float) (zone.width * echelle);
-		float  hauteur = (float) (zone.height * echelle);
+		double plusGrand    = Math.max(zone.width, zone.height);
+		double echellePage  = Math.min(1.0, TAILLE_MAX_EXPORT / plusGrand);
+		double echelleImage = Math.min(RESOLUTION_EXPORT, PIXELS_MAX_EXPORT / plusGrand);
+		int    largeur      = Math.max(1, (int) Math.round(zone.width  * echelleImage));
+		int    hauteur      = Math.max(1, (int) Math.round(zone.height * echelleImage));
 
-		Document document = new Document(new com.lowagie.text.Rectangle(largeur, hauteur),0 ,0, 0, 0);
+		BufferedImage image = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_RGB);
+		Graphics2D    g2    = image.createGraphics();
 
-		try(FileOutputStream sortie = new FileOutputStream(fichier))
+		g2.setColor(Color.WHITE);
+		g2.fillRect(0, 0, largeur, hauteur);
+		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON     );
+		g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+		g2.scale(echelleImage, echelleImage);
+		g2.translate(-zone.x, -zone.y);
+		g2.setFont(this.getFont());
+
+		this.dessinerDiagramme(g2);
+
+		g2.dispose();
+
+		byte[] rgb    = new byte[3 * largeur * hauteur];
+		int    indice = 0;
+
+		for(int y = 0; y < hauteur; y++)
 		{
-			PdfWriter writer = PdfWriter.getInstance(document, sortie);
+			for(int x = 0; x < largeur; x++)
+			{
+				Color couleur = new Color(image.getRGB(x, y));
 
-			document.open();
-
-			Graphics2D g2 = writer.getDirectContent().createGraphicsShapes(largeur, hauteur);
-
-			g2.scale(echelle, echelle);
-			g2.translate(-zone.x, -zone.y);
-			g2.setFont(this.getFont());
-
-			this.dessinerDiagramme(g2);
-
-			g2.dispose();
-			document.close();
+				rgb[indice++] = (byte) couleur.getRed();
+				rgb[indice++] = (byte) couleur.getGreen();
+				rgb[indice++] = (byte) couleur.getBlue();
+			}
 		}
-		catch(DocumentException e)
-		{
-			throw new IOException(e.getMessage());
-		}
+
+		this.ctrl.exporterPDF(fichier, largeur, hauteur, rgb, zone.width * echellePage, zone.height * echellePage);
 	}
-
 }
