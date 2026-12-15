@@ -369,6 +369,17 @@ public class Controleur
 		for(Methode methode : methodes)
 			methode.setEstVisible(visible);
 	}
+
+	public void setVisibiliteLiensSansEmpiler(List<Lien> liens, boolean visible)
+	{
+		for(Lien lien : liens)
+		{
+			if(visible)
+				this.liensMasques.remove(lien);
+			else if(!this.liensMasques.contains(lien))
+				this.liensMasques.add(lien);
+		}
+	}
 	
 	/*------------------*
 	 * Methodes
@@ -492,15 +503,20 @@ public void depiler()
 
 	public void appliquerAffichageLiens(int indiceClasse, boolean afficher)
 	{
+		List<Lien> modifies = new ArrayList<Lien>();
+
 		for(int indice : this.getIndicesLiensClasse(indiceClasse))
 		{
 			Lien lien = this.diagramme.getEnsLiens().get(indice);
 
-			if(afficher)
-				this.liensMasques.remove(lien);
-			else if(!this.liensMasques.contains(lien))
-				this.liensMasques.add(lien);
+			if(this.liensMasques.contains(lien) == afficher)
+				modifies.add(lien);
 		}
+
+		this.setVisibiliteLiensSansEmpiler(modifies, afficher);
+
+		if(!modifies.isEmpty())
+			this.pile.empilerGroupeLien("VISU_TOUS_LIENS;" + afficher, modifies);
 
 		this.frame.actualiserPanelGraphique();
 	}

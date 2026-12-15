@@ -26,6 +26,7 @@ public class Pile
 
 	private ArrayList<List<Attribut>> pileGroupeAttribut;
 	private ArrayList<List<Methode>>  pileGroupeMethode;
+	private ArrayList<List<Lien>>     pileGroupeLien;
 
 	private Runnable[] pileRefaire;
 	private int        nbrElementPileRefaire;
@@ -53,6 +54,7 @@ public class Pile
 
 		this.pileGroupeAttribut     = new ArrayList<List<Attribut>>();
 		this.pileGroupeMethode      = new ArrayList<List<Methode>>();
+		this.pileGroupeLien         = new ArrayList<List<Lien>>();
 
 		this.refaireEnCours         = false;
 		this.viderRefaire();
@@ -77,6 +79,7 @@ public class Pile
 
 		this.pileGroupeAttribut     = new ArrayList<List<Attribut>>();
 		this.pileGroupeMethode      = new ArrayList<List<Methode>>();
+		this.pileGroupeLien         = new ArrayList<List<Lien>>();
 
 		this.refaireEnCours         = false;
 		this.viderRefaire();
@@ -168,6 +171,15 @@ public class Pile
 		if (this.nbrElementPile < this.pile.length)
 		{
 			this.pileGroupeMethode.add(methodes);
+			this.empiler(action);
+		}
+	}
+
+	public void empilerGroupeLien(String action, List<Lien> liens)
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileGroupeLien.add(liens);
 			this.empiler(action);
 		}
 	}
@@ -415,6 +427,22 @@ public class Pile
 					});
 				}
 			}
+			case "VISU_TOUS_LIENS" ->
+			{
+				List<Lien> liens   = this.depilerGroupeLien();
+				boolean    visible = Boolean.parseBoolean(parts[1]);
+
+				if (liens != null)
+				{
+					this.ctrl.setVisibiliteLiensSansEmpiler(liens, !visible);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.setVisibiliteLiensSansEmpiler(liens, visible);
+						this.empilerGroupeLien(str, liens);
+					});
+				}
+			}
 			case "AJOUT_LIEN" ->
 			{
 				Lien l = this.depilerLien();
@@ -538,6 +566,14 @@ public class Pile
 			return null;
 
 		return this.pileGroupeMethode.remove(this.pileGroupeMethode.size() - 1);
+	}
+
+	private List<Lien> depilerGroupeLien()
+	{
+		if (this.pileGroupeLien.isEmpty())
+			return null;
+
+		return this.pileGroupeLien.remove(this.pileGroupeLien.size() - 1);
 	}
 
 	private Lien     depilerLien()
