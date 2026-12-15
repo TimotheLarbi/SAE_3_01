@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import org.jdom2.JDOMException;
 
@@ -1081,6 +1080,14 @@ public void depiler()
 	{
 		c.setX(x);
 		c.setY(y);
+	}
+	public boolean deplacerClasseSansEmpiler (int indice , int x, int y)
+	{
+		Classe c = this.diagramme.getClasse(indice) ;
+		c.setX(x);
+		c.setY(y);
+
+		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
 
 	public void modifierAttributSansEmpiler(int indiceClasse, int indiceAttribut, String texteChange)

@@ -5,7 +5,6 @@ import java.awt.Dimension;
 
 import javax.swing.JSplitPane;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 
 import java.io.File;
 import java.io.IOException;
@@ -122,22 +121,6 @@ public class PanelGraphique extends JPanel
 
 		if(largeur >= LARGEUR_MODIF_MIN)
 			this.largeurModification = largeur;
-	}
-
-	private void remplacerPanelModification(PanelModification nouveau)
-	{
-		int largeur = this.splitModification.getWidth() - this.splitModification.getDividerLocation() - this.splitModification.getDividerSize();
-
-		this.panelModification = nouveau;
-		this.splitModification.setRightComponent(nouveau);
-		this.splitModification.revalidate();
-		this.splitModification.repaint();
-
-		if(this.splitModification.getWidth() <= 0) return;
-
-		if(largeur < LARGEUR_MODIF_MIN) largeur = LARGEUR_MODIF_DEFAUT;
-
-		this.splitModification.setDividerLocation(this.splitModification.getWidth() - largeur - this.splitModification.getDividerSize());
 	}
   
   	public void exporterPDF(File fichier) throws IOException
