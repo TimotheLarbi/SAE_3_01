@@ -1,253 +1,303 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
-
 <diagramme nom="Bibliothèque - exemple complet">
-
-  <!--
-    ============================================================
-     CLASSES
-    ============================================================
-  -->
-
-  <classe id="Personne" nom="Personne" proprietes="abstract" x="400" y="40" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="id"            type="int"    visibilite="private" proprietes="gele" affiche="true" />
-    <attribut nom="nom"           type="String" visibilite="protege" affiche="true" />
-    <attribut nom="email"         type="String" visibilite="protege" affiche="true" />
-    <attribut nom="NB_PERSONNES"  type="int"    visibilite="package" portee="classe" proprietes="gele" affiche="true" />
-
-    <methode nom="Personne" visibilite="public" affiche="true">
-      <parametre nom="nom"   type="String" />
+  <classe id="Personne" nom="Personne" x="935" y="-262" afficherAttributs="true" afficherMethodes="true" proprietes="abstract">
+    <attribut nom="id" type="int" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="nom" type="String" portee="instance" affiche="true" visibilite="protege" />
+    <attribut nom="email" type="String" portee="instance" affiche="true" visibilite="protege" />
+    <attribut nom="NB_PERSONNES" type="int" portee="classe" affiche="true" visibilite="package" proprietes="gele" />
+    <methode nom="Personne" portee="instance" affiche="true" visibilite="public">
+      <parametre nom="nom" type="String" />
       <parametre nom="email" type="String" />
     </methode>
-    <methode nom="getNom"            typeRetour="String" visibilite="public"  affiche="true" />
-    <methode nom="afficherIdentite"  typeRetour="String" visibilite="protege" proprietes="abstract" affiche="true" />
-    <methode nom="compterPersonnes"  typeRetour="int"    visibilite="public"  portee="classe" affiche="true" />
+    <methode nom="getNom" portee="instance" affiche="true" visibilite="public" typeRetour="String" />
+    <methode nom="afficherIdentite" portee="instance" affiche="true" visibilite="protege" typeRetour="String" proprietes="abstract" />
+    <methode nom="compterPersonnes" portee="classe" affiche="true" visibilite="public" typeRetour="int" />
   </classe>
-
-
-
-  <classe id="Adherent" nom="Adherent" stereotype="entity" x="40" y="330" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="numeroAdherent"  type="String"    visibilite="private" affiche="true" />
-    <attribut nom="dateInscription" type="LocalDate" visibilite="private" affiche="true" />
-    <attribut nom="motDePasse"      type="String"    visibilite="private" affiche="false" />
-
-    <methode nom="emprunter" typeRetour="boolean" visibilite="public" affiche="true">
+  <classe id="Adherent" nom="Adherent" x="-31" y="385" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="numeroAdherent" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateInscription" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="motDePasse" type="String" portee="instance" affiche="false" visibilite="private" />
+    <methode nom="emprunter" portee="instance" affiche="true" visibilite="public" typeRetour="boolean">
       <parametre nom="livre" type="Livre" />
     </methode>
-
-    <methode nom="rendre" typeRetour="void" visibilite="public" affiche="true">
+    <methode nom="rendre" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
-
-    <methode nom="reinitialiser" typeRetour="void" visibilite="private" affiche="false" />
+    <methode nom="reinitialiser" portee="instance" affiche="false" visibilite="private" typeRetour="void" />
   </classe>
-
-
-
-  <classe id="Bibliothecaire" nom="Bibliothecaire" stereotype="entity, service" proprietes="feuille" x="440" y="330" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="matricule" type="String" visibilite="private" affiche="true" />
-
-    <methode nom="inscrire" typeRetour="Adherent" visibilite="public" affiche="true">
-      <parametre nom="nom"   type="String" />
+  <classe id="Bibliothecaire" nom="Bibliothecaire" x="81" y="-82" afficherAttributs="true" afficherMethodes="true" stereotype="entity, service" proprietes="feuille">
+    <attribut nom="matricule" type="String" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="inscrire" portee="instance" affiche="true" visibilite="public" typeRetour="Adherent">
+      <parametre nom="nom" type="String" />
       <parametre nom="email" type="String" />
     </methode>
   </classe>
-
-
-
-  <classe id="Livre" nom="Livre" stereotype="entity" x="40" y="620" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="isbn"        type="String"  visibilite="private" proprietes="gele" affiche="true" />
-    <attribut nom="titre"       type="String"  visibilite="private" affiche="true" />
-    <attribut nom="disponible"  type="boolean" visibilite="private" affiche="true" />
-
-    <methode nom="estDisponible"        typeRetour="boolean" visibilite="public"  affiche="true" />
-
-    <methode nom="changerDisponibilite" typeRetour="void"    visibilite="package" affiche="true">
+  <classe id="Livre" nom="Livre" x="-445" y="1214" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="isbn" type="String" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="titre" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="disponible" type="boolean" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="estDisponible" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="changerDisponibilite" portee="instance" affiche="true" visibilite="package" typeRetour="void">
       <parametre nom="disponible" type="boolean" />
     </methode>
-
   </classe>
-
-
-
-  <classe id="Emprunt" nom="Emprunt" stereotype="entity" x="440" y="620" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="dateEmprunt"       type="LocalDate" visibilite="private" affiche="true" />
-    <attribut nom="dateRetourPrevue"  type="LocalDate" visibilite="private" affiche="true" />
-
-    <methode nom="estEnRetard"      typeRetour="boolean" visibilite="public" affiche="true" />
-    <methode nom="calculerPenalite" typeRetour="double"  visibilite="public" affiche="true" />
+  <classe id="Emprunt" nom="Emprunt" x="1471" y="714" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="dateEmprunt" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateRetourPrevue" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="estEnRetard" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="calculerPenalite" portee="instance" affiche="true" visibilite="public" typeRetour="double" />
   </classe>
-
-
-
-  <classe id="Payable" nom="Payable" stereotype="interface" x="840" y="620" afficherAttributs="true" afficherMethodes="true">
-    <methode nom="calculerMontant" typeRetour="double" visibilite="public" proprietes="abstract" affiche="true" />
+  <classe id="Payable" nom="Payable" x="480" y="241" afficherAttributs="true" afficherMethodes="true" stereotype="interface">
+    <methode nom="calculerMontant" portee="instance" affiche="true" visibilite="public" typeRetour="double" proprietes="abstract" />
   </classe>
-
-
-
-  <classe id="Statut" nom="Statut" stereotype="enum" x="840" y="330" afficherAttributs="true" afficherMethodes="false">
-    <attribut nom="EN_COURS"  type="Statut" visibilite="public" portee="classe" proprietes="gele" affiche="true" />
-    <attribut nom="RENDU"     type="Statut" visibilite="public" portee="classe" proprietes="gele" affiche="true" />
-    <attribut nom="EN_RETARD" type="Statut" visibilite="public" portee="classe" proprietes="gele" affiche="true" />
+  <classe id="Statut" nom="Statut" x="1208" y="190" afficherAttributs="true" afficherMethodes="false" stereotype="enum">
+    <attribut nom="EN_COURS" type="Statut" portee="classe" affiche="true" visibilite="public" proprietes="gele" />
+    <attribut nom="RENDU" type="Statut" portee="classe" affiche="true" visibilite="public" proprietes="gele" />
+    <attribut nom="EN_RETARD" type="Statut" portee="classe" affiche="true" visibilite="public" proprietes="gele" />
   </classe>
-
-
-
-  <classe id="Catalogue" nom="Catalogue" x="40" y="880" afficherAttributs="false" afficherMethodes="true">
-    <attribut nom="livres" type="List&lt;Livre&gt;" visibilite="private" affiche="true" />
-
-    <methode nom="rechercherParTitre" typeRetour="List&lt;Livre&gt;" visibilite="public" affiche="true">
+  <classe id="Catalogue" nom="Catalogue" x="-1048" y="847" afficherAttributs="false" afficherMethodes="true">
+    <attribut nom="livres" type="List&lt;Livre&gt;" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="rechercherParTitre" portee="instance" affiche="true" visibilite="public" typeRetour="List&lt;Livre&gt;">
       <parametre nom="motCle" type="String" />
     </methode>
   </classe>
-
-
-
-  <classe id="ClasseGelee" nom="ClasseGelee" proprietes="gele" x="40" y="1040" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="valeur" type="int" visibilite="private" portee="instance" affiche="true" />
-
-    <methode nom="lire" typeRetour="int" visibilite="public" portee="instance" affiche="true" />
+  <classe id="ClasseGelee" nom="ClasseGelee" x="-96" y="1708" afficherAttributs="true" afficherMethodes="true" proprietes="gele">
+    <attribut nom="valeur" type="int" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="lire" portee="instance" affiche="true" visibilite="public" typeRetour="int" />
   </classe>
-
-
-
-  <classe id="ClasseAbstraiteGelee" nom="ClasseAbstraiteGelee" proprietes="abstract,gele" x="260" y="1040" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="valeur" type="int" visibilite="private" portee="instance" affiche="true" />
-
-    <methode nom="calculer" typeRetour="int" visibilite="public" portee="instance" proprietes="abstract" affiche="true" />
+  <classe id="ClasseAbstraiteGelee" nom="ClasseAbstraiteGelee" x="1007" y="1801" afficherAttributs="true" afficherMethodes="true" proprietes="abstract,gele">
+    <attribut nom="valeur" type="int" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="calculer" portee="instance" affiche="true" visibilite="public" typeRetour="int" proprietes="abstract" />
   </classe>
-
-
-
-  <classe id="ClasseGeleeFeuille" nom="ClasseGeleeFeuille" proprietes="gele,feuille" x="520" y="1040" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="valeur" type="int" visibilite="private" portee="instance" affiche="true" />
-
-    <methode nom="lire" typeRetour="int" visibilite="public" portee="instance" affiche="true" />
+  <classe id="ClasseGeleeFeuille" nom="ClasseGeleeFeuille" x="1576" y="1776" afficherAttributs="true" afficherMethodes="true" proprietes="gele,feuille">
+    <attribut nom="valeur" type="int" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="lire" portee="instance" affiche="true" visibilite="public" typeRetour="int" />
   </classe>
-
-
-
-  <classe id="ClasseMasquee" nom="ClasseMasquee" x="760" y="1040" afficherAttributs="false" afficherMethodes="false">
-    <attribut nom="cache" type="int" visibilite="private" portee="instance" affiche="true" />
-
-    <methode nom="cacher" typeRetour="void" visibilite="public" portee="instance" affiche="true" />
+  <classe id="ClasseMasquee" nom="ClasseMasquee" x="1398" y="1135" afficherAttributs="false" afficherMethodes="false">
+    <attribut nom="cache" type="int" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="cacher" portee="instance" affiche="true" visibilite="public" typeRetour="void" />
   </classe>
-
-
-
-  <classe id="Attributs" nom="Attributs" x="40" y="1230" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="publicInstance" type="int" visibilite="public" portee="instance" affiche="true" />
-    <attribut nom="publicInstanceGele" type="int" visibilite="public" portee="instance" proprietes="gele" affiche="true" />
-    <attribut nom="publicClasse" type="int" visibilite="public" portee="classe" affiche="true" />
-    <attribut nom="publicClasseGele" type="int" visibilite="public" portee="classe" proprietes="gele" affiche="true" />
-
-    <attribut nom="privateInstance" type="int" visibilite="private" portee="instance" affiche="true" />
-    <attribut nom="privateInstanceGele" type="int" visibilite="private" portee="instance" proprietes="gele" affiche="true" />
-    <attribut nom="privateClasse" type="int" visibilite="private" portee="classe" affiche="true" />
-    <attribut nom="privateClasseGele" type="int" visibilite="private" portee="classe" proprietes="gele" affiche="true" />
-
-    <attribut nom="protegeInstance" type="int" visibilite="protege" portee="instance" affiche="true" />
-    <attribut nom="protegeInstanceGele" type="int" visibilite="protege" portee="instance" proprietes="gele" affiche="true" />
-    <attribut nom="protegeClasse" type="int" visibilite="protege" portee="classe" affiche="true" />
-    <attribut nom="protegeClasseGele" type="int" visibilite="protege" portee="classe" proprietes="gele" affiche="true" />
-
-    <attribut nom="packageInstance" type="int" visibilite="package" portee="instance" affiche="true" />
-    <attribut nom="packageInstanceGele" type="int" visibilite="package" portee="instance" proprietes="gele" affiche="true" />
-    <attribut nom="packageClasse" type="int" visibilite="package" portee="classe" affiche="true" />
-    <attribut nom="packageClasseGele" type="int" visibilite="package" portee="classe" proprietes="gele" affiche="true" />
-    <attribut nom="secret" type="int" visibilite="private" portee="instance" affiche="false" />
+  <classe id="Attributs" nom="Attributs" x="67" y="874" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="publicInstance" type="int" portee="instance" affiche="true" visibilite="public" />
+    <attribut nom="publicInstanceGele" type="int" portee="instance" affiche="true" visibilite="public" proprietes="gele" />
+    <attribut nom="publicClasse" type="int" portee="classe" affiche="true" visibilite="public" />
+    <attribut nom="publicClasseGele" type="int" portee="classe" affiche="true" visibilite="public" proprietes="gele" />
+    <attribut nom="privateInstance" type="int" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="privateInstanceGele" type="int" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="privateClasse" type="int" portee="classe" affiche="true" visibilite="private" />
+    <attribut nom="privateClasseGele" type="int" portee="classe" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="protegeInstance" type="int" portee="instance" affiche="true" visibilite="protege" />
+    <attribut nom="protegeInstanceGele" type="int" portee="instance" affiche="true" visibilite="protege" proprietes="gele" />
+    <attribut nom="protegeClasse" type="int" portee="classe" affiche="true" visibilite="protege" />
+    <attribut nom="protegeClasseGele" type="int" portee="classe" affiche="true" visibilite="protege" proprietes="gele" />
+    <attribut nom="packageInstance" type="int" portee="instance" affiche="true" visibilite="package" />
+    <attribut nom="packageInstanceGele" type="int" portee="instance" affiche="true" visibilite="package" proprietes="gele" />
+    <attribut nom="packageClasse" type="int" portee="classe" affiche="true" visibilite="package" />
+    <attribut nom="packageClasseGele" type="int" portee="classe" affiche="true" visibilite="package" proprietes="gele" />
+    <attribut nom="secret" type="int" portee="instance" affiche="false" visibilite="private" />
   </classe>
-
-
-
-  <classe id="Methodes" nom="Methodes" proprietes="abstract" x="340" y="1230" afficherAttributs="true" afficherMethodes="true">
-
-    <methode nom="publicInstance" typeRetour="void" visibilite="public" portee="instance" affiche="true" />
-    <methode nom="publicAbstraite" typeRetour="void" visibilite="public" portee="instance" proprietes="abstract" affiche="true" />
-    <methode nom="publicFeuille" typeRetour="void" visibilite="public" portee="instance" proprietes="feuille" affiche="true" />
-    <methode nom="publicClasse" typeRetour="void" visibilite="public" portee="classe" affiche="true" />
-    <methode nom="publicClasseFeuille" typeRetour="void" visibilite="public" portee="classe" proprietes="feuille" affiche="true" />
-
-    <methode nom="privateInstance" typeRetour="void" visibilite="private" portee="instance" affiche="true" />
-    <methode nom="privateFeuille" typeRetour="void" visibilite="private" portee="instance" proprietes="feuille" affiche="true" />
-    <methode nom="privateClasse" typeRetour="void" visibilite="private" portee="classe" affiche="true" />
-    <methode nom="privateClasseFeuille" typeRetour="void" visibilite="private" portee="classe" proprietes="feuille" affiche="true" />
-
-    <methode nom="protegeInstance" typeRetour="void" visibilite="protege" portee="instance" affiche="true" />
-    <methode nom="protegeAbstraite" typeRetour="void" visibilite="protege" portee="instance" proprietes="abstract" affiche="true" />
-    <methode nom="protegeFeuille" typeRetour="void" visibilite="protege" portee="instance" proprietes="feuille" affiche="true" />
-    <methode nom="protegeClasse" typeRetour="void" visibilite="protege" portee="classe" affiche="true" />
-    <methode nom="protegeClasseFeuille" typeRetour="void" visibilite="protege" portee="classe" proprietes="feuille" affiche="true" />
-
-    <methode nom="packageInstance" typeRetour="void" visibilite="package" portee="instance" affiche="true" />
-    <methode nom="packageAbstraite" typeRetour="void" visibilite="package" portee="instance" proprietes="abstract" affiche="true" />
-    <methode nom="packageFeuille" typeRetour="void" visibilite="package" portee="instance" proprietes="feuille" affiche="true" />
-    <methode nom="packageClasse" typeRetour="void" visibilite="package" portee="classe" affiche="true" />
-    <methode nom="packageClasseFeuille" typeRetour="void" visibilite="package" portee="classe" proprietes="feuille" affiche="true" />
-    <methode nom="masquee" typeRetour="void" visibilite="private" portee="instance" affiche="false" />
+  <classe id="Methodes" nom="Methodes" x="793" y="464" afficherAttributs="true" afficherMethodes="true" proprietes="abstract">
+    <methode nom="publicInstance" portee="instance" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="publicAbstraite" portee="instance" affiche="true" visibilite="public" typeRetour="void" proprietes="abstract" />
+    <methode nom="publicFeuille" portee="instance" affiche="true" visibilite="public" typeRetour="void" proprietes="feuille" />
+    <methode nom="publicClasse" portee="classe" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="publicClasseFeuille" portee="classe" affiche="true" visibilite="public" typeRetour="void" proprietes="feuille" />
+    <methode nom="privateInstance" portee="instance" affiche="true" visibilite="private" typeRetour="void" />
+    <methode nom="privateFeuille" portee="instance" affiche="true" visibilite="private" typeRetour="void" proprietes="feuille" />
+    <methode nom="privateClasse" portee="classe" affiche="true" visibilite="private" typeRetour="void" />
+    <methode nom="privateClasseFeuille" portee="classe" affiche="true" visibilite="private" typeRetour="void" proprietes="feuille" />
+    <methode nom="protegeInstance" portee="instance" affiche="true" visibilite="protege" typeRetour="void" />
+    <methode nom="protegeAbstraite" portee="instance" affiche="true" visibilite="protege" typeRetour="void" proprietes="abstract" />
+    <methode nom="protegeFeuille" portee="instance" affiche="true" visibilite="protege" typeRetour="void" proprietes="feuille" />
+    <methode nom="protegeClasse" portee="classe" affiche="true" visibilite="protege" typeRetour="void" />
+    <methode nom="protegeClasseFeuille" portee="classe" affiche="true" visibilite="protege" typeRetour="void" proprietes="feuille" />
+    <methode nom="packageInstance" portee="instance" affiche="true" visibilite="package" typeRetour="void" />
+    <methode nom="packageAbstraite" portee="instance" affiche="true" visibilite="package" typeRetour="void" proprietes="abstract" />
+    <methode nom="packageFeuille" portee="instance" affiche="true" visibilite="package" typeRetour="void" proprietes="feuille" />
+    <methode nom="packageClasse" portee="classe" affiche="true" visibilite="package" typeRetour="void" />
+    <methode nom="packageClasseFeuille" portee="classe" affiche="true" visibilite="package" typeRetour="void" proprietes="feuille" />
+    <methode nom="masquee" portee="instance" affiche="false" visibilite="private" typeRetour="void" />
   </classe>
-
-
-
-  <classe id="Signatures" nom="Signatures" x="640" y="1230" afficherAttributs="true" afficherMethodes="true">
-    <attribut nom="texte" type="String" visibilite="private" portee="instance" affiche="true" />
-    <attribut nom="nombres" type="int[]" visibilite="private" portee="instance" affiche="true" />
-    <attribut nom="livres" type="List&lt;Livre&gt;" visibilite="private" portee="instance" affiche="true" />
-    <attribut nom="table" type="Map&lt;String, Integer&gt;" visibilite="private" portee="instance" affiche="true" />
-
-    <methode nom="Signatures" visibilite="public" portee="instance" affiche="true" />
-
-    <methode nom="Signatures" visibilite="public" portee="instance" affiche="true">
+  <classe id="Signatures" nom="Signatures" x="445" y="1269" afficherAttributs="true" afficherMethodes="true">
+    <attribut nom="texte" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="nombres" type="int[]" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="livres" type="List&lt;Livre&gt;" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="table" type="Map&lt;String, Integer&gt;" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="Signatures" portee="instance" affiche="true" visibilite="public" />
+    <methode nom="Signatures" portee="instance" affiche="true" visibilite="public">
       <parametre nom="depart" type="int" />
     </methode>
-
-    <methode nom="sansParametre" typeRetour="void" visibilite="public" portee="instance" affiche="true" />
-
-    <methode nom="unParametre" typeRetour="void" visibilite="public" portee="instance" affiche="true">
+    <methode nom="sansParametre" portee="instance" affiche="true" visibilite="public" typeRetour="void" />
+    <methode nom="unParametre" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="a" type="int" />
     </methode>
-
-    <methode nom="deuxParametres" typeRetour="boolean" visibilite="public" portee="instance" affiche="true">
+    <methode nom="deuxParametres" portee="instance" affiche="true" visibilite="public" typeRetour="boolean">
       <parametre nom="a" type="int" />
       <parametre nom="b" type="String" />
     </methode>
-
-    <methode nom="troisParametres" typeRetour="double" visibilite="public" portee="instance" affiche="true">
+    <methode nom="troisParametres" portee="instance" affiche="true" visibilite="public" typeRetour="double">
       <parametre nom="a" type="int" />
       <parametre nom="b" type="String" />
       <parametre nom="c" type="double" />
     </methode>
-
-    <methode nom="retourGenerique" typeRetour="List&lt;Livre&gt;" visibilite="public" portee="instance" affiche="true" />
-
-    <methode nom="retourTableau" typeRetour="int[]" visibilite="public" portee="instance" affiche="true" />
-    
-    <methode nom="parametreGenerique" typeRetour="void" visibilite="public" portee="instance" affiche="true">
+    <methode nom="retourGenerique" portee="instance" affiche="true" visibilite="public" typeRetour="List&lt;Livre&gt;" />
+    <methode nom="retourTableau" portee="instance" affiche="true" visibilite="public" typeRetour="int[]" />
+    <methode nom="parametreGenerique" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="table" type="Map&lt;String, Integer&gt;" />
     </methode>
   </classe>
-
-
-  <!--
-    ============================================================
-     LIENS
-    ============================================================
-  -->
-
-  <lien type="heritage" source="Adherent"       cible="Personne" sens="source_vers_cible" />
+  <lien type="heritage" source="Adherent" cible="Personne" sens="source_vers_cible" />
   <lien type="heritage" source="Bibliothecaire" cible="Personne" sens="source_vers_cible" />
-
   <lien type="association" source="Bibliothecaire" cible="Adherent" sens="source_vers_cible" multSource="1" multCible="0..*" roleCible="adherents" />
-
   <lien type="association" source="Adherent" cible="Livre" sens="aucun" multSource="0..*" multCible="0..5" roleSource="emprunteur" roleCible="empruntes" classeAssociation="Emprunt" />
-
   <lien type="association" source="Emprunt" cible="Bibliothecaire" sens="cible_vers_source" multSource="0..*" multCible="1" roleSource="empruntsGeres" roleCible="responsable" />
-
   <lien type="association" source="Catalogue" cible="Livre" sens="double" multSource="1" multCible="1..*" roleSource="catalogue" roleCible="livres" />
-
   <lien type="association" source="Emprunt" cible="Statut" sens="source_vers_cible" multCible="1" roleCible="statut" />
-
   <lien type="implementation" source="Emprunt" cible="Payable" sens="source_vers_cible" />
-
+  <lien type="association" source="Attributs" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Methodes" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGeleeFeuille" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseMasquee" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Statut" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Emprunt" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Personne" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Statut" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Adherent" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Statut" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Emprunt" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Bibliothecaire" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Emprunt" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Statut" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Statut" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseAbstraiteGelee" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGeleeFeuille" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseMasquee" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Attributs" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Statut" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Emprunt" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Statut" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Emprunt" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Payable" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Personne" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGelee" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseAbstraiteGelee" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGeleeFeuille" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseMasquee" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Attributs" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Methodes" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Catalogue" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Methodes" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Attributs" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseAbstraiteGelee" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGeleeFeuille" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseMasquee" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="ClasseGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGelee" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Methodes" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Methodes" cible="Signatures" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseAbstraiteGelee" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGeleeFeuille" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseMasquee" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Livre" cible="Attributs" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Attributs" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGelee" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseAbstraiteGelee" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseGeleeFeuille" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="ClasseMasquee" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Catalogue" cible="Methodes" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="ClasseAbstraiteGelee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="ClasseGeleeFeuille" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="ClasseMasquee" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Payable" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Livre" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Emprunt" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Bibliothecaire" sens="aucun" multSource="1" multCible="1" />
+  <lien type="association" source="Signatures" cible="Statut" sens="aucun" multSource="1" multCible="1" />
 </diagramme>

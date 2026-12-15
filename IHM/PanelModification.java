@@ -42,10 +42,11 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JTextField   nomClasse;
 	private JTextField   stereotype;
 	private JTextField   propriete;
+
 	private JTextField[] Attributs;
 	private JTextField[] visibiliteAttribut ;
-	private JTextField[] finalAttribut ;
-	private JTextField[] statiqueAttribut ;
+	private JButton[]    finalAttribut;
+	private JButton[]    statiqueAttribut;
 
 
 	private JTextField[] Methodes;
@@ -145,16 +146,16 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			this.Attributs       = new JTextField[nbAttribut];
 			this.TypesAttributs  = new JTextField[nbAttribut];
-			this.visibiliteAttribut = new JTextField[nbAttribut] ;
-			this.finalAttribut      = new JTextField[nbAttribut] ;
-			this.statiqueAttribut   = new JTextField[nbAttribut] ;
+			this.visibiliteAttribut = new JTextField[nbAttribut];
+			this.finalAttribut      = new JButton[nbAttribut];
+			this.statiqueAttribut   = new JButton[nbAttribut];
 
 
 			this.Methodes        = new JTextField[nbMethode];
 			this.RetoursMethodes = new JTextField[nbMethode];
 			this.Parametres      = new JTextField[nbMethode][];
 			this.visibiliteMethode = new JTextField[nbMethode];
-			
+
 			this.FeuilleMethode    = new JButton[nbMethode];
 			this.GeleMethode       = new JButton[nbMethode];
 			this.AbstraitMethode   = new JButton[nbMethode];
@@ -207,8 +208,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.TypesAttributs[cptAttribut] = new JTextField();
 
 				this.visibiliteAttribut[cptAttribut] = new JTextField();
-				this.finalAttribut     [cptAttribut] = new JTextField();
-				this.statiqueAttribut  [cptAttribut] = new JTextField();
+				this.finalAttribut     [cptAttribut] = new JButton("Non");
+				this.statiqueAttribut  [cptAttribut] = new JButton("Non");
 
 				this.Attributs     [cptAttribut].addActionListener(this);
 				this.TypesAttributs[cptAttribut].addActionListener(this);
@@ -249,10 +250,10 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.RetoursMethodes[cptMethode] = new JTextField();
 
 				this.visibiliteMethode[cptMethode] = new JTextField();
-				this.FeuilleMethode   [cptMethode] = new JButton();
-				this.GeleMethode      [cptMethode] = new JButton();
-				this.AbstraitMethode  [cptMethode] = new JButton();
-				this.statiqueMethode  [cptMethode] = new JButton();
+				this.FeuilleMethode   [cptMethode] = new JButton("teste");
+				this.GeleMethode      [cptMethode] = new JButton("teste");
+				this.AbstraitMethode  [cptMethode] = new JButton("teste");
+				this.statiqueMethode  [cptMethode] = new JButton("teste");
 
 				this.Parametres     [cptMethode] = new JTextField[nbParametre];
 
@@ -263,6 +264,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
                 this.GeleMethode      [cptMethode].addActionListener(this);
 				this.AbstraitMethode  [cptMethode].addActionListener(this);
 				this.statiqueMethode  [cptMethode].addActionListener(this);
+
+				this.ajouterChamp(methode, "Nom"       , this.Methodes         [cptMethode]);
+				this.ajouterChamp(methode, "Retour"    , this.RetoursMethodes  [cptMethode]);
 
 				this.ajouterChamp(methode, "visibilite ", this.visibiliteMethode[cptMethode] );
 				this.ajouterChamp(methode, "Feuille "   , this.FeuilleMethode   [cptMethode] );
@@ -318,8 +322,13 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		for (int cptAttribut = 0 ; cptAttribut < this.Attributs.length ; cptAttribut++)
 		{
-			this.Attributs     [cptAttribut].setText(this.ctrl.getNomAttribut(indice, cptAttribut));
-			this.TypesAttributs[cptAttribut].setText(this.ctrl.getTypeAttribut(indice, cptAttribut));
+			metier.Attribut a = this.ctrl.getDiagramme().getClasse(indice).getAttribut(cptAttribut);
+
+			this.Attributs         [cptAttribut].setText(this.ctrl.getNomAttribut(indice, cptAttribut));
+			this.TypesAttributs    [cptAttribut].setText(this.ctrl.getTypeAttribut(indice, cptAttribut));
+			this.visibiliteAttribut[cptAttribut].setText(a.getVisibiliteAttribut());
+			this.finalAttribut     [cptAttribut].setText(a.estFinale()   ? "Oui" : "Non");
+			this.statiqueAttribut  [cptAttribut].setText(a.estStatique() ? "Oui" : "Non");
 			this.actualiserBoutonVisibilite(this.btnVisiAttribut[cptAttribut], this.ctrl.estAttributVisible(indice, cptAttribut), "cet attribut");
 		}
 
@@ -336,7 +345,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.Methodes       [cptMethode].setText(this.ctrl.getNomMethode(indice, cptMethode));
 			this.RetoursMethodes[cptMethode].setText(retour);
 			this.actualiserBoutonVisibilite(this.btnVisiMethode[cptMethode], this.ctrl.estMethodeVisible(indice, cptMethode), "cette méthode");
-
+			this.visibiliteMethode[cptMethode].setText(this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode).getVisibiliteMethode());
 			for (int cptParametre = 0 ; cptParametre < this.Parametres[cptMethode].length ; cptParametre++)
 				this.Parametres[cptMethode][cptParametre].setText(this.ctrl.getParametreMethode(indice, cptMethode, cptParametre));
 		}
@@ -729,29 +738,30 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	public void actionPerformed(ActionEvent e)
 	{
-    if(e.getSource() == this.btnTousAttributs)
-    {
-      this.ctrl.appliquerAffichageAttributs(this.indiceClasse, this.btnTousAttributs.isSelected());
-      return;
-    }
-    if(e.getSource() == this.btnToutesMethodes)
-    {
-      this.ctrl.appliquerAffichageMethodes(this.indiceClasse, this.btnToutesMethodes.isSelected());
-      return;
-    }
-    if(e.getSource() == this.btnTousLiens)
-    {
-      this.ctrl.appliquerAffichageLiens(this.indiceClasse, this.btnTousLiens.isSelected());
-      return;
-    }
-    if (e.getSource() == this.stereotype)
-    {
-      this.ctrl.getDiagramme().getClasse(this.indiceClasse).setStereotype(this.stereotype.getText());
-    }
-    if (e.getSource() == this.propriete)
-    {
-      this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(this.propriete.getText());
-    }
+		if(e.getSource() == this.btnTousAttributs)
+		{
+			this.ctrl.appliquerAffichageAttributs(this.indiceClasse, this.btnTousAttributs.isSelected());
+			return;
+		}
+		if(e.getSource() == this.btnToutesMethodes)
+		{
+			this.ctrl.appliquerAffichageMethodes(this.indiceClasse, this.btnToutesMethodes.isSelected());
+			return;
+		}
+		if(e.getSource() == this.btnTousLiens)
+		{
+			this.ctrl.appliquerAffichageLiens(this.indiceClasse, this.btnTousLiens.isSelected());
+			return;
+		}
+		if (e.getSource() == this.stereotype)
+		{
+			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setStereotype(this.stereotype.getText());
+		}
+		if (e.getSource() == this.propriete)
+		{
+			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(this.propriete.getText());
+		}
+
 		if(e.getSource() == this.btnAjouterAttribut)
 		{
 			this.ajouterAttribut();
@@ -790,6 +800,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.basculerVisibiliteAttribut(cpt);
 				return;
 			}
+			
 		}
 
 		for(int cpt = 0; cpt < this.btnSupprimerMethode.length; cpt++)
@@ -804,6 +815,19 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.basculerVisibiliteMethode(cpt);
 				return;
 			}
+			metier.Methode m = this.ctrl.getDiagramme().getClasse(this.indiceClasse).getMethode(cpt);
+
+			if (e.getSource() == this.FeuilleMethode[cpt])
+				m.setEstFeuille(!m.getEstFeuille());
+
+			if (e.getSource() == this.GeleMethode[cpt])
+				m.setEstGele(!m.getEstGele());
+
+			if (e.getSource() == this.AbstraitMethode[cpt])
+				m.setEstAbstraite(!m.getEstAbstraite());
+
+			if (e.getSource() == this.statiqueMethode[cpt])
+				m.setEstStatique(!m.getEstStatique());
 		}
 
 		String erreur = null;
@@ -818,6 +842,23 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			if (e.getSource() == this.TypesAttributs[cptAttribut])
 				erreur = this.ctrl.modifierTypeAttribut(this.indiceClasse, cptAttribut, this.TypesAttributs[cptAttribut].getText());
+			metier.Attribut a = this.ctrl.getDiagramme().getClasse(this.indiceClasse).getAttribut(cptAttribut);
+
+			if (e.getSource() == this.Attributs[cptAttribut])
+				erreur = this.ctrl.modifierAttritbut(this.indiceClasse, cptAttribut, this.Attributs[cptAttribut].getText());
+
+			if (e.getSource() == this.TypesAttributs[cptAttribut])
+				erreur = this.ctrl.modifierTypeAttribut(this.indiceClasse, cptAttribut, this.TypesAttributs[cptAttribut].getText());
+
+			if (e.getSource() == this.visibiliteAttribut[cptAttribut])
+				a.setVisibiliteAttribut(this.visibiliteAttribut[cptAttribut].getText());
+
+			if (e.getSource() == this.finalAttribut[cptAttribut])
+				a.setFinale(!a.estFinale());
+
+			if (e.getSource() == this.statiqueAttribut[cptAttribut])
+				a.setStatique(!a.estStatique());
+			
 		}
 
 		for( int cptMethode = 0 ; cptMethode < this.Methodes.length ; cptMethode++)
@@ -827,6 +868,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			if (e.getSource() == this.RetoursMethodes[cptMethode])
 				erreur = this.ctrl.modifierRetourMethode(this.indiceClasse, cptMethode, this.RetoursMethodes[cptMethode].getText());
+
+			if (e.getSource() == this.visibiliteMethode[cptMethode])
+				this.ctrl.getDiagramme().getClasse(this.indiceClasse).getMethode(cptMethode).setvisibiliteMethode(this.visibiliteMethode[cptMethode].getText());
 
 			for( int cptParametre = 0 ; cptParametre < this.Parametres[cptMethode].length ; cptParametre++)
 			{
