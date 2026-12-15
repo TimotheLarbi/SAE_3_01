@@ -141,6 +141,11 @@ public class Diagramme
     public void     marquerAPlacer (Classe classe)                   { this.classesAPlacer.add(classe); }
     public boolean  tropProche     (Classe classe, int x, int y)     { return this.tropProche(classe, x, y, ECART_MIN, this.ensClasse.size()); }
     
+
+    
+    /**
+     * Éloigne les classes qui se chevauchent ou sont trop proches des classes précédentes.
+     */
     private void    ecarterClasses ()
     {
         for(int cpt = 1; cpt < this.ensClasse.size(); cpt++)
@@ -151,6 +156,11 @@ public class Diagramme
                 this.placerAilleurs(classe, cpt);
         }
     }
+
+    /**
+     * Indique si la position proposée pour une classe est trop proche d'une autre classe.
+     *
+     */
     private boolean tropProche     (Classe classe, int x, int y, int ecartMin, int nbClasses)
     {
         for(int cpt = 0; cpt < nbClasses; cpt++)
@@ -244,6 +254,10 @@ public class Diagramme
 	 * Methodes Private
 	 *-----------------*/
 
+
+    /**
+     *  Méthode permettant de donner des cordonnées aux classe qui n'en ont pas.
+     */
     private void positionnerClassesSansCoordonnees()
     {
         if(this.classesAPlacer.isEmpty()) return;
@@ -304,6 +318,10 @@ public class Diagramme
         this.classesAPlacer.clear();
     }
 
+
+    /**
+     * Methode qui place les classes ailleurs que sur les autres classes (évite le superposition)
+     */
     private void    placerAilleurs(Classe classe, int nbPlacees)
     {
         List<Integer> listeX = new ArrayList<Integer>();
@@ -345,6 +363,10 @@ public class Diagramme
         classe.setY(meilleurY);
     }
 
+
+    /**
+     * Méthode qui remplace le Type de la classe
+     */
     private String remplacerNomType(String type, String ancienNom, String nouveauNom)
     {
         if(type == null || ancienNom.isEmpty())
