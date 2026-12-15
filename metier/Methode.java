@@ -34,6 +34,11 @@ public class Methode
         this.estAbstraite      = estAbstraite;
     }
 
+    /*-------------------------------------------------------------------------------*/
+    /*------------------------------------Getters------------------------------------*/
+    /*-------------------------------------------------------------------------------*/
+    
+
     public String   getVisibiliteMethode ()        { return this.visibiliteMethode ;}
     public String   getNomString         ()        { return this.nomMethode ;}
     public String[] getParametreMethode  ()        { return this.parametreMethode ;}
@@ -46,6 +51,11 @@ public class Methode
     public boolean  getEstGele           ()        { return this.estGele ;}
     public boolean  getEstFeuille        ()        { return this.estFeuille ;}
 
+
+    /*-------------------------------------------------------------------------------*/
+    /*------------------------------------Setters------------------------------------*/
+    /*-------------------------------------------------------------------------------*/
+    
     public void setvisibiliteMethode (String   visibiliteMethode ) { this.visibiliteMethode = visibiliteMethode ;}
     public void setNomString         (String   nomMethode        ) { this.nomMethode        = nomMethode        ;}
     public void setParametreMethode  (String[] parametreMethode  ) { this.parametreMethode  = parametreMethode  ;}

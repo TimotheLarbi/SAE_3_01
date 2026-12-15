@@ -10,6 +10,9 @@ import java.util.zip.DeflaterOutputStream;
 
 public class ExportPDF
 {
+	/**
+	 * Méthode qui permet de créer un fichier PDF
+	 */
 	public void ecrire(File fichier, int largeur, int hauteur, byte[] rgb, double largeurPage, double hauteurPage) throws IOException
 	{
 		if(largeur <= 0 || hauteur <= 0 || rgb.length != 3 * largeur * hauteur)
@@ -55,6 +58,10 @@ public class ExportPDF
 		Files.write(fichier.toPath(), pdf.toByteArray());
 	}
 
+
+	/**
+	 * Compresse les données brutes de l'image au format DEFLATE.
+	 */
 	private byte[] compresser(byte[] rgb) throws IOException
 	{
 		ByteArrayOutputStream tampon = new ByteArrayOutputStream();
@@ -67,6 +74,10 @@ public class ExportPDF
 		return tampon.toByteArray();
 	}
 
+
+	/**
+	 * Ajoute une chaîne de caractères encodée au PDF.
+	 */
 	private void ajouter(ByteArrayOutputStream pdf, String texte)
 	{
 		pdf.writeBytes(texte.getBytes(StandardCharsets.ISO_8859_1));

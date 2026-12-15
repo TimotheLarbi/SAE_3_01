@@ -49,6 +49,13 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 
 	private JTextField[] Methodes;
+
+	private JTextField[] visibiliteMethode;
+	private JButton[]    FeuilleMethode   ;
+	private JButton[]    GeleMethode      ;
+	private JButton[]    AbstraitMethode  ;
+	private JButton[]    statiqueMethode  ;
+
 	private JTextField[] TypesAttributs;
 	private JTextField[] RetoursMethodes;
 	private JTextField[][] Parametres;
@@ -146,6 +153,12 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.Methodes        = new JTextField[nbMethode];
 			this.RetoursMethodes = new JTextField[nbMethode];
 			this.Parametres      = new JTextField[nbMethode][];
+			this.visibiliteMethode = new JTextField[nbMethode];
+			
+			this.FeuilleMethode    = new JButton[nbMethode];
+			this.GeleMethode       = new JButton[nbMethode];
+			this.AbstraitMethode   = new JButton[nbMethode];
+			this.statiqueMethode   = new JButton[nbMethode];
 
 			this.btnVisiAttribut      = new JButton[nbAttribut];
 			this.btnVisiMethode       = new JButton[nbMethode ];
@@ -208,8 +221,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.ajouterChamp(attribut, "Type", this.TypesAttributs[cptAttribut]);
 
 				this.ajouterChamp(attribut, "Visibilite", this.visibiliteAttribut[cptAttribut]);
-				this.ajouterChamp(attribut, "Final",      this.finalAttribut     [cptAttribut]);
-				this.ajouterChamp(attribut, "Visibilite", this.statiqueAttribut  [cptAttribut]);
+				this.ajouterChamp(attribut, "Final"     , this.finalAttribut     [cptAttribut]);
+				this.ajouterChamp(attribut, "statique"  , this.statiqueAttribut  [cptAttribut]);
 
 				sectionAttribut.add(attribut);
 			}
@@ -235,13 +248,28 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.Methodes       [cptMethode] = new JTextField();
 				this.RetoursMethodes[cptMethode] = new JTextField();
 
+				this.visibiliteMethode[cptMethode] = new JTextField();
+				this.FeuilleMethode   [cptMethode] = new JButton();
+				this.GeleMethode      [cptMethode] = new JButton();
+				this.AbstraitMethode  [cptMethode] = new JButton();
+				this.statiqueMethode  [cptMethode] = new JButton();
+
 				this.Parametres     [cptMethode] = new JTextField[nbParametre];
 
 				this.Methodes       [cptMethode].addActionListener(this);
 				this.RetoursMethodes[cptMethode].addActionListener(this);
+				this.visibiliteMethode[cptMethode].addActionListener(this);
+				this.FeuilleMethode   [cptMethode].addActionListener(this);
+                this.GeleMethode      [cptMethode].addActionListener(this);
+				this.AbstraitMethode  [cptMethode].addActionListener(this);
+				this.statiqueMethode  [cptMethode].addActionListener(this);
 
-				this.ajouterChamp(methode, "Nom", this.Methodes[cptMethode]);
-				this.ajouterChamp(methode, "Retour", this.RetoursMethodes[cptMethode]);
+				this.ajouterChamp(methode, "visibilite ", this.visibiliteMethode[cptMethode] );
+				this.ajouterChamp(methode, "Feuille "   , this.FeuilleMethode   [cptMethode] );
+				this.ajouterChamp(methode, "Gele "      , this.GeleMethode      [cptMethode] );
+				this.ajouterChamp(methode, "Abstrait"   , this.AbstraitMethode  [cptMethode] );
+				this.ajouterChamp(methode, "statique"   , this.statiqueMethode  [cptMethode] );
+
 
 				for (int cptParametre = 0 ; cptParametre < nbParametre ; cptParametre++)
 				{
