@@ -68,6 +68,10 @@ public class Chemin
     }
 
 
+    /**
+     *  Méthode permettant de chercher une route entre deux classes.
+     * 
+     */
     private boolean chercherRoute(Classe source, Classe cible, List<Classe> classes, List<Chemin> chemins, boolean horizontal)
     {
         List<Integer> candidats;
