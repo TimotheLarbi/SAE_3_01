@@ -336,6 +336,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		for(int cpt = this.ctrl.getNbChemin() - 1; cpt >= 0; cpt--)
 		{
+			if(!this.ctrl.estLienAffiche(cpt))
+				continue;
+
 			int[][] points = this.ctrl.getPointsChemin(cpt);
 
 			for(int seg = 0; seg < points.length - 1; seg++)
@@ -414,42 +417,43 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private void dessinerDiagramme(Graphics2D g2)
 	{
 		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
-            this.dessinerChemin(g2, cpt);
+			if(this.ctrl.estLienAffiche(cpt))
+				this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
 	}
 
 	private void dessinerSelection(Graphics2D g2)
-	{
-		Stroke plein = g2.getStroke();
-		int    lien  = this.ctrl.getIndiceLienSelectionne();
+  {
+    Stroke plein = g2.getStroke();
+    int    lien  = this.ctrl.getIndiceLienSelectionne();
 
-		g2.setColor(new Color(160, 190, 230));
-		g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
+    g2.setColor(new Color(160, 190, 230));
+    g2.setStroke(new BasicStroke(EPAISSEUR_SELECTION));
 
-		for(int cpt = 0; cpt < this.ctrl.getNbClasseSelectionnee(); cpt++)
-		{
-			int indice = this.ctrl.getIndClasseSelectionnee(cpt);
+    for(int cpt = 0; cpt < this.ctrl.getNbClasseSelectionnee(); cpt++)
+    {
+      int indice = this.ctrl.getIndClasseSelectionnee(cpt);
 
-			g2.drawRect(this.ctrl.getXClasse(indice), this.ctrl.getYClasse(indice), this.ctrl.getLargeurClasse(indice), this.ctrl.getHauteurClasse(indice));
-		}
+      g2.drawRect(this.ctrl.getXClasse(indice), this.ctrl.getYClasse(indice), this.ctrl.getLargeurClasse(indice), this.ctrl.getHauteurClasse(indice));
+    }
 
-		if(lien >= 0 && lien < this.ctrl.getNbChemin())
-			this.dessinerChemin(g2, lien);
+    if(lien >= 0 && lien < this.ctrl.getNbChemin() && this.ctrl.estLienAffiche(lien))
+      this.dessinerChemin(g2, lien);
 
-		// Trace un rectangle bleu en mode Selection Multiple
-		if(this.zoneSelection != null)
-		{
-			g2.setStroke(new BasicStroke((float) (1 / this.zoom)));
-			g2.setColor(new Color(0, 120, 215, 60));
-			g2.fill(this.zoneSelection);
-			g2.setColor(new Color(0, 120, 215));
-			g2.draw(this.zoneSelection);
-		}
+    // Trace un rectangle bleu en mode Selection Multiple
+    if(this.zoneSelection != null)
+    {
+      g2.setStroke(new BasicStroke((float) (1 / this.zoom)));
+      g2.setColor(new Color(0, 120, 215, 60));
+      g2.fill(this.zoneSelection);
+      g2.setColor(new Color(0, 120, 215));
+      g2.draw(this.zoneSelection);
+    }
 
-		g2.setStroke(plein);
-	}
+    g2.setStroke(plein);
+  }
 
     private void dessinerClasse(Graphics2D g2, int indice)
     {

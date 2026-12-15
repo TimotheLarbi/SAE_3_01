@@ -24,6 +24,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
+import javax.swing.JToggleButton;
 import javax.swing.BoxLayout;
 
 public class PanelModification extends JPanel  implements ActionListener, MouseListener
@@ -37,35 +38,40 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private static final ImageIcon ICONE_SUPPRIMER = new ImageIcon(
 		new ImageIcon("./images/supprimer.png").getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)
 	);
-	private Frame frameMere;
-	private JTextField   nomClasse;
-	private JTextField   stereotype ;
-	private JTextField   propriete ;
-	private JTextField[] Attributs;
-	private JTextField[] Methodes;
-	private JTextField[] TypesAttributs;
-	private JTextField[] RetoursMethodes;
+  private Frame frameMere;
+  private JTextField   nomClasse;
+  private JTextField   stereotype;
+  private JTextField   propriete;
+  private JTextField[] Attributs;
+  private JTextField[] Methodes;
+  private JTextField[] TypesAttributs;
+  private JTextField[] RetoursMethodes;
 	private JTextField[][] Parametres;
-	private JTextField[] Coordonees;
-	private int indiceClasse;
+	private JTextField[]   Coordonees;
+	private int            indiceClasse;
 
-	private Controleur        ctrl;
-	private boolean           modeLien;
-	private int               indiceLien;
-	private boolean           chargement;
-	private JComboBox<String> cmbType;
-	private JComboBox<String> cmbSens;
-	private JComboBox<String> cmbAssociation;
-	private JTextField        txtMultSource;
-	private JTextField        txtMultCible;
-	private JTextField        txtRoleSource;
-	private JTextField        txtRoleCible;
-	private JButton           btnAjouterAttribut;
-	private JButton           btnAjouterMethode;
-	private JButton[]         btnVisiAttribut;
-	private JButton[]         btnVisiMethode;
-	private JButton[]         btnSupprimerAttribut;
-	private JButton[]         btnSupprimerMethode;
+	private Controleur         ctrl;
+	private boolean            modeLien;
+	private int                indiceLien;
+	private boolean            chargement;
+	private JComboBox<String>  cmbType;
+	private JComboBox<String>  cmbSens;
+	private JComboBox<String>  cmbAssociation;
+	private JTextField         txtMultSource;
+	private JTextField         txtMultCible;
+	private JTextField         txtRoleSource;
+	private JTextField         txtRoleCible;
+	private JButton            btnAjouterAttribut;
+	private JButton            btnAjouterMethode;
+	private JButton[]          btnVisiAttribut;
+	private JButton[]          btnVisiMethode;
+	private JButton[]          btnSupprimerAttribut;
+	private JButton[]          btnSupprimerMethode;
+	private JButton[]          btnLiens;
+	private ArrayList<Integer> indicesLiens;
+	private JToggleButton      btnTousAttributs;
+	private JToggleButton      btnToutesMethodes;
+	private JToggleButton      btnTousLiens;
 
 	private ArrayList<Integer> indicesAssociation;
 
@@ -87,6 +93,16 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			JPanel sectionCoordonnees = this.creerSection       ("Coordonnees");
 			JPanel sectionAttribut    = this.creerSectionEmpilee("Attributs");
 			JPanel sectionMethode     = this.creerSectionEmpilee("Méthodes");
+			JPanel sectionLiens       = this.creerSectionEmpilee("Liens");
+			JPanel sectionAffichage   = this.creerSectionAffichage();
+
+			this.btnTousAttributs  = this.creerBoutonAffichage("Attributs", "Masquer / afficher tous les attributs de cette classe");
+			this.btnToutesMethodes = this.creerBoutonAffichage("Méthodes" , "Masquer / afficher toutes les méthodes de cette classe");
+			this.btnTousLiens      = this.creerBoutonAffichage("Liens"    , "Masquer / afficher tous les liens de cette classe");
+
+			sectionAffichage.add(this.btnTousAttributs);
+			sectionAffichage.add(this.btnToutesMethodes);
+			sectionAffichage.add(this.btnTousLiens);
 
 			ImageIcon iconeAjouter = new ImageIcon(
 				new ImageIcon("./images/ajouter.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)
@@ -216,10 +232,24 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			if(nbMethode > 0)
 				sectionMethode.add(this.btnAjouterMethode);
 
+			this.indicesLiens = new ArrayList<Integer>(this.ctrl.getIndicesLiensClasse(indiceClasse));
+			this.btnLiens     = new JButton[this.indicesLiens.size()];
+
+			if(this.btnLiens.length == 0)
+				sectionLiens.add(new JLabel("Aucun lien"));
+
+			for (int cptLien = 0 ; cptLien < this.btnLiens.length ; cptLien++)
+			{
+				this.btnLiens[cptLien] = this.creerBoutonLien();
+				sectionLiens.add(this.btnLiens[cptLien]);
+			}
+
+			contenu.add(sectionAffichage);
 			contenu.add(sectionClasse);
 			contenu.add(sectionCoordonnees);
 			contenu.add(sectionAttribut);
 			contenu.add(sectionMethode);
+			contenu.add(sectionLiens);
 
 			this.rafraichirClasse();
 
@@ -257,12 +287,20 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			for (int cptParametre = 0 ; cptParametre < this.Parametres[cptMethode].length ; cptParametre++)
 				this.Parametres[cptMethode][cptParametre].setText(this.ctrl.getParametreMethode(indice, cptMethode, cptParametre));
 		}
+
+		for (int cptLien = 0 ; cptLien < this.btnLiens.length ; cptLien++)
+			this.btnLiens[cptLien].setText(this.libelleLien(this.indicesLiens.get(cptLien)));
+
+		this.btnTousAttributs .setSelected(this.ctrl.tousAttributsAffiches(this.indiceClasse));
+		this.btnToutesMethodes.setSelected(this.ctrl.tousMethodesAffiches (this.indiceClasse));
+		this.btnTousLiens     .setSelected(this.ctrl.tousLiensAffiches    (this.indiceClasse));
 	}
 
 	private boolean structureModifiee()
 	{
 		if(this.Attributs.length != this.ctrl.getNbAttribut(this.indiceClasse)
-		|| this.Methodes.length != this.ctrl.getNbMethode(this.indiceClasse))
+		|| this.Methodes.length != this.ctrl.getNbMethode(this.indiceClasse)
+		|| !this.indicesLiens.equals(this.ctrl.getIndicesLiensClasse(this.indiceClasse)))
 			return true;
 
 		for(int cptMethode = 0; cptMethode < this.Parametres.length; cptMethode++)
@@ -323,6 +361,27 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		return section;
 	}
 
+	private JPanel creerSectionAffichage()
+	{
+		JPanel section = new JPanel(new GridLayout(1, 3, 5, 5));
+
+		section.setAlignmentX(Component.LEFT_ALIGNMENT);
+		section.setBorder(BorderFactory.createTitledBorder("Affichage de la classe"));
+
+		return section;
+	}
+
+	private JToggleButton creerBoutonAffichage(String texte, String info)
+	{
+		JToggleButton bouton = new JToggleButton(texte, true);
+
+		bouton.setToolTipText(info);
+		bouton.setFocusPainted(false);
+		bouton.addActionListener(this);
+
+		return bouton;
+	}
+
 	private JPanel creerSectionEmpilee(String titre)
 	{
 		JPanel section = new JPanel();
@@ -347,6 +406,28 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		bouton.addMouseListener(this);
 
 		return bouton;
+	}
+
+	private JButton creerBoutonLien()
+	{
+		JButton bouton = this.creerBoutonAction();
+
+		bouton.setHorizontalAlignment(JButton.LEFT);
+		bouton.setAlignmentX(Component.LEFT_ALIGNMENT);
+		bouton.setMaximumSize(new Dimension(Integer.MAX_VALUE, bouton.getPreferredSize().height + 10));
+		bouton.setToolTipText("Sélectionner ce lien");
+
+		return bouton;
+	}
+
+	private String libelleLien(int indiceLien)
+	{
+		String libelle = this.ctrl.getNomSourceLien(indiceLien) + " → " + this.ctrl.getNomCibleLien(indiceLien) + " (" + this.libelle(this.ctrl.getTypeLien(indiceLien)) + ")";
+
+		if(this.ctrl.getIndiceAssociationLien(indiceLien) == this.indiceClasse)
+			libelle += " - classe-association";
+
+		return libelle;
 	}
 
 	private JButton creerBoutonSupprimer(String element)
@@ -595,14 +676,29 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	public void actionPerformed(ActionEvent e)
 	{
-		if (e.getSource() == this.stereotype)
-		{
-			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setStereotype(this.stereotype.getText());
-		}
-		if (e.getSource() == this.propriete)
-		{
-			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(this.propriete.getText());
-		}
+    if(e.getSource() == this.btnTousAttributs)
+    {
+      this.ctrl.appliquerAffichageAttributs(this.indiceClasse, this.btnTousAttributs.isSelected());
+      return;
+    }
+    if(e.getSource() == this.btnToutesMethodes)
+    {
+      this.ctrl.appliquerAffichageMethodes(this.indiceClasse, this.btnToutesMethodes.isSelected());
+      return;
+    }
+    if(e.getSource() == this.btnTousLiens)
+    {
+      this.ctrl.appliquerAffichageLiens(this.indiceClasse, this.btnTousLiens.isSelected());
+      return;
+    }
+    if (e.getSource() == this.stereotype)
+    {
+      this.ctrl.getDiagramme().getClasse(this.indiceClasse).setStereotype(this.stereotype.getText());
+    }
+    if (e.getSource() == this.propriete)
+    {
+      this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(this.propriete.getText());
+    }
 		if(e.getSource() == this.btnAjouterAttribut)
 		{
 			this.ajouterAttribut();
@@ -617,6 +713,16 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		{
 			this.modifierLien();
 			return;
+		}
+
+		for(int cpt = 0; cpt < this.btnLiens.length; cpt++)
+		{
+			if(e.getSource() == this.btnLiens[cpt])
+			{
+				this.ctrl.setLienSelectionne(this.indicesLiens.get(cpt));
+				this.frameMere.actualiserPanelGraphique();
+				return;
+			}
 		}
 
 		for(int cpt = 0; cpt < this.btnSupprimerAttribut.length; cpt++)
@@ -715,7 +821,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	{
 		if(this.modeLien)
 		{
-			this.afficherValeurs();
+			if(this.indiceLien == this.ctrl.getIndiceLienSelectionne())
+				this.afficherValeurs();
 		}
 		else if(this.ctrl != null
 			&& this.indiceClasse >= 0
