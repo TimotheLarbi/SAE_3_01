@@ -42,10 +42,11 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JTextField   nomClasse;
 	private JTextField   stereotype;
 	private JTextField   propriete;
+
 	private JTextField[] Attributs;
 	private JTextField[] visibiliteAttribut ;
-	private JTextField[] finalAttribut ;
-	private JTextField[] statiqueAttribut ;
+	private JButton[]    finalAttribut;
+	private JButton[]    statiqueAttribut;
 
 
 	private JTextField[] Methodes;
@@ -145,9 +146,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			this.Attributs       = new JTextField[nbAttribut];
 			this.TypesAttributs  = new JTextField[nbAttribut];
-			this.visibiliteAttribut = new JTextField[nbAttribut] ;
-			this.finalAttribut      = new JTextField[nbAttribut] ;
-			this.statiqueAttribut   = new JTextField[nbAttribut] ;
+			this.visibiliteAttribut = new JTextField[nbAttribut];
+			this.finalAttribut      = new JButton[nbAttribut];
+			this.statiqueAttribut   = new JButton[nbAttribut];
 
 
 			this.Methodes        = new JTextField[nbMethode];
@@ -207,8 +208,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.TypesAttributs[cptAttribut] = new JTextField();
 
 				this.visibiliteAttribut[cptAttribut] = new JTextField();
-				this.finalAttribut     [cptAttribut] = new JTextField();
-				this.statiqueAttribut  [cptAttribut] = new JTextField();
+				this.finalAttribut     [cptAttribut] = new JButton("Non");
+				this.statiqueAttribut  [cptAttribut] = new JButton("Non");
 
 				this.Attributs     [cptAttribut].addActionListener(this);
 				this.TypesAttributs[cptAttribut].addActionListener(this);
@@ -321,8 +322,13 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		for (int cptAttribut = 0 ; cptAttribut < this.Attributs.length ; cptAttribut++)
 		{
-			this.Attributs     [cptAttribut].setText(this.ctrl.getNomAttribut(indice, cptAttribut));
-			this.TypesAttributs[cptAttribut].setText(this.ctrl.getTypeAttribut(indice, cptAttribut));
+			metier.Attribut a = this.ctrl.getDiagramme().getClasse(indice).getAttribut(cptAttribut);
+
+			this.Attributs         [cptAttribut].setText(this.ctrl.getNomAttribut(indice, cptAttribut));
+			this.TypesAttributs    [cptAttribut].setText(this.ctrl.getTypeAttribut(indice, cptAttribut));
+			this.visibiliteAttribut[cptAttribut].setText(a.getVisibiliteAttribut());
+			this.finalAttribut     [cptAttribut].setText(a.estFinale()   ? "Oui" : "Non");
+			this.statiqueAttribut  [cptAttribut].setText(a.estStatique() ? "Oui" : "Non");
 			this.actualiserBoutonVisibilite(this.btnVisiAttribut[cptAttribut], this.ctrl.estAttributVisible(indice, cptAttribut), "cet attribut");
 		}
 
@@ -794,6 +800,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.basculerVisibiliteAttribut(cpt);
 				return;
 			}
+			
 		}
 
 		for(int cpt = 0; cpt < this.btnSupprimerMethode.length; cpt++)
@@ -835,6 +842,23 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			if (e.getSource() == this.TypesAttributs[cptAttribut])
 				erreur = this.ctrl.modifierTypeAttribut(this.indiceClasse, cptAttribut, this.TypesAttributs[cptAttribut].getText());
+			metier.Attribut a = this.ctrl.getDiagramme().getClasse(this.indiceClasse).getAttribut(cptAttribut);
+
+			if (e.getSource() == this.Attributs[cptAttribut])
+				erreur = this.ctrl.modifierAttritbut(this.indiceClasse, cptAttribut, this.Attributs[cptAttribut].getText());
+
+			if (e.getSource() == this.TypesAttributs[cptAttribut])
+				erreur = this.ctrl.modifierTypeAttribut(this.indiceClasse, cptAttribut, this.TypesAttributs[cptAttribut].getText());
+
+			if (e.getSource() == this.visibiliteAttribut[cptAttribut])
+				a.setVisibiliteAttribut(this.visibiliteAttribut[cptAttribut].getText());
+
+			if (e.getSource() == this.finalAttribut[cptAttribut])
+				a.setFinale(!a.estFinale());
+
+			if (e.getSource() == this.statiqueAttribut[cptAttribut])
+				a.setStatique(!a.estStatique());
+			
 		}
 
 		for( int cptMethode = 0 ; cptMethode < this.Methodes.length ; cptMethode++)
