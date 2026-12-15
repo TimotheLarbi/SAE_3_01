@@ -271,10 +271,10 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
             if(!this.indicesGroupe.isEmpty())
 				this.ctrl.deplacerSelection(x - this.ctrl.getXClasse(this.indiceDeplace), y - this.ctrl.getYClasse(this.indiceDeplace));
-			else if(!this.ctrl.deplacerClasse(this.indiceDeplace, x, y))
+			else if(!this.ctrl.deplacerClasseSansEmpiler(this.indiceDeplace, x, y))
 			{
-				if(!this.ctrl.deplacerClasse(this.indiceDeplace, x, this.ctrl.getYClasse(this.indiceDeplace)))
-					this.ctrl.deplacerClasse(this.indiceDeplace, this.ctrl.getXClasse(this.indiceDeplace), y);
+				if(!this.ctrl.deplacerClasseSansEmpiler(this.indiceDeplace, x, this.ctrl.getYClasse(this.indiceDeplace)))
+					this.ctrl.deplacerClasseSansEmpiler(this.indiceDeplace, this.ctrl.getXClasse(this.indiceDeplace), y);
 			}
 
             this.repaint();
