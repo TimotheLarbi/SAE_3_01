@@ -6,6 +6,10 @@ import java.util.ArrayList;
 
 public class Verification
 {
+	/*--------------------------------------------------------------------------------------*/
+	/*-----------------------------Vérification des attributs-------------------------------*/
+	/*------------------------------Normalisation des Strings-------------------------------*/
+	/*--------------------------------------------------------------------------------------*/
 	public static boolean estIdentifiant(String texte)
 	{
 		if(texte.isEmpty())
@@ -132,7 +136,7 @@ public class Verification
 
 		return erreur;
 	}
-
+	
 	public static String normaliserParametre(String texte)
 	{
 		int separateur = texte.indexOf(':');

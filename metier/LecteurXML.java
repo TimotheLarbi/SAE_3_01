@@ -364,6 +364,10 @@ public class LecteurXML
 			element.setAttribute("proprietes", String.join(",", proprietes));
 	}
 
+	/**
+	 * Vérifie si le diagramme est identique au fichier spécifié.
+	 */
+
 	public boolean estIdentique(File fichier, Diagramme diagramme) throws IOException
 	{
 		Diagramme diagrammeCharge;
@@ -380,6 +384,9 @@ public class LecteurXML
 		return sortie.outputString(creerDocument(diagrammeCharge)).equals(sortie.outputString(creerDocument(diagramme)));
 	}
 
+	/**
+	 * Crée un document XML à partir d'un diagramme UML.
+	 */
 	private Document creerDocument(Diagramme diagramme) throws IOException
 	{
 		Element racine = new Element("diagramme");
