@@ -114,12 +114,20 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			if (indiceClasse == -1)
 				return;
 
-			if (this.classeSelect == 0)
+			boolean premiereChoisie =    this.classeSelect == 1
+			                          && this.ctrl.getNbClasseSelectionnee() == 1
+			                          && this.ctrl.getIndClasseSelectionnee(0) == this.indicesClasses[0];
+
+			if (!premiereChoisie)
 			{
 				this.indicesClasses    = new int[2];
 				this.indicesClasses[0] = indiceClasse;
 
-				this.classeSelect++;
+				this.classeSelect = 1;
+
+				this.ctrl.setClasseSelectionnee(indiceClasse);
+				this.frameMere.getPanelParametrage().majArbre();
+				this.repaint();
 
 				return;
 			}
@@ -131,6 +139,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 				JOptionPane.showMessageDialog(this, erreur, "Création impossible", JOptionPane.ERROR_MESSAGE);
 
 			this.classeSelect = 0;
+			this.ctrl.setClasseSelectionnee(-1);
+			this.frameMere.getPanelParametrage().majArbre();
 			this.repaint();
 			return;
 		}
@@ -569,6 +579,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
         this.modeDeplacement = modeDeplacement;
 		this.modeSelectMulti = modeSelectMulti;
 		this.modeLien        = modeLien;
+		this.classeSelect    = 0;
 
 		if(!modeDeplacement)
 		{
