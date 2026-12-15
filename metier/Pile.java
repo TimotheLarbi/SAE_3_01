@@ -478,7 +478,9 @@ public class Pile
 				Lien l = this.depilerLien();
 				if (l != null)
 				{
-					this.ctrl.ajouterLienSansEmpiler(l);
+					int indice = parts.length > 1 ? Integer.parseInt(parts[1]) : Integer.MAX_VALUE;
+
+					this.ctrl.ajouterLienSansEmpiler(l, indice);
 
 					this.empilerRefaire(() ->
 					{

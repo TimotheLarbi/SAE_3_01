@@ -249,9 +249,13 @@ public class Diagramme
     }
     public boolean ajouterLien  (Lien lien)
     {
+        return this.ajouterLien(lien, this.ensLiens.size());
+    }
+    public boolean ajouterLien  (Lien lien, int indice)
+    {
         if(lien == null || this.ensLiens.contains(lien)) return false;
 
-        this.ensLiens.add(lien);
+        this.ensLiens.add(Math.max(0, Math.min(indice, this.ensLiens.size())), lien);
         this.notifierChangement();
 
         return true;

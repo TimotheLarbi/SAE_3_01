@@ -771,6 +771,7 @@ public void depiler()
 	public void ajouterMethodeSansEmpiler    (Classe c, Methode m)  { this.diagramme.getClasseParId(c.getId()).ajouterMethode(m);        }
 	public void ajouterAttributSansEmpiler   (Classe c, Attribut a) { this.diagramme.getClasseParId(c.getId()).ajouterAttribut(a);       }
 	public void ajouterLienSansEmpiler       (Lien l)               { this.diagramme.ajouterLien(l); this.diagramme.recalculerChemins(); }
+	public void ajouterLienSansEmpiler       (Lien l, int indice)   { this.diagramme.ajouterLien(l, indice); this.diagramme.recalculerChemins(); }
 	public void supprimerMethodeSansEmpiler  (Classe c, Methode m)  { this.diagramme.getClasseParId(c.getId()).supprimerMethode(m);      }
 	public void supprimerAttributSansEmpiler (Classe c, Attribut a) { this.diagramme.getClasseParId(c.getId()).supprimerAttribut(a);     }
 	public void supprimerLienSansEmpiler     (Lien l )              { this.diagramme.supprimerLien( l );                                 }
@@ -806,8 +807,8 @@ public void depiler()
 		}
 
 		// 1. Empiler d'abord les liens rattachés (ils seront restaurés en premier au dépilement)
-		for (Lien l : liensRattaches)
-			this.pile.empiler("SUPPR_LIEN", l);
+		for (int cpt = liensRattaches.size() - 1; cpt >= 0; cpt--)
+			this.pile.empiler("SUPPR_LIEN;" + this.diagramme.getEnsLiens().indexOf(liensRattaches.get(cpt)), liensRattaches.get(cpt));
 
 		for (Lien l : liensAssociation)
 			this.pile.empilerRemplacementLien(l, l.sansClasseAssociation());
@@ -859,8 +860,10 @@ public void depiler()
 
 	public void supprmierLien (Lien l ) 
 	{ 
+		int indice = this.diagramme.getEnsLiens().indexOf(l);
+
 		this.diagramme.supprimerLien( l ) ;
-		this.pile.empiler("SUPPR_LIEN;" , l);
+		this.pile.empiler("SUPPR_LIEN;" + indice, l);
 		this.recalculerChemins();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
