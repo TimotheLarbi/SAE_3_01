@@ -254,7 +254,13 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
     public void mouseClicked(MouseEvent e) {}
     public void mouseEntered(MouseEvent e) {}
     public void mouseExited(MouseEvent e) {}
-    public void mouseMoved(MouseEvent e) {}
+
+	public void mouseMoved(MouseEvent e) 
+	{
+		int xDiagramme = (int) Math.round((e.getX() - this.decalageX) / this.zoom);
+		int yDiagramme = (int) Math.round((e.getY() - this.decalageY) / this.zoom);
+		this.frameMere.coordSouris(xDiagramme, yDiagramme);
+	}
 
 	/**
 	 * MouseMotionListener
