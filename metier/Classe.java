@@ -80,6 +80,9 @@ public class Classe
 		this.hauteur = hauteur;
 	}
 
+	public void setStereotype (String s) { this.stereotype = s ;}
+	public void setPropriete  (String p) { this.propriete  = p ;}
+
 	/*------------------*
 	 * Methodes
 	 *-----------------*/
