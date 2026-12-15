@@ -790,8 +790,8 @@ public void depiler()
 		}
 
 		// 1. Empiler d'abord les liens rattachés (ils seront restaurés en premier au dépilement)
-		for (Lien l : liensRattaches)
-			this.pile.empiler("SUPPR_LIEN", l);
+		for (int cpt = liensRattaches.size() - 1; cpt >= 0; cpt--)
+			this.pile.empiler("SUPPR_LIEN;" + this.diagramme.getEnsLiens().indexOf(liensRattaches.get(cpt)), liensRattaches.get(cpt));
 
 		// 2. Supprimer la classe et empiler la suppression avec le nombre de liens associés
 		this.diagramme.supprimerClasse(c);
@@ -840,8 +840,10 @@ public void depiler()
 
 	public void supprmierLien (Lien l ) 
 	{ 
+		int indice = this.diagramme.getEnsLiens().indexOf(l);
+
 		this.diagramme.supprimerLien( l ) ;
-		this.pile.empiler("SUPPR_LIEN;" , l);
+		this.pile.empiler("SUPPR_LIEN;" + indice, l);
 		this.recalculerChemins();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.repaint();
