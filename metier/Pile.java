@@ -157,6 +157,22 @@ public class Pile
 		}
 	}
 
+	public void empilerGroupe(int nbActions)
+	{
+		this.empiler("GROUPE;" + nbActions);
+	}
+
+	public void empilerRemplacementLien(Lien ancien, Lien nouveau)
+	{
+		if (this.nbrElementPile < this.pile.length && this.nbrElementPileLien + 1 < this.pileLien.length)
+		{
+			this.pileLien[this.nbrElementPileLien]     = ancien;
+			this.pileLien[this.nbrElementPileLien + 1] = nouveau;
+			this.nbrElementPileLien += 2;
+			this.empiler("REMPLACER_LIEN");
+		}
+	}
+
 	public void empilerGroupeAttribut(String action, List<Attribut> attributs)
 	{
 		if (this.nbrElementPile < this.pile.length)
@@ -470,6 +486,36 @@ public class Pile
 						this.empiler(str, l);
 					});
 				}
+			}
+			case "REMPLACER_LIEN" ->
+			{
+				Lien nouveau = this.depilerLien();
+				Lien ancien  = this.depilerLien();
+				if (nouveau != null && ancien != null)
+				{
+					this.ctrl.remplacerLienSansEmpiler(nouveau, ancien);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.remplacerLienSansEmpiler(ancien, nouveau);
+						this.empilerRemplacementLien(ancien, nouveau);
+					});
+				}
+			}
+			case "GROUPE" ->
+			{
+				int nbActions = Integer.parseInt(parts[1]);
+
+				for (int i = 0; i < nbActions; i++)
+					this.depiler();
+
+				this.empilerRefaire(() ->
+				{
+					for (int i = 0; i < nbActions; i++)
+						this.refaire();
+
+					this.empiler(str);
+				});
 			}
 			case "SUPPR_CLASSE_et_LIEN" ->
 			{
