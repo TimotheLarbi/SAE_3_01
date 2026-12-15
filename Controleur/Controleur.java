@@ -102,11 +102,11 @@ public class Controleur
 		{
 			Attribut attribut = classe.getAttribut(cpt);
 
-			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+			if(classe.estAfficherAttributs() && attribut.estVisible())
 			{
 				String ligne = this.symbole(attribut.getVisibiliteAttribut()) + " " + attribut.getNomAttribut() + " : " + attribut.getRetourAttribut();
 
-				if(attribut.getEstFinal())
+				if(attribut.estFinale())
 					ligne += " {gelé}";
 
 				lignes.add(ligne);
@@ -131,7 +131,7 @@ public class Controleur
 		{
 			Methode methode = classe.getMethode(cpt);
 
-			if(classe.getAfficherMethodes() && methode.estVisible())
+			if(classe.estAfficherMethodes() && methode.estVisible())
 			{
 				String ligne = this.symbole(methode.getVisibiliteMethode()) + " " + methode.getNomString() + "(";
 
@@ -150,8 +150,10 @@ public class Controleur
 				if(retour != null && !retour.isEmpty() && !retour.equals("void") && !methode.getNomString().equals(classe.getNom()))
 					ligne += " : " + retour;
 
-				if(methode.getEstAbstraite())
-					ligne += " {abstract}";
+				String proprietes = this.proprietes(methode.getEstAbstraite(), methode.getEstGele(), methode.getEstFeuille());
+
+				if(!proprietes.isEmpty())
+					ligne += " " + proprietes;
 
 				lignes.add(ligne);
 			}
@@ -195,9 +197,9 @@ public class Controleur
 		{
 			Attribut attribut = classe.getAttribut(cpt);
 
-			if(classe.getAfficherAttributs() && attribut.getEstVisible())
+			if(classe.estAfficherAttributs() && attribut.estVisible())
 			{
-				if(attribut.getEstStatique())
+				if(attribut.estStatique())
 					styles.add(STYLE_SOULIGNE);
 				else
 					styles.add(0);
@@ -222,7 +224,7 @@ public class Controleur
 		{
 			Methode methode = classe.getMethode(cpt);
 
-			if(classe.getAfficherMethodes() && methode.estVisible())
+			if(classe.estAfficherMethodes() && methode.estVisible())
 			{
 				if(methode.getEstStatique())
 					styles.add(STYLE_SOULIGNE);
@@ -258,7 +260,12 @@ public class Controleur
 		return this.diagramme.getEnsChemins().get(indice).getLien().sens().name();
 	}
 	
-	public boolean estClasseAbstraite(int indice) { return this.diagramme.getClasse(indice).estAbstraite(); }
+	public String getProprietesClasse(int indice)
+	{
+		Classe classe = this.diagramme.getClasse(indice);
+
+		return this.proprietes(classe.estAbstraite(), classe.estGelee(), classe.estFeuille());
+	}
 
 	public boolean estFichierModifie () throws IOException
 	{
@@ -272,7 +279,7 @@ public class Controleur
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
-		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
@@ -282,7 +289,7 @@ public class Controleur
 	}
 	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
 	{
-		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setEstVisible(visible);
+		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		
 	}
 	public void setVisibiliteMethodeSansEmpiler(int indiceClasse, int indiceMethode, boolean visible)
@@ -350,6 +357,22 @@ public class Controleur
 		}
 	}
 
+	public void refaire()
+	{
+		if (this.pile.refaire())
+		{
+			this.recalculerChemins();
+			this.frame.getPanelParametrage().majArbre();
+
+			if (this.classeSelectionnee != null)
+				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+			else if (this.indiceLienSelectionne != -1)
+				this.frame.afficherModificationLien(this.indiceLienSelectionne);
+
+			this.frame.repaint();
+		}
+	}
+
 	public void chargerDiagramme (File fichier) throws IOException
 	{
 		if (fichier == null)
@@ -399,13 +422,19 @@ public class Controleur
 			this.frame.getPanelParametrage().majArbre();
 			this.frame.actualiserPanelGraphique();
 		}
+		else if(this.indiceLienSelectionne >= 0)
+		{
+			this.supprimerLien(this.indiceLienSelectionne);
+			this.setClasseSelectionnee(null);
+			this.frame.actualiserPanelGraphique();
+		}
 	}
 
 	public void appliquerAjout()
 	{
 		String nom = this.nomNouvelleClasse();
 
-		this.ajouterClasse(nom, nom, null, false, 0, 0, true, true);
+		this.ajouterClasse(nom, nom, null, "false", 0, 0, true, true);
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
 	}
@@ -417,7 +446,7 @@ public class Controleur
 		int     x      = (points[0][0] + points[points.length - 1][0]) / 2;
 		int     y      = (points[0][1] + points[points.length - 1][1]) / 2 + 80;
 		String  nom    = this.nomNouvelleClasse();
-		Classe  classe = new Classe(nom, nom, null, false, x, y, true, true);
+		Classe  classe = new Classe(nom, nom, null, "false", x, y, true, true);
 
 		this.ajouterClasseSansEmpiler(classe);
 		this.diagramme.remplacerLien(ancien, new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe));
@@ -454,14 +483,21 @@ public class Controleur
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
 	}
+
+	public void appliquerRefaire()
+	{
+		this.refaire();
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
 	
 	/*------------------*
 	 *     Ajouter      *
 	 *------------------*/
 
-	public void ajouterClasse(String id, String nom, String stereotype, boolean estAbstraite, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
+	public void ajouterClasse(String id, String nom, String stereotype, String propriete, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
-		Classe c = new Classe(id, nom, stereotype, estAbstraite, x, y, afficherAttributs, afficherMethodes);
+		Classe c = new Classe(id, nom, stereotype, propriete, x, y, afficherAttributs, afficherMethodes);
 		this.ajouterClasse(c);
 	}
 
@@ -665,6 +701,9 @@ public class Controleur
 
 	public boolean deplacerClasse ( int indice , int x , int y )
 	{
+		Classe c = this.diagramme.getClasse(indice) ;
+
+		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
 		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
 
@@ -680,12 +719,11 @@ public class Controleur
 		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + ancienX + ";" + ancienY);
 	}
 
-	public String modifierClasse(int indiceClasse, String texteChange)
+	public String modifierClasse(int indiceClasse, String texteChange )
 	{
 		Classe classe    = this.diagramme.getClasse(indiceClasse);
 		String ancienNom = classe.getNom();
 		String texte     = texteChange.trim();
-
 		if(texte.equals(ancienNom))
 			return null;
 
@@ -944,6 +982,20 @@ public class Controleur
 		if(visibilite.equals("package")) return "~";
 
 		return "+";
+	}
+
+	private String proprietes(boolean abstraite, boolean gele, boolean feuille)
+	{
+		List<String> proprietes = new ArrayList<String>();
+
+		if(abstraite) proprietes.add("abstract");
+		if(gele     ) proprietes.add("gelé");
+		if(feuille  ) proprietes.add("feuille");
+
+		if(proprietes.isEmpty())
+			return "";
+
+		return "{" + String.join(", ", proprietes) + "}";
 	}
 
 	/*------------------*

@@ -532,10 +532,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 	private String libelleAbstrait(int indice)
 	{
-		if(this.ctrl.estClasseAbstraite(indice))
-			return "{abstract}";
-
-		return "";
+		return this.ctrl.getProprietesClasse(indice);
 	}
 
 	private void dessinerChemin(Graphics2D g2, int indice)

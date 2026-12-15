@@ -1,7 +1,10 @@
 
 package IHM;
 
+import java.util.ArrayList;
+
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
@@ -185,15 +188,15 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
     public void afficherLien(int indiceClasse)
     {
-        Controleur.Controleur ctrl = this.frameMere.getControleur();
-        boolean selectionnee = ctrl.estClasseSelectionnee(indiceClasse);
-        String  nomClasse    = ctrl.getNomClasse(indiceClasse);
+        Controleur.Controleur ctrl         = this.frameMere.getControleur();
+        boolean               selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        String                nomClasse    = ctrl.getNomClasse(indiceClasse);
 
         JLabel lblTitreLien = new JLabel("    └──  Liens");
         this.configurerLabelLigne(lblTitreLien, selectionnee);
         this.panelArbre.add(lblTitreLien);
 
-        java.util.List<String> liensClasse = new java.util.ArrayList<String>();
+        ArrayList<Integer> liensClasse = new ArrayList<Integer>();
         int tailleMaxSource = 1;
 
         for (int cpt = 0; cpt < ctrl.getNbLien(); cpt++)
@@ -203,7 +206,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
             if (source.equals(nomClasse) || cible.equals(nomClasse))
             {
-                liensClasse.add(source + ";" + cible);
+                liensClasse.add(cpt);
                 if (source.length() > tailleMaxSource)
                     tailleMaxSource = source.length();
             }
@@ -211,9 +214,31 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
         for (int cpt = 0; cpt < liensClasse.size(); cpt++)
         {
-            String[] parties = liensClasse.get(cpt).split(";");
-            String   branche = (cpt == liensClasse.size() - 1) ? "        └── " : "        ├── ";
-            String   texte   = branche + String.format("%-" + tailleMaxSource + "s", parties[0]) + " -- " + parties[1];
+            String branche    = (cpt == liensClasse.size() - 1) ? "        └── " : "        ├── ";
+            int    indiceLien = liensClasse.get(cpt);
+
+            String source   = ctrl.getNomSourceLien(indiceLien);
+            String cible    = ctrl.getNomCibleLien(indiceLien);
+            String multSrc  = ctrl.getMultSourceLien(indiceLien);
+            String multCibl = ctrl.getMultCibleLien(indiceLien);
+
+            String texte = "";
+            if (source.equals(nomClasse))
+            {
+                texte = branche + source
+                                + " [" + multSrc  + "]"
+                                + " -- "
+                                + "[" + multCibl + "] "
+                                + cible;
+            }
+            else
+            {
+                texte = branche + cible
+                                + " [" + multCibl + "]"
+                                + " -- "
+                                + "[" + multSrc  + "] "
+                                + source;
+            }
 
             JLabel lblLien = new JLabel(texte);
             this.configurerLabelLigne(lblLien, selectionnee);

@@ -2,44 +2,43 @@
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme nom="Diagramme de test complet - gestion de bibliothèque">
   <classe id="Adherent" nom="Adherent" x="368" y="62" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="numeroAdherent" type="String" affiche="true" visibilite="private" />
-    <attribut nom="dateInscription" type="LocalDate" affiche="true" visibilite="private" />
-    <attribut nom="actif" type="boolean" affiche="true" visibilite="private" />
-    <methode nom="emprunter" affiche="true" visibilite="public" typeRetour="boolean">
+    <attribut nom="numeroAdherent" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateInscription" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="actif" type="boolean" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="emprunter" portee="instance" affiche="true" visibilite="public" typeRetour="boolean">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="rendre" affiche="true" visibilite="public" typeRetour="void">
+    <methode nom="rendre" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="livre" type="Livre" />
     </methode>
-    <methode nom="afficherIdentite" affiche="true" visibilite="public" typeRetour="String" />
+    <methode nom="afficherIdentite" portee="instance" affiche="true" visibilite="public" typeRetour="String" />
   </classe>
-  <classe id="Bibliothecaire" nom="Bibliothecaire" x="303" y="379" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="matricule" type="String" affiche="true" visibilite="private" />
-    <methode nom="inscrire" affiche="true" visibilite="public" typeRetour="Adherent">
+  <classe id="Bibliothecaire" nom="Bibliothecaire" x="318" y="376" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="matricule" type="String" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="inscrire" portee="instance" affiche="true" visibilite="public" typeRetour="Adherent">
       <parametre nom="nom" type="String" />
       <parametre nom="email" type="String" />
     </methode>
-    <methode nom="enregistrerRetour" affiche="true" visibilite="public" typeRetour="void">
+    <methode nom="enregistrerRetour" portee="instance" affiche="true" visibilite="public" typeRetour="void">
       <parametre nom="emprunt" type="Emprunt" />
     </methode>
   </classe>
-  <classe id="Livre" nom="Livre" x="728" y="59" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="isbn" type="String" affiche="true" proprietes="gele" visibilite="private" />
-    <attribut nom="titre" type="String" affiche="true" visibilite="private" />
-    <attribut nom="disponible" type="boolean" affiche="true" visibilite="private" />
-    <methode nom="estDisponible" affiche="true" visibilite="public" typeRetour="boolean" />
-    <methode nom="changerDisponibilite" affiche="true" visibilite="package" typeRetour="void">
+  <classe id="Livre" nom="Livre" x="729" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="isbn" type="String" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
+    <attribut nom="titre" type="String" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="disponible" type="boolean" portee="instance" affiche="true" visibilite="private" />
+    <methode nom="estDisponible" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="changerDisponibilite" portee="instance" affiche="true" visibilite="package" typeRetour="void">
       <parametre nom="disponible" type="boolean" />
     </methode>
   </classe>
-  <classe id="Emprunt" nom="Emprunt" x="758" y="377" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
-    <attribut nom="dateEmprunt" type="LocalDate" affiche="true" visibilite="private" />
-    <attribut nom="dateRetourPrevue" type="LocalDate" affiche="true" visibilite="private" />
-    <attribut nom="dateRetourEffective" type="LocalDate" affiche="false" visibilite="private" />
-    <methode nom="estEnRetard" affiche="true" visibilite="public" typeRetour="boolean" />
-    <methode nom="calculerPenalite" affiche="true" visibilite="public" typeRetour="double" />
+  <classe id="Emprunt" nom="Emprunt" x="757" y="368" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
+    <attribut nom="dateEmprunt" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateRetourPrevue" type="LocalDate" portee="instance" affiche="true" visibilite="private" />
+    <attribut nom="dateRetourEffective" type="LocalDate" portee="instance" affiche="false" visibilite="private" />
+    <methode nom="estEnRetard" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
+    <methode nom="calculerPenalite" portee="instance" affiche="true" visibilite="public" typeRetour="double" />
   </classe>
-  <lien type="association" source="Livre" cible="Emprunt" sens="double" multSource="1" multCible="0..*" roleSource="livre" roleCible="historique" />
   <lien type="association" source="Emprunt" cible="Adherent" sens="aucun" multSource="1" multCible="1" />
   <lien type="association" source="Bibliothecaire" cible="Livre" sens="aucun" multSource="1" multCible="1" />
 </diagramme>
