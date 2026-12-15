@@ -24,6 +24,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
+import javax.swing.JToggleButton;
 import javax.swing.BoxLayout;
 
 public class PanelModification extends JPanel  implements ActionListener, MouseListener
@@ -66,6 +67,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JButton[]          btnSupprimerMethode;
 	private JButton[]          btnLiens;
 	private ArrayList<Integer> indicesLiens;
+	private JToggleButton      btnTousAttributs;
+	private JToggleButton      btnToutesMethodes;
+	private JToggleButton      btnTousLiens;
 
 	private ArrayList<Integer> indicesAssociation;
 
@@ -88,6 +92,15 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			JPanel sectionAttribut    = this.creerSectionEmpilee("Attributs");
 			JPanel sectionMethode     = this.creerSectionEmpilee("Méthodes");
 			JPanel sectionLiens       = this.creerSectionEmpilee("Liens");
+			JPanel sectionAffichage   = this.creerSectionAffichage();
+
+			this.btnTousAttributs  = this.creerBoutonAffichage("Attributs", "Masquer / afficher tous les attributs de cette classe");
+			this.btnToutesMethodes = this.creerBoutonAffichage("Méthodes" , "Masquer / afficher toutes les méthodes de cette classe");
+			this.btnTousLiens      = this.creerBoutonAffichage("Liens"    , "Masquer / afficher tous les liens de cette classe");
+
+			sectionAffichage.add(this.btnTousAttributs);
+			sectionAffichage.add(this.btnToutesMethodes);
+			sectionAffichage.add(this.btnTousLiens);
 
 			ImageIcon iconeAjouter = new ImageIcon(
 				new ImageIcon("./images/ajouter.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)
@@ -220,6 +233,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				sectionLiens.add(this.btnLiens[cptLien]);
 			}
 
+			contenu.add(sectionAffichage);
 			contenu.add(sectionClasse);
 			contenu.add(sectionCoordonnees);
 			contenu.add(sectionAttribut);
@@ -265,6 +279,10 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		for (int cptLien = 0 ; cptLien < this.btnLiens.length ; cptLien++)
 			this.btnLiens[cptLien].setText(this.libelleLien(this.indicesLiens.get(cptLien)));
+
+		this.btnTousAttributs .setSelected(this.ctrl.tousAttributsAffiches(this.indiceClasse));
+		this.btnToutesMethodes.setSelected(this.ctrl.tousMethodesAffiches (this.indiceClasse));
+		this.btnTousLiens     .setSelected(this.ctrl.tousLiensAffiches    (this.indiceClasse));
 	}
 
 	private boolean structureModifiee()
@@ -330,6 +348,27 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		section.add(boutons);
 
 		return section;
+	}
+
+	private JPanel creerSectionAffichage()
+	{
+		JPanel section = new JPanel(new GridLayout(1, 3, 5, 5));
+
+		section.setAlignmentX(Component.LEFT_ALIGNMENT);
+		section.setBorder(BorderFactory.createTitledBorder("Affichage de la classe"));
+
+		return section;
+	}
+
+	private JToggleButton creerBoutonAffichage(String texte, String info)
+	{
+		JToggleButton bouton = new JToggleButton(texte, true);
+
+		bouton.setToolTipText(info);
+		bouton.setFocusPainted(false);
+		bouton.addActionListener(this);
+
+		return bouton;
 	}
 
 	private JPanel creerSectionEmpilee(String titre)
@@ -626,6 +665,21 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	public void actionPerformed(ActionEvent e)
 	{
+		if(e.getSource() == this.btnTousAttributs)
+		{
+			this.ctrl.appliquerAffichageAttributs(this.indiceClasse, this.btnTousAttributs.isSelected());
+			return;
+		}
+		if(e.getSource() == this.btnToutesMethodes)
+		{
+			this.ctrl.appliquerAffichageMethodes(this.indiceClasse, this.btnToutesMethodes.isSelected());
+			return;
+		}
+		if(e.getSource() == this.btnTousLiens)
+		{
+			this.ctrl.appliquerAffichageLiens(this.indiceClasse, this.btnTousLiens.isSelected());
+			return;
+		}
 		if(e.getSource() == this.btnAjouterAttribut)
 		{
 			this.ajouterAttribut();
@@ -748,7 +802,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	{
 		if(this.modeLien)
 		{
-			this.afficherValeurs();
+			if(this.indiceLien == this.ctrl.getIndiceLienSelectionne())
+				this.afficherValeurs();
 		}
 		else if(this.ctrl != null
 			&& this.indiceClasse >= 0

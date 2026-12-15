@@ -22,8 +22,9 @@ public class Controleur
 	private File    fichierCourant;
 	private Pile    pile ;
 
-	private Classe classeSelectionnee;
-	private int    indiceLienSelectionne = -1;
+	private Classe  classeSelectionnee;
+	private int     indiceLienSelectionne = -1;
+	private List<Lien> liensMasques = new ArrayList<Lien>();
 
 	public Controleur()
 	{
@@ -325,6 +326,18 @@ public class Controleur
 		this.indiceLienSelectionne = indice;
 		this.frame.afficherModificationLien(indice);
 	}
+
+	public void setVisibiliteAttributsSansEmpiler(List<Attribut> attributs, boolean visible)
+	{
+		for(Attribut attribut : attributs)
+			attribut.setVisible(visible);
+	}
+
+	public void setVisibiliteMethodesSansEmpiler(List<Methode> methodes, boolean visible)
+	{
+		for(Methode methode : methodes)
+			methode.setEstVisible(visible);
+	}
 	
 	/*------------------*
 	 * Methodes
@@ -336,12 +349,7 @@ public class Controleur
 		{
 			this.recalculerChemins();
 			this.frame.getPanelParametrage().majArbre();
-
-			if (this.classeSelectionnee != null)
-				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
-			else if (this.indiceLienSelectionne != -1)
-				this.frame.afficherModificationLien(this.indiceLienSelectionne);
-
+			this.rafraichirSelection();
 			this.frame.repaint();
 		}
 	}
@@ -352,14 +360,25 @@ public class Controleur
 		{
 			this.recalculerChemins();
 			this.frame.getPanelParametrage().majArbre();
-
-			if (this.classeSelectionnee != null)
-				this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
-			else if (this.indiceLienSelectionne != -1)
-				this.frame.afficherModificationLien(this.indiceLienSelectionne);
-
+			this.rafraichirSelection();
 			this.frame.repaint();
 		}
+	}
+
+	private void rafraichirSelection()
+	{
+		if (this.classeSelectionnee != null && !this.diagramme.getEnsClasse().contains(this.classeSelectionnee))
+			this.classeSelectionnee = null;
+
+		if (this.indiceLienSelectionne >= this.diagramme.getEnsLiens().size())
+			this.indiceLienSelectionne = -1;
+
+		if (this.classeSelectionnee != null)
+			this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+		else if (this.indiceLienSelectionne != -1)
+			this.frame.afficherModificationLien(this.indiceLienSelectionne);
+		else
+			this.frame.afficherModification(-1);
 	}
 
 	public void chargerDiagramme (File fichier) throws IOException
@@ -372,6 +391,7 @@ public class Controleur
 			this.diagramme      = this.lecteur.lire(fichier);
 			this.fichierCourant = fichier;
       		this.pile.vider();
+			this.liensMasques.clear();
 			this.recalculerChemins();
 			this.setClasseSelectionnee(null);
 			this.frame.getPanelParametrage().majArbre();
@@ -389,10 +409,60 @@ public class Controleur
 
 		this.lecteur.ecrire(this.diagramme, this.fichierCourant);
 	}
+
 	public void enregistrerDiagramme (File fichier) throws IOException
 	{
 		this.lecteur.ecrire(this.diagramme, fichier);
 		this.fichierCourant = fichier;
+	}
+
+	public void appliquerAffichageAttributs(int indiceClasse, boolean afficher)
+	{
+		List<Attribut> modifies = new ArrayList<Attribut>();
+
+		for(Attribut attribut : this.diagramme.getClasse(indiceClasse).getEnsAttribut())
+			if(attribut.estVisible() != afficher)
+				modifies.add(attribut);
+
+		this.setVisibiliteAttributsSansEmpiler(modifies, afficher);
+
+		if(!modifies.isEmpty())
+			this.pile.empilerGroupeAttribut("VISU_TOUS_ATTRIBUTS;" + afficher, modifies);
+
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
+
+	public void appliquerAffichageMethodes(int indiceClasse, boolean afficher)
+	{
+		List<Methode> modifiees = new ArrayList<Methode>();
+
+		for(Methode methode : this.diagramme.getClasse(indiceClasse).getEnsMethode())
+			if(methode.estVisible() != afficher)
+				modifiees.add(methode);
+
+		this.setVisibiliteMethodesSansEmpiler(modifiees, afficher);
+
+		if(!modifiees.isEmpty())
+			this.pile.empilerGroupeMethode("VISU_TOUS_METHODES;" + afficher, modifiees);
+
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.actualiserPanelGraphique();
+	}
+
+	public void appliquerAffichageLiens(int indiceClasse, boolean afficher)
+	{
+		for(int indice : this.getIndicesLiensClasse(indiceClasse))
+		{
+			Lien lien = this.diagramme.getEnsLiens().get(indice);
+
+			if(afficher)
+				this.liensMasques.remove(lien);
+			else if(!this.liensMasques.contains(lien))
+				this.liensMasques.add(lien);
+		}
+
+		this.frame.actualiserPanelGraphique();
 	}
 
 	/*------------------*
@@ -474,6 +544,38 @@ public class Controleur
 		this.refaire();
 		this.frame.getPanelParametrage().majArbre();
 		this.frame.actualiserPanelGraphique();
+	}
+
+	public boolean estLienAffiche(int indiceLien)
+	{
+		return !this.liensMasques.contains(this.diagramme.getEnsLiens().get(indiceLien));
+	}
+
+	public boolean tousLiensAffiches(int indiceClasse)
+	{
+		for(int indice : this.getIndicesLiensClasse(indiceClasse))
+			if(!this.estLienAffiche(indice))
+				return false;
+
+		return true;
+	}
+
+	public boolean tousAttributsAffiches(int indiceClasse)
+	{
+		for(Attribut attribut : this.diagramme.getClasse(indiceClasse).getEnsAttribut())
+			if(!attribut.estVisible())
+				return false;
+
+		return true;
+	}
+
+	public boolean tousMethodesAffiches(int indiceClasse)
+	{
+		for(Methode methode : this.diagramme.getClasse(indiceClasse).getEnsMethode())
+			if(!methode.estVisible())
+				return false;
+
+		return true;
 	}
 	
 	/*------------------*

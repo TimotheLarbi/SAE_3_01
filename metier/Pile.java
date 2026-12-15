@@ -2,6 +2,9 @@ package metier;
 
 import Controleur.Controleur;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Pile 
 {
 	private Controleur ctrl;
@@ -20,6 +23,9 @@ public class Pile
 
 	private Lien[]     pileLien; 
 	private int        nbrElementPileLien ;
+
+	private ArrayList<List<Attribut>> pileGroupeAttribut;
+	private ArrayList<List<Methode>>  pileGroupeMethode;
 
 	private Runnable[] pileRefaire;
 	private int        nbrElementPileRefaire;
@@ -45,6 +51,9 @@ public class Pile
 		this.pileLien               = new Lien[100];
 		this.nbrElementPileLien     = 0;
 
+		this.pileGroupeAttribut     = new ArrayList<List<Attribut>>();
+		this.pileGroupeMethode      = new ArrayList<List<Methode>>();
+
 		this.refaireEnCours         = false;
 		this.viderRefaire();
 	}
@@ -65,6 +74,9 @@ public class Pile
 
 		this.pileLien               = new Lien[100];
 		this.nbrElementPileLien     = 0;
+
+		this.pileGroupeAttribut     = new ArrayList<List<Attribut>>();
+		this.pileGroupeMethode      = new ArrayList<List<Methode>>();
 
 		this.refaireEnCours         = false;
 		this.viderRefaire();
@@ -138,6 +150,24 @@ public class Pile
 		{
 			this.pileLien[this.nbrElementPileLien] = lien;
 			this.nbrElementPileLien++;
+			this.empiler(action);
+		}
+	}
+
+	public void empilerGroupeAttribut(String action, List<Attribut> attributs)
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileGroupeAttribut.add(attributs);
+			this.empiler(action);
+		}
+	}
+
+	public void empilerGroupeMethode(String action, List<Methode> methodes)
+	{
+		if (this.nbrElementPile < this.pile.length)
+		{
+			this.pileGroupeMethode.add(methodes);
 			this.empiler(action);
 		}
 	}
@@ -353,6 +383,38 @@ public class Pile
 
 
 
+			case "VISU_TOUS_ATTRIBUTS" ->
+			{
+				List<Attribut> attributs = this.depilerGroupeAttribut();
+				boolean        visible   = Boolean.parseBoolean(parts[1]);
+
+				if (attributs != null)
+				{
+					this.ctrl.setVisibiliteAttributsSansEmpiler(attributs, !visible);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.setVisibiliteAttributsSansEmpiler(attributs, visible);
+						this.empilerGroupeAttribut(str, attributs);
+					});
+				}
+			}
+			case "VISU_TOUS_METHODES" ->
+			{
+				List<Methode> methodes = this.depilerGroupeMethode();
+				boolean       visible  = Boolean.parseBoolean(parts[1]);
+
+				if (methodes != null)
+				{
+					this.ctrl.setVisibiliteMethodesSansEmpiler(methodes, !visible);
+
+					this.empilerRefaire(() ->
+					{
+						this.ctrl.setVisibiliteMethodesSansEmpiler(methodes, visible);
+						this.empilerGroupeMethode(str, methodes);
+					});
+				}
+			}
 			case "AJOUT_LIEN" ->
 			{
 				Lien l = this.depilerLien();
@@ -462,6 +524,22 @@ public class Pile
 		this.pileAttribut[this.nbrElementPileAttribut] = null;
 		return a;
 	}
+	private List<Attribut> depilerGroupeAttribut()
+	{
+		if (this.pileGroupeAttribut.isEmpty())
+			return null;
+
+		return this.pileGroupeAttribut.remove(this.pileGroupeAttribut.size() - 1);
+	}
+
+	private List<Methode> depilerGroupeMethode()
+	{
+		if (this.pileGroupeMethode.isEmpty())
+			return null;
+
+		return this.pileGroupeMethode.remove(this.pileGroupeMethode.size() - 1);
+	}
+
 	private Lien     depilerLien()
 	{
 		if (this.nbrElementPileLien == 0)

@@ -196,6 +196,9 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		for(int cpt = this.ctrl.getNbChemin() - 1; cpt >= 0; cpt--)
 		{
+			if(!this.ctrl.estLienAffiche(cpt))
+				continue;
+
 			int[][] points = this.ctrl.getPointsChemin(cpt);
 
 			for(int seg = 0; seg < points.length - 1; seg++)
@@ -298,7 +301,8 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private void dessinerDiagramme(Graphics2D g2)
 	{
 		for(int cpt = 0; cpt < this.ctrl.getNbChemin(); cpt++)
-            this.dessinerChemin(g2, cpt);
+			if(this.ctrl.estLienAffiche(cpt))
+				this.dessinerChemin(g2, cpt);
 
         for(int cpt = 0; cpt < this.ctrl.getNbClasse(); cpt++)
             this.dessinerClasse(g2, cpt);
@@ -316,7 +320,7 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
             if(cpt == this.ctrl.getIndiceClasseSelectionnee())
                 g2.drawRect(this.ctrl.getXClasse(cpt), this.ctrl.getYClasse(cpt), this.ctrl.getLargeurClasse(cpt), this.ctrl.getHauteurClasse(cpt));
 
-        if(lien >= 0 && lien < this.ctrl.getNbChemin())
+        if(lien >= 0 && lien < this.ctrl.getNbChemin() && this.ctrl.estLienAffiche(lien))
             this.dessinerChemin(g2, lien);
 
         g2.setStroke(plein);
