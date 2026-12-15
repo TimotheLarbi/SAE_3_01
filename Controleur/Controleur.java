@@ -744,7 +744,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
-		this.ajouterLien(new Lien(
+		Lien nouveau = new Lien(
 			EnumTypeLien.ASSOCIATION,
 			source,
 			cible,
@@ -754,7 +754,12 @@ public void depiler()
 			null,
 			null,
 			null
-		));
+		);
+
+		if(this.diagramme.getEnsLiens().contains(nouveau))
+			return "Un lien identique existe déjà entre \"" + source.getNom() + "\" et \"" + cible.getNom() + "\".";
+
+		this.ajouterLien(nouveau);
 
 		return null;
 	}
