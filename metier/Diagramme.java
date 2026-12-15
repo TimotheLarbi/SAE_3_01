@@ -209,6 +209,28 @@ public class Diagramme
         this.notifierChangement();
     }
 
+    /**
+     * Recalcule seulement les chemins des liens qui partent ou arrivent sur une des classes déplacées.
+     */
+    public void recalculerCheminsClasses(List<Classe> classesDeplacees)
+    {
+        for(int cpt = 0; cpt < this.ensChemins.size(); cpt++)
+        {
+            Chemin chemin = this.ensChemins.get(cpt);
+            Lien   lien   = chemin.getLien();
+
+            if(classesDeplacees.contains(lien.source()) || classesDeplacees.contains(lien.cible()))
+            {
+                List<Chemin> autres = new ArrayList<Chemin>(this.ensChemins);
+
+                autres.remove(cpt);
+                chemin.calculer(this.ensClasse, autres);
+            }
+        }
+
+        this.notifierChangement();
+    }
+
     /*----------------------*
 	 * Gestion des Lien
 	 *----------------------*/

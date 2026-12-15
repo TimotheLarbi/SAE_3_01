@@ -288,6 +288,11 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 					this.ctrl.deplacerClasseSansEmpiler(this.indiceDeplace, this.ctrl.getXClasse(this.indiceDeplace), y);
 			}
 
+            if(!this.indicesGroupe.isEmpty())
+				this.ctrl.recalculerCheminsSelection();
+            else
+				this.ctrl.recalculerCheminsClasse(this.indiceDeplace);
+
             this.repaint();
         }
 		else if(this.zoneSelection != null)

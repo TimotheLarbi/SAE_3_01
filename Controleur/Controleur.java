@@ -892,6 +892,16 @@ public void depiler()
 	}
 
 	public void recalculerChemins() { this.diagramme.recalculerChemins(); }
+
+	public void recalculerCheminsClasse(int indice)
+	{
+		this.diagramme.recalculerCheminsClasses(List.of(this.diagramme.getClasse(indice)));
+	}
+
+	public void recalculerCheminsSelection()
+	{
+		this.diagramme.recalculerCheminsClasses(this.classesSelectionnees);
+	}
 	
 	public String modifierLien(int indice, int indiceType, int indiceSens, String multSource, String multCible, String roleSource, String roleCible, int indiceAssociation)
 	{
