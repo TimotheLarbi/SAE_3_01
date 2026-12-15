@@ -451,6 +451,11 @@ public void depiler()
 		this.fichierCourant = fichier;
 	}
 
+	public void exporterPDF(File fichier, int largeur, int hauteur, byte[] rgb, double largeurPage, double hauteurPage) throws IOException
+	{
+		new ExportPDF().ecrire(fichier, largeur, hauteur, rgb, largeurPage, hauteurPage);
+	}
+
 	public void appliquerAffichageAttributs(int indiceClasse, boolean afficher)
 	{
 		List<Attribut> modifies = new ArrayList<Attribut>();

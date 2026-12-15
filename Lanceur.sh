@@ -7,7 +7,7 @@ case "$(uname -s)" in
     *)                    SEP=":" ;;
 esac
 
-CP="lib/jdom-2.0.6.jar${SEP}lib/openpdf-1.3.43.jar"
+CP="lib/jdom-2.0.6.jar"
 
 mkdir -p bin
 
