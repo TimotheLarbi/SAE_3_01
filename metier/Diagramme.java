@@ -91,9 +91,13 @@ public class Diagramme
                 Classe classeSupprimee = this.ensClasse.remove(i);
                 this.ensLiens.removeIf(lien ->
                     lien.source() == classeSupprimee ||
-                    lien.cible() == classeSupprimee ||
-                    lien.classeAssociation() == classeSupprimee
+                    lien.cible() == classeSupprimee
                 );
+
+                for(int cpt = 0; cpt < this.ensLiens.size(); cpt++)
+                    if(this.ensLiens.get(cpt).classeAssociation() == classeSupprimee)
+                        this.ensLiens.set(cpt, this.ensLiens.get(cpt).sansClasseAssociation());
+
                 this.recalculerChemins();
                 return;
             }
