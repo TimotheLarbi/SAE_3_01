@@ -39,6 +39,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	);
 	private Frame frameMere;
 	private JTextField   nomClasse;
+	private JTextField   stereotype ;
+	private JTextField   propriete ;
 	private JTextField[] Attributs;
 	private JTextField[] Methodes;
 	private JTextField[] TypesAttributs;
@@ -80,9 +82,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			int nbAttribut = this.ctrl.getNbAttribut(indiceClasse);
 			int nbMethode  = this.ctrl.getNbMethode(indiceClasse);
 
-			JPanel contenu            = this.preparerContenu();
-			JPanel sectionClasse      = this.creerSection("Classe");
-			JPanel sectionCoordonnees = this.creerSection("Coordonnees");
+			JPanel contenu            = this.preparerContenu    ();
+			JPanel sectionClasse      = this.creerSection       ("Classe");
+			JPanel sectionCoordonnees = this.creerSection       ("Coordonnees");
 			JPanel sectionAttribut    = this.creerSectionEmpilee("Attributs");
 			JPanel sectionMethode     = this.creerSectionEmpilee("Méthodes");
 
@@ -130,14 +132,23 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.ajouterChamp(sectionClasse, "Nom", this.nomClasse);
 
 			
-			this.Coordonees[0] = new JTextField(String.valueOf(this.frameMere.getControleur().getDiagramme().getClasse(this.indiceClasse).getX()));
-			this.Coordonees[1] = new JTextField(String.valueOf(this.frameMere.getControleur().getDiagramme().getClasse(this.indiceClasse).getY()));
+			this.Coordonees[0] = new JTextField(String.valueOf(this.frameMere.getControleur().getXClasse(indiceClasse)));
+			this.Coordonees[1] = new JTextField(String.valueOf(this.frameMere.getControleur().getYClasse(indiceClasse)));
 
 			this.Coordonees[0].addActionListener(this);
 			this.Coordonees[1].addActionListener(this);
 			
 			this.ajouterChamp(sectionCoordonnees, "X", this.Coordonees[0]);
 			this.ajouterChamp(sectionCoordonnees, "Y", this.Coordonees[1]);
+
+			this.stereotype = new JTextField(String.valueOf(this.frameMere.getControleur().getStereotypeClasse(indiceClasse)));
+			this.propriete  = new JTextField(String.valueOf(this.frameMere.getControleur().getProprietesClasse(indiceClasse)));
+
+			this.stereotype.addActionListener(this);
+			this.propriete.addActionListener(this);
+			
+			this.ajouterChamp(sectionClasse, "stereotype", this.stereotype );
+			this.ajouterChamp(sectionClasse, "propriete" , this.propriete  );
 
 			if(nbAttribut == 0)
 				sectionAttribut.add(this.creerLigneVide("Aucun attribut", this.btnAjouterAttribut));
@@ -584,6 +595,14 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	public void actionPerformed(ActionEvent e)
 	{
+		if (e.getSource() == this.stereotype)
+		{
+			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setStereotype(this.stereotype.getText());
+		}
+		if (e.getSource() == this.propriete)
+		{
+			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(this.propriete.getText());
+		}
 		if(e.getSource() == this.btnAjouterAttribut)
 		{
 			this.ajouterAttribut();

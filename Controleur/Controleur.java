@@ -671,6 +671,9 @@ public class Controleur
 
 	public boolean deplacerClasse ( int indice , int x , int y )
 	{
+		Classe c = this.diagramme.getClasse(indice) ;
+
+		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
 		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
 
@@ -680,12 +683,11 @@ public class Controleur
 		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + ancienX + ";" + ancienY);
 	}
 
-	public String modifierClasse(int indiceClasse, String texteChange)
+	public String modifierClasse(int indiceClasse, String texteChange )
 	{
 		Classe classe    = this.diagramme.getClasse(indiceClasse);
 		String ancienNom = classe.getNom();
 		String texte     = texteChange.trim();
-
 		if(texte.equals(ancienNom))
 			return null;
 
