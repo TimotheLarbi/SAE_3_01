@@ -564,7 +564,7 @@ public void depiler()
 		Classe  classe = new Classe(nom, nom, null, "false", x, y, true, true);
 
 		this.ajouterClasseSansEmpiler(classe);
-		this.diagramme.remplacerLien(ancien, new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe));
+		this.remplacerLien(ancien, new Lien(ancien.type(), ancien.source(), ancien.cible(), ancien.sens(), ancien.multSource(), ancien.multCible(), ancien.roleSource(), ancien.roleCible(), classe));
 		this.diagramme.recalculerChemins();
 		this.frame.getPanelParametrage().majArbre();
 	}
@@ -948,10 +948,24 @@ public void depiler()
 		if(this.diagramme.getEnsLiens().contains(nouveau))
 			return "Un lien identique existe déjà.";
 
-		this.diagramme.remplacerLien(ancien, nouveau);
+		this.remplacerLien(ancien, nouveau);
 		this.diagramme.recalculerChemins();
 
 		return null;
+	}
+
+	private void remplacerLien(Lien ancien, Lien nouveau)
+	{
+		boolean masque = this.liensMasques.contains(ancien);
+
+		this.diagramme.remplacerLien(ancien, nouveau);
+		this.pile.remplacerLien(ancien, nouveau);
+
+		if(masque)
+		{
+			this.liensMasques.remove(ancien);
+			this.liensMasques.add(nouveau);
+		}
 	}
 
 	private String verifierTexteLien(String nouveau, String ancien, boolean multiplicite, String libelle)

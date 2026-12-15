@@ -157,6 +157,20 @@ public class Pile
 		}
 	}
 
+	public void remplacerLien(Lien ancien, Lien nouveau)
+	{
+		for(int cpt = 0; cpt < this.nbrElementPileLien; cpt++)
+			if(ancien.equals(this.pileLien[cpt]))
+				this.pileLien[cpt] = nouveau;
+
+		for(List<Lien> liens : this.pileGroupeLien)
+			for(int cpt = 0; cpt < liens.size(); cpt++)
+				if(ancien.equals(liens.get(cpt)))
+					liens.set(cpt, nouveau);
+
+		this.viderRefaire();
+	}
+
 	public void empilerGroupeAttribut(String action, List<Attribut> attributs)
 	{
 		if (this.nbrElementPile < this.pile.length)
