@@ -260,6 +260,21 @@ public class Controleur
 		return this.proprietes(classe.estAbstraite(), classe.estGelee(), classe.estFeuille());
 	}
 
+	public List<Integer> getIndicesLiensClasse(int indiceClasse)
+	{
+		Classe        classe  = this.diagramme.getClasse(indiceClasse);
+		List<Integer> indices = new ArrayList<Integer>();
+
+		for(int cpt = 0; cpt < this.diagramme.getEnsLiens().size(); cpt++)
+		{
+			Lien lien = this.diagramme.getEnsLiens().get(cpt);
+
+			if(lien.source() == classe || lien.cible() == classe || lien.classeAssociation() == classe)
+				indices.add(cpt);
+		}
+		return indices;
+	}
+
 	public boolean estFichierModifie () throws IOException
 	{
 		return this.fichierCourant != null && !this.lecteur.estIdentique(this.fichierCourant, this.diagramme);
