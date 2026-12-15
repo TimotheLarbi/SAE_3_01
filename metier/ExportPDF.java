@@ -8,12 +8,6 @@ import java.nio.file.Files;
 import java.util.Locale;
 import java.util.zip.DeflaterOutputStream;
 
-/**
-* Ecrit un fichier PDF d'une seule page contenant une image.
-* Le PDF est construit à la main, sans bibliothèque externe.
-* L'image est reçue sous forme d'octets : rouge, vert, bleu de chaque pixel
-*/
-
 public class ExportPDF
 {
 	public void ecrire(File fichier, int largeur, int hauteur, byte[] rgb, double largeurPage, double hauteurPage) throws IOException
