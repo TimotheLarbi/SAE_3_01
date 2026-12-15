@@ -406,14 +406,11 @@ public void depiler()
 
 	private void rafraichirSelection()
 	{
-		if (this.classeSelectionnee != null && !this.diagramme.getEnsClasse().contains(this.classeSelectionnee))
-			this.classeSelectionnee = null;
-
 		if (this.indiceLienSelectionne >= this.diagramme.getEnsLiens().size())
 			this.indiceLienSelectionne = -1;
 
-		if (this.classeSelectionnee != null)
-			this.frame.afficherModification(this.diagramme.getEnsClasse().indexOf(this.classeSelectionnee));
+		if (this.classesSelectionnees.size() == 1)
+			this.frame.afficherModification(this.getIndClasseSelectionnee(0));
 		else if (this.indiceLienSelectionne != -1)
 			this.frame.afficherModificationLien(this.indiceLienSelectionne);
 		else
