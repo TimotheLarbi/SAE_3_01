@@ -389,9 +389,18 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 	public void centrer()
 	{
-		this.decalageX = 0;
-		this.decalageY = 0;
+		Rectangle zone = this.calculerZone();
 
+		if(zone == null)
+		{
+			this.decalageX = 0;
+			this.decalageY = 0;
+		}
+		else
+		{
+			this.decalageX = this.getWidth () / 2.0 - this.zoom * (zone.x + zone.width  / 2.0);
+			this.decalageY = this.getHeight() / 2.0 - this.zoom * (zone.y + zone.height / 2.0);
+		}
 
 		this.repaint();
 	}
