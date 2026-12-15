@@ -22,4 +22,9 @@ public record Lien(EnumTypeLien type, Classe source, Classe cible, EnumSens sens
             classeAssociation = null;
         }
     }
+
+    public Lien sansClasseAssociation()
+    {
+        return new Lien(type, source, cible, sens, multSource, multCible, roleSource, roleCible, null);
+    }
 }
