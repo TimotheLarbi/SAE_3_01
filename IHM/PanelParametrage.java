@@ -79,7 +79,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherClasse(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
-        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        boolean selectionnee = ctrl.estClasseSelectionnee(indiceClasse);
         JLabel lblClasse = new JLabel("  └── " + ctrl.getNomClasse(indiceClasse));
         
         this.configurerLabelLigne(lblClasse, selectionnee);
@@ -97,7 +97,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherAttribut(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
-        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        boolean selectionnee = ctrl.estClasseSelectionnee(indiceClasse);
         int taillemaxAttribut = 1 ;
         for ( int cpt = 0 ; cpt < ctrl.getNbAttribut(indiceClasse) ; cpt++ )
         {
@@ -134,7 +134,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherMethode(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
-        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        boolean selectionnee = ctrl.estClasseSelectionnee(indiceClasse);
         int taillemaxMethode = 1 ;
         for ( int cpt = 0 ; cpt < ctrl.getNbMethode(indiceClasse) ; cpt++ )
         {
@@ -186,7 +186,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherLien(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
-        boolean selectionnee = indiceClasse == ctrl.getIndiceClasseSelectionnee();
+        boolean selectionnee = ctrl.estClasseSelectionnee(indiceClasse);
         String  nomClasse    = ctrl.getNomClasse(indiceClasse);
 
         JLabel lblTitreLien = new JLabel("    └──  Liens");
@@ -328,7 +328,23 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
             if (indiceClique >= indiceDebut && indiceClique < indiceFin)
             {
-                ctrl.setClasseSelectionnee(indiceClasse);
+                 if(e.isControlDown())
+                {
+                    java.util.List<Integer> indices = new java.util.ArrayList<Integer>();
+
+                    for(int cpt = 0; cpt < ctrl.getNbClasseSelectionnee(); cpt++)
+                        indices.add(ctrl.getIndClasseSelectionnee(cpt));
+
+                    if(indices.contains(indiceClasse))
+                        indices.remove(Integer.valueOf(indiceClasse));
+                    else
+                        indices.add(indiceClasse);
+
+                    ctrl.setClassesSelectionnees(indices);
+                }
+                else
+                    ctrl.setClasseSelectionnee(indiceClasse);
+
                 this.majArbre();
                 return;
             }
