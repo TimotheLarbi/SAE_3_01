@@ -350,7 +350,7 @@ public class Pile
 				int indiceClasse    = Integer.parseInt(parts[2]);
 				int indiceAttribut  = Integer.parseInt(parts[3]);
 
-				Classe c = this.ctrl.getIdClasse( "" + indiceClasse) ;
+				Classe c = this.ctrl.getDiagramme().getClasse(indiceClasse) ;
 
 				if ( parts[1].equals( "MODIF_NOM_ATTRIBUT" ) )
 				{
