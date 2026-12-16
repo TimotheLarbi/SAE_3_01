@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+<diagramme nom="Valide pour la DTD, refuse par Verification">
+  <classe id="c1" nom="Client" x="60" y="60">
+    <attribut nom="nom-complet" type="String" visibilite="private" />
+    <attribut nom="tailles" type="int []" visibilite="private" />
+    <methode nom="ajouter" typeRetour="void" visibilite="public">
+      <parametre nom="valeurs" type="String..." />
+    </methode>
+  </classe>
+  <classe id="c2" nom="Bon de commande" x="360" y="60" />
+  <classe id="c3" nom="Produit" x="210" y="260" />
+  <lien type="association" source="c1" cible="c2" sens="aucun" multSource="1" multCible="n" roleSource="le client" roleCible="ses-commandes" />
+  <lien type="association" source="c2" cible="c3" sens="aucun" multSource="0" multCible="1..n" />
+</diagramme>

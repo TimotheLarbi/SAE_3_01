@@ -187,6 +187,9 @@ public class Frame extends JFrame
 		{
 			File fichierSelectionne = fileChooser.getSelectedFile();
 
+			if (!this.confirmerAbandon("Enregistrer et ouvrir", "d'ouvrir un autre fichier"))
+				return;
+
 			try
 			{
 				this.ctrl.chargerDiagramme(fichierSelectionne);
@@ -330,40 +333,46 @@ public class Frame extends JFrame
 		this.ctrl.modifierClasse(indiceClasse, TexteChange);
 	}
 
-	private void fermerFenetre()
+	private boolean confirmerAbandon(String libelleEnregistrer, String finMessage)
 	{
-		boolean fichierModifie;
 		try
 		{
-			fichierModifie = this.ctrl.estFichierModifie();
+			if (!this.ctrl.estFichierModifie())
+				return true;
+
+			Object[] options = {libelleEnregistrer, "Annuler", "Ne pas enregistrer"};
+			int choix = JOptionPane.showOptionDialog(
+					this,
+					"Le fichier " + this.ctrl.getFichierCourant().getName() + " contient des modifications non enregistrées \n\n" +
+					"Voulez vous enregistrer avant " + finMessage + " ?",
+					"Veuillez confirmez...",
+					JOptionPane.DEFAULT_OPTION,
+					JOptionPane.QUESTION_MESSAGE,
+					null, options, options[0]
+				);
+
+			switch (choix)
+			{
+				case 0  ->
+				{
+					this.enregistrerFichier();
+					return !this.ctrl.estFichierModifie();
+				}
+				case 2  -> { return true; }
+				default -> { return false; }
+			}
 		}
 		catch (java.io.IOException e)
 		{
 			this.afficherErreur("Impossible de vérifier les modifications du diagramme : " + e.getMessage(), "Erreur de lecture");
-			return;
+			return false;
 		}
+	}
 
-		if(fichierModifie)
-		{
-			Object[] options = {"Enregistrer et quitter", "Annuler", "Ne pas enregistrer" };
-			int choix = JOptionPane.showOptionDialog(
-					this, 
-					"Le fichier " + this.ctrl.getFichierCourant().getName() + " contient des modifications non enregistré \n\n" +
-					"Voulez vous enregistrer avant de quitter ?", 
-					"Veuillez confirmez...", 
-					JOptionPane.DEFAULT_OPTION, 
-					JOptionPane.QUESTION_MESSAGE,
-					null, options, options[0]
-				);
-			
-				switch(choix)
-				{
-					case 0  -> this.enregistrerFichier();
-					case 2  -> { }
-					default -> { return; }
-				}
-		}
-		this.dispose();
+	private void fermerFenetre()
+	{
+		if (this.confirmerAbandon("Enregistrer et quitter", "de quitter"))
+			this.dispose();
 	}
 
 	public Controleur getControleur()
