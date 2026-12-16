@@ -18,6 +18,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     private JPanel panelArbre;
 
 
+
     public PanelParametrage(Frame frameMere)
     {
         this.frameMere = frameMere;
@@ -364,7 +365,9 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                 else
                 {
                     ctrl.setClasseSelectionnee(indiceClasse);
-                    ctrl.setPosition(indiceClasse);
+                    if(e.getClickCount() == 2)
+                        ctrl.setPosition(indiceClasse);
+                    
                 }
 
                 this.majArbre();
