@@ -16,6 +16,8 @@ import java.awt.image.BufferedImage;
 
 import java.awt.event.*;
 
+import java.text.Normalizer;
+
 import java.util.Locale;
 import java.util.ArrayList;
 
@@ -863,6 +865,13 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		return nom.toLowerCase(Locale.ROOT).replace('_', ' ');
 	}
 
+	private String sansAccent(String texte)
+	{
+		String decompose = Normalizer.normalize(texte, Normalizer.Form.NFD);
+
+		return decompose.replaceAll("\\p{M}", "");
+	}
+
 	private String[] libelles(String[] noms)
 	{
 		String[] libelles = new String[noms.length];
@@ -905,7 +914,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		}
 		if (e.getSource() == this.propriete)
 		{
-			String proprietes = this.propriete.getText().toLowerCase();
+			String proprietes = this.sansAccent(this.propriete.getText().toLowerCase());
 
 			if(!proprietes.trim().isEmpty()
 				&& !proprietes.contains("abstract")
@@ -914,7 +923,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			{
 				JOptionPane.showMessageDialog(
 					this,
-					"Les propriétés doivent contenir « abstract », « feuille » ou « gele ».",
+					"Les propriétés doivent contenir « abstract », « feuille » ou « gelé ».",
 					"Propriété invalide",
 					JOptionPane.WARNING_MESSAGE
 				);
