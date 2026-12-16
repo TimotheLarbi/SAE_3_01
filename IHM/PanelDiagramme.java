@@ -341,6 +341,14 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	/**
 	 * Méthodes
 	 */
+
+	public void setPosition(int x, int y)
+	{
+		this.decalageX = this.getWidth () / 2.0 - this.zoom * x;
+		this.decalageY = this.getHeight() / 2.0 - this.zoom * y;
+		this.repaint();
+	}
+
 	private void empilerDeplacementGroupe()
 	{
 		for(int cpt = 0; cpt < this.indicesGroupe.size(); cpt++)

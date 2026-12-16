@@ -351,6 +351,8 @@ public class Controleur
 	public void setClasseSelectionnee(int indiceClasse)
 	{
 		this.setClasseSelectionnee(indiceClasse < 0 ? null : this.diagramme.getClasse(indiceClasse));
+		if (indiceClasse >= 0)
+			this.frame.setPosition(this.diagramme.getClasse(indiceClasse).getX(), this.diagramme.getClasse(indiceClasse).getY());
 	}
 
 	public void setClassesSelectionnees(List<Integer> indices)
