@@ -302,19 +302,23 @@ public class Controleur
 	{
 		Classe   c = this.diagramme.getClasse(indiceClasse);
 		Attribut a = c.getAttribut(indiceAttribut);
+
+		Boolean ancienneVisu =  a.estVisible() ;
 		if (visible)
 			c.setAfficherAttributs(true);
 		a.setVisible(visible);
-		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + visible, c, a);
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + ancienneVisu, c, a);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
 	{
 		Classe  c = this.diagramme.getClasse(indiceClasse);
 		Methode m = c.getMethode(indiceMethode);
+		boolean ancienneVisu = m.estVisible();
+
 		if (visible)
 			c.setAfficherMethodes(true);
 		m.setEstVisible(visible);
-		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + visible, c, m);
+		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + ancienneVisu, c, m);
 	}
 	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
 	{
@@ -947,7 +951,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
-		this.pile.empiler("MODIFIER_CLASSE;" + ancienNom, classe);
+		this.pile.empiler("MODIFIER_CLASSE;MODIF_NOM_CLASSE;" + ancienNom, classe);
 		this.diagramme.renommerClasse(classe, texte);
 
 		return null;
@@ -1098,6 +1102,7 @@ public void depiler()
 	{
 		Classe   classe   = this.diagramme.getClasse(indiceClasse);
 		Attribut attribut = classe.getAttribut(indiceAttribut);
+		String   ancienType = attribut.getRetourAttribut();
 		String   texte    = TexteChange.trim();
 
 		if(texte.equals(attribut.getRetourAttribut()))
@@ -1108,6 +1113,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_TYPE_ATTRIBUT;" + ancienType, classe, attribut);
 		classe.modifierTypeAttribut(attribut, texte);
 
 		return null;
@@ -1117,6 +1123,7 @@ public void depiler()
 	{
 		Classe  classe  = this.diagramme.getClasse(indiceClasse);
 		Methode methode = classe.getMethode(indiceMethode);
+		String  ancienRetour = this.texteLien(methode.getRetourMethode());
 		String  texte   = TexteChange.trim();
 		String  actuel  = this.texteLien(methode.getRetourMethode());
 
@@ -1128,6 +1135,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler("MODIFIER_METHODE;MODIF_RETOUR_METH;" + ancienRetour, classe, methode);
 		classe.modifierRetourMethode(methode, this.nullSiVide(texte));
 
 		return null;

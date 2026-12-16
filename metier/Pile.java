@@ -116,7 +116,6 @@ public class Pile
 	 * Dépiler          *
 	 *------------------*/
 
-	@SuppressWarnings("unchecked")
 	public boolean depiler()
 	{
 		if (this.estVide())
@@ -260,14 +259,39 @@ public class Pile
 				{
 					String nomActuel = c.getNom();
 					String ancienNom = parts[parts.length - 1];
-
-					this.ctrl.modifierClasseSansEmpiler(c, ancienNom);
-
-					this.empilerRefaire(() ->
+					if (parts[1].equals("MODIF_NOM_CLASSE"))
 					{
-						this.ctrl.modifierClasseSansEmpiler(c, nomActuel);
-						this.empiler(str, c);
-					});
+						this.ctrl.modifierClasseSansEmpiler(c, ancienNom);
+
+						this.empilerRefaire(() ->
+						{
+							this.ctrl.modifierClasseSansEmpiler(c, nomActuel);
+							this.empiler(str, c);
+						});
+					}
+					if (parts[1].equals("MODIF_STEREOTYPE_CLASSE"))
+					{
+						String stereoActuel = c.getStereotype();
+						String ancienStereo = parts[parts.length - 1];
+						c.setStereotype(ancienStereo);
+
+						this.empilerRefaire(() ->
+						{
+							c.setStereotype(stereoActuel);
+							this.empiler(str, c);
+						});
+					}
+					if (parts[1].equals("MODIF_PROPRIETE_CLASSE"))
+					{
+						String propActuelle = c.getPropriete();
+						c.setPropriete(parts[parts.length - 1]);
+
+						this.empilerRefaire(() ->
+						{
+							c.setPropriete(propActuelle);
+							this.empiler(str, c);
+						});
+					}
 				}
 			}
 			case "MODIFIER_ATTRIBUT" ->
@@ -292,12 +316,57 @@ public class Pile
 					}
 					if (parts[1].equals("MODIF_VISU_ATTRIBUT"))
 					{
-						boolean visible = Boolean.parseBoolean(parts[parts.length - 1]);
-						this.ctrl.setVisibiliteAttributSansEmpiler(c, a, !visible);
+						boolean visuActuelle = a.estVisible(); 
+						a.setVisible(Boolean.parseBoolean(parts[parts.length - 1]));
 
 						this.empilerRefaire(() ->
 						{
-							this.ctrl.setVisibiliteAttributSansEmpiler(c, a, visible);
+							a.setVisible(visuActuelle);
+							this.empiler(str, c, a);
+						});
+					}
+					if (parts[1].equals("MODIF_TYPE_ATTRIBUT"))
+					{	
+						String typeActuel = a.getRetourAttribut();
+						a.setRetourAttribut( parts[parts.length - 1]);
+
+						this.empilerRefaire(() ->
+						{
+							a.setRetourAttribut(typeActuel);
+							this.empiler(str, c, a);
+						});
+						
+					}
+					if (parts[1].equals("MODIF_VISIBILITE_ATTRIBUT"))
+					{
+						String visibiliteActuelle = a.getVisibiliteAttribut();
+						a.setVisibiliteAttribut( parts[parts.length - 1]);
+
+						this.empilerRefaire(() ->
+						{
+							a.setVisibiliteAttribut( "" + visibiliteActuelle);
+							this.empiler(str, c, a);
+						});
+					}
+					if (parts[1].equals("MODIF_FINAL_ATTRIBUT"))
+					{
+						boolean finalActuel = a.estFinale();
+						a.setFinale(Boolean.parseBoolean(parts[parts.length - 1]));
+
+						this.empilerRefaire(() ->
+						{
+							a.setFinale(finalActuel);
+							this.empiler(str, c, a);
+						});
+					}	
+					if (parts[1].equals("MODIF_STATIQUE_ATTRIBUT"))
+					{
+						boolean statiqueActuel = a.estStatique();
+						a.setStatique(Boolean.parseBoolean(parts[parts.length - 1]));
+
+						this.empilerRefaire(() ->
+						{
+							a.setStatique(statiqueActuel);
 							this.empiler(str, c, a);
 						});
 					}
@@ -325,12 +394,82 @@ public class Pile
 					}
 					if (parts[1].equals("MODIF_VISU_METH"))
 					{
-						boolean visible = Boolean.parseBoolean(parts[parts.length - 1]);
-						this.ctrl.setVisibiliteMethodeSansEmpiler(c, m, !visible);
+						boolean visuActuelle = m.estVisible();
+						boolean ancienneVisu = Boolean.parseBoolean(parts[parts.length - 1]);
+
+						this.ctrl.setVisibiliteMethodeSansEmpiler(c, m, ancienneVisu);
 
 						this.empilerRefaire(() ->
 						{
-							this.ctrl.setVisibiliteMethodeSansEmpiler(c, m, visible);
+							this.ctrl.setVisibiliteMethodeSansEmpiler(c, m, visuActuelle);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_RETOUR_METH"))
+					{
+						String retourActuel = m.getRetourMethode();
+
+						c.modifierRetourMethode(m, parts[parts.length - 1]) ;
+						
+
+						this.empilerRefaire(() ->
+						{
+							c.modifierRetourMethode(m, retourActuel);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_VISIBILITE_METH"))
+					{
+						String visibiliteActuelle = m.getVisibiliteMethode();
+						m.setvisibiliteMethode(parts[parts.length - 1]);
+
+						this.empilerRefaire(() ->
+						{
+							m.setvisibiliteMethode(visibiliteActuelle);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_FEUILLE_METH"))
+					{
+						boolean feuilleActuelle = m.getEstFeuille();
+						m.setEstFeuille(Boolean.parseBoolean(parts[parts.length - 1]));
+
+						this.empilerRefaire(() ->
+						{
+							m.setEstFeuille(feuilleActuelle);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_GELE_METH"))
+					{
+						boolean geleActuel = m.getEstGele();
+						m.setEstGele(Boolean.parseBoolean(parts[parts.length - 1]));
+
+						this.empilerRefaire(() ->
+						{
+							m.setEstGele(geleActuel);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_ABSTRAIT_METH"))
+					{
+						boolean abstraitActuel = m.getEstAbstraite();
+						m.setEstAbstraite(Boolean.parseBoolean(parts[parts.length - 1]));
+
+						this.empilerRefaire(() ->
+						{
+							m.setEstAbstraite(abstraitActuel);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_STATIQUE_METH"))
+					{
+						boolean statiqueActuel = m.getEstStatique();
+						m.setEstStatique(Boolean.parseBoolean(parts[parts.length - 1]));
+
+						this.empilerRefaire(() ->
+						{
+							m.setEstStatique(statiqueActuel);
 							this.empiler(str, c, m);
 						});
 					}
