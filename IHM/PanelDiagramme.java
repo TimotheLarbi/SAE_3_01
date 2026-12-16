@@ -190,6 +190,11 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 			this.departX = this.ctrl.getXClasse(this.indiceDeplace);
 			this.departY = this.ctrl.getYClasse(this.indiceDeplace);
 
+			if (e.getClickCount() == 2)
+			{
+				this.ctrl.setPosition(indiceClasse);
+			}
+
 			if(deplaceGroupe)
 			{
 				for(int cpt = 0; cpt < this.ctrl.getNbClasseSelectionnee(); cpt++)
