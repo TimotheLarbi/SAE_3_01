@@ -6,6 +6,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.Component;
 import java.awt.Image;
 import java.awt.Color;
@@ -44,6 +45,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	);
 	private static final ImageIcon ICONE_REPLIE = creerIconeFleche(true );
 	private static final ImageIcon ICONE_DEPLIE = creerIconeFleche(false);
+
+	private static final int LARGEUR_LIBELLE = 90;
 
 	private static ArrayList<String> repliees       = new ArrayList<String>();
 	private static int               derniereClasse = -1;
@@ -223,7 +226,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 					this.ctrl.estAttributVisible(indiceClasse, cptAttribut),
 					"cet attribut");
 
-				JPanel attribut      = new JPanel(new GridLayout(0, 2, 5, 5));
+				JPanel attribut      = new JPanel(new GridLayout(0, 1, 5, 5));
 				JPanel carteAttribut = this.creerCarte("Attribut " + (cptAttribut + 1), "A" + cptAttribut, attribut, this.btnVisiAttribut[cptAttribut], this.btnSupprimerAttribut[cptAttribut]);
 
 				this.Attributs     [cptAttribut] = new JTextField();
@@ -266,7 +269,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 					this.ctrl.estMethodeVisible(indiceClasse, cptMethode),
 					"cette méthode");
 
-				JPanel methode       = new JPanel(new GridLayout(0, 2, 5, 5));
+				JPanel methode       = new JPanel(new GridLayout(0, 1, 5, 5));
 				JPanel carteMethode  = this.creerCarte("Méthode " + (cptMethode + 1), "M" + cptMethode, methode, this.btnVisiMethode[cptMethode], this.btnSupprimerMethode[cptMethode]);
 
 				this.Methodes       [cptMethode] = new JTextField();
@@ -398,24 +401,36 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JPanel preparerContenu()
 	{
 		JPanel contenu = new JPanel();
-		JPanel haut    = new JPanel(new BorderLayout());
+		JPanel haut    = new JPanel(new BorderLayout())
+		{
+			public Dimension getPreferredSize()
+			{
+				return new Dimension(0, super.getPreferredSize().height);
+			}
+		};
+
+		JScrollPane scroll = new JScrollPane(haut);
 
 		contenu.setLayout(new BoxLayout(contenu, BoxLayout.Y_AXIS));
 		haut.add(contenu, BorderLayout.NORTH);
+
+		scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		scroll.getVerticalScrollBar().setUnitIncrement(20);
+		scroll.getVerticalScrollBar().setBlockIncrement(100);
 
 		this.setLayout(new BorderLayout());
 		this.setPreferredSize(new Dimension(340, 300));
 		this.setMinimumSize(new Dimension(300, 300));
 		this.setMaximumSize(new Dimension(500, Integer.MAX_VALUE));
 		this.setBorder(BorderFactory.createTitledBorder("Modifications"));
-		this.add(new JScrollPane(haut), BorderLayout.CENTER);
+		this.add(scroll, BorderLayout.CENTER);
 
 		return contenu;
 	}
 
 	private JPanel creerSection(String titre)
 	{
-		JPanel section = new JPanel(new GridLayout(0, 2, 5, 5));
+		JPanel section = new JPanel(new GridLayout(0, 1, 5, 5));
 
 		section.setAlignmentX(Component.LEFT_ALIGNMENT);
 		section.setBorder(BorderFactory.createTitledBorder(titre));
@@ -425,8 +440,15 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	private void ajouterChamp(JPanel section, String titre, Component champ)
 	{
-		section.add(new JLabel(titre));
-		section.add(champ);
+		JPanel ligne   = new JPanel(new BorderLayout(5, 0));
+		JLabel libelle = new JLabel(titre);
+
+		libelle.setPreferredSize(new Dimension(LARGEUR_LIBELLE, libelle.getPreferredSize().height));
+
+		ligne.add(libelle, BorderLayout.WEST  );
+		ligne.add(champ  , BorderLayout.CENTER);
+
+		section.add(ligne);
 	}
 
 	private JPanel creerCarte(String titre, String cle, JPanel champs, JButton boutonVisi, JButton boutonSuppr)
@@ -541,6 +563,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		bouton.setToolTipText(info);
 		bouton.setFocusPainted(false);
+		bouton.setMargin(new Insets(2, 4, 2, 4));
 		bouton.addActionListener(this);
 
 		return bouton;
