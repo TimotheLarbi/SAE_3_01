@@ -1,4 +1,3 @@
-
 package IHM;
 
 import java.util.ArrayList;
@@ -7,15 +6,19 @@ import javax.swing.*;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class PanelParametrage extends JPanel implements ActionListener, MouseListener
 {
-    public JLabel txtNomCadre;
-    public JButton btnActualiser;
+    private static final int LARGEUR_FLECHE = 18;
 
-    private Frame  frameMere;
-    private JPanel panelArbre;
+    private Frame             frameMere;
+    private JPanel            panelArbre;
+    private ArrayList<String> repliees = new ArrayList<String>();
+
+    public JLabel  txtNomCadre;
+    public JButton btnActualiser;
 
 
     public PanelParametrage(Frame frameMere)
@@ -82,6 +85,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     public void afficherClasse(int indiceClasse)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
+        int debut = this.panelArbre.getComponentCount();
         boolean selectionnee = ctrl.estClasseSelectionnee(indiceClasse);
         JLabel lblClasse = new JLabel("  └── " + ctrl.getNomClasse(indiceClasse));
         
@@ -95,6 +99,8 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         this.afficherAttribut(indiceClasse);
         this.afficherMethode(indiceClasse);
         this.afficherLien(indiceClasse);
+
+        this.appliquerRepli(indiceClasse, debut);
     }
 
     public void afficherAttribut(int indiceClasse)
@@ -261,6 +267,116 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     }
 
 
+    private boolean estReplie(String cle)
+    {
+        return this.repliees.contains(cle);
+    }
+
+    private void basculerRepli(String cle)
+    {
+        if (this.repliees.contains(cle))
+            this.repliees.remove(cle);
+        else
+            this.repliees.add(cle);
+    }
+
+    private void ajouterFleche(JLabel lbl, boolean replie)
+    {
+        String texte     = lbl.getText();
+        int    nbEspaces = 0;
+
+        while (texte.charAt(nbEspaces) == ' ')
+            nbEspaces++;
+
+        int largeur = nbEspaces * lbl.getFontMetrics(lbl.getFont()).charWidth(' ');
+
+        lbl.setIcon(this.creerIconeFleche(replie, largeur));
+        lbl.setIconTextGap(0);
+        lbl.setText(texte.substring(nbEspaces));
+    }
+
+    private ImageIcon creerIconeFleche(boolean replie, int largeur)
+    {
+        int           largeurIcone = Math.max(largeur, 14);
+        int           x            = largeurIcone - 14;
+        BufferedImage image        = new BufferedImage(largeurIcone, 14, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D    g2           = image.createGraphics();
+        Color         couleur      = UIManager.getColor("Label.foreground");
+
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(couleur != null ? couleur : Color.DARK_GRAY);
+
+        if (replie)
+            g2.fillPolygon(new int[] { x + 3, x + 3, x + 11 }, new int[] { 1, 13, 7 }, 3);
+        else
+            g2.fillPolygon(new int[] { x + 1, x + 13, x + 7 }, new int[] { 3, 3, 11 }, 3);
+
+        g2.dispose();
+
+        return new ImageIcon(image);
+    }
+
+    private void appliquerRepli(int indiceClasse, int debut)
+    {
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        String  nomClasse     = ctrl.getNomClasse(indiceClasse);
+        boolean classeRepliee = this.estReplie(nomClasse + "#C");
+        int     debutAttribut = debut + 1;
+        int     debutMethode  = debutAttribut + 1 + ctrl.getNbAttribut(indiceClasse);
+        int     debutLien     = debutMethode  + 1 + ctrl.getNbMethode (indiceClasse);
+        int     fin           = this.panelArbre.getComponentCount();
+
+        this.ajouterFleche((JLabel) this.panelArbre.getComponent(debut), classeRepliee);
+
+        this.appliquerRepliSection(nomClasse + "#A", debutAttribut, debutMethode, classeRepliee);
+        this.appliquerRepliSection(nomClasse + "#M", debutMethode , debutLien   , classeRepliee);
+        this.appliquerRepliSection(nomClasse + "#L", debutLien    , fin         , classeRepliee);
+    }
+
+    private void appliquerRepliSection(String cle, int debut, int fin, boolean classeRepliee)
+    {
+        boolean replie = this.estReplie(cle);
+
+        if (fin - debut > 1)
+            this.ajouterFleche((JLabel) this.panelArbre.getComponent(debut), replie);
+
+        this.panelArbre.getComponent(debut).setVisible(!classeRepliee);
+
+        for (int cpt = debut + 1; cpt < fin; cpt++)
+            this.panelArbre.getComponent(cpt).setVisible(!classeRepliee && !replie);
+    }
+
+    private boolean basculerSiTitre(int indiceClasse, int decalage, int x, int nbLiens)
+    {
+        Controleur.Controleur ctrl = this.frameMere.getControleur();
+        String nomClasse = ctrl.getNomClasse(indiceClasse);
+        int    nbAttribut = ctrl.getNbAttribut(indiceClasse);
+        int    nbMethode  = ctrl.getNbMethode (indiceClasse);
+
+        if (decalage == 0 && x < LARGEUR_FLECHE)
+        {
+            this.basculerRepli(nomClasse + "#C");
+            return true;
+        }
+        if (decalage == 1 && nbAttribut > 0)
+        {
+            this.basculerRepli(nomClasse + "#A");
+            return true;
+        }
+        if (decalage == 2 + nbAttribut && nbMethode > 0)
+        {
+            this.basculerRepli(nomClasse + "#M");
+            return true;
+        }
+        if (decalage == 3 + nbAttribut + nbMethode && nbLiens > 0)
+        {
+            this.basculerRepli(nomClasse + "#L");
+            return true;
+        }
+
+        return false;
+    }
+
     public void majArbre()
     {
         this.panelArbre.removeAll();
@@ -347,6 +463,12 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
             if (indiceClique >= indiceDebut && indiceClique < indiceFin)
             {
+                if (this.basculerSiTitre(indiceClasse, indiceClique - indiceDebut, e.getX(), nbLiensClasse))
+                {
+                    this.majArbre();
+                    return;
+                }
+
                  if(e.isControlDown())
                 {
                     java.util.List<Integer> indices = new java.util.ArrayList<Integer>();
@@ -364,7 +486,9 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                 else
                 {
                     ctrl.setClasseSelectionnee(indiceClasse);
-                    ctrl.setPosition(indiceClasse);
+                    if(e.getClickCount() == 2)
+                        ctrl.setPosition(indiceClasse);
+                    
                 }
 
                 this.majArbre();

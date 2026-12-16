@@ -67,7 +67,7 @@
       <parametre nom="isbn" type="String" />
     </methode>
   </classe>
-  <classe id="Payable" nom="Payable" x="1080" y="340" afficherAttributs="false" afficherMethodes="true" stereotype="interface">
+  <classe id="Payable" nom="Payable" x="2367" y="810" afficherAttributs="false" afficherMethodes="true" stereotype="interface">
     <methode nom="calculerMontant" portee="instance" affiche="true" visibilite="public" typeRetour="double" proprietes="abstract" />
   </classe>
   <classe id="Amende" nom="Amende" x="1380" y="340" afficherAttributs="true" afficherMethodes="true" stereotype="entity">
