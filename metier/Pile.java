@@ -126,7 +126,7 @@ public class Pile
 		this.pile[this.nbrElementPile] = null;
 
 		String   str   = (String) ensAction[0];
-		String[] parts = str.split(";");
+		String[] parts = str.split(";", -1);
 
 		switch (parts[0])
 		{
@@ -409,7 +409,12 @@ public class Pile
 					{
 						String retourActuel = m.getRetourMethode();
 
-						c.modifierRetourMethode(m, parts[parts.length - 1]) ;
+						String ancienRetour = parts[parts.length - 1];
+
+						if (ancienRetour.isEmpty())
+							ancienRetour = null;
+
+						c.modifierRetourMethode(m, ancienRetour);
 						
 
 						this.empilerRefaire(() ->
@@ -459,6 +464,19 @@ public class Pile
 						this.empilerRefaire(() ->
 						{
 							m.setEstAbstraite(abstraitActuel);
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("MODIF_PARAM_METH"))
+					{
+						int    indiceParam = Integer.parseInt(parts[parts.length - 2]);
+						String paramActuel = m.getStringParametre(indiceParam);
+
+						c.modifierParametreMethode(m, indiceParam, parts[parts.length - 1]);
+
+						this.empilerRefaire(() ->
+						{
+							c.modifierParametreMethode(m, indiceParam, paramActuel);
 							this.empiler(str, c, m);
 						});
 					}
