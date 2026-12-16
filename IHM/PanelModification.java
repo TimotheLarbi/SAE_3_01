@@ -23,6 +23,7 @@ import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
@@ -33,6 +34,7 @@ import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import javax.swing.BoxLayout;
+import javax.swing.plaf.basic.BasicToggleButtonUI;
 
 public class PanelModification extends JPanel  implements ActionListener, MouseListener
 {
@@ -60,17 +62,17 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	private JTextField[] Attributs;
 	private JTextField[] visibiliteAttribut ;
-	private JButton[]    finalAttribut;
-	private JButton[]    statiqueAttribut;
+	private JCheckBox[]  finalAttribut;
+	private JCheckBox[]  statiqueAttribut;
 
 
 	private JTextField[] Methodes;
 
 	private JTextField[] visibiliteMethode;
-	private JButton[]    FeuilleMethode   ;
-	private JButton[]    GeleMethode      ;
-	private JButton[]    AbstraitMethode  ;
-	private JButton[]    statiqueMethode  ;
+	private JCheckBox[]  FeuilleMethode   ;
+	private JCheckBox[]  GeleMethode      ;
+	private JCheckBox[]  AbstraitMethode  ;
+	private JCheckBox[]  statiqueMethode  ;
 
 	private JTextField[] TypesAttributs;
 	private JTextField[] RetoursMethodes;
@@ -173,8 +175,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.Attributs       = new JTextField[nbAttribut];
 			this.TypesAttributs  = new JTextField[nbAttribut];
 			this.visibiliteAttribut = new JTextField[nbAttribut];
-			this.finalAttribut      = new JButton[nbAttribut];
-			this.statiqueAttribut   = new JButton[nbAttribut];
+			this.finalAttribut      = new JCheckBox[nbAttribut];
+			this.statiqueAttribut   = new JCheckBox[nbAttribut];
 
 
 			this.Methodes        = new JTextField[nbMethode];
@@ -182,10 +184,10 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.Parametres      = new JTextField[nbMethode][];
 			this.visibiliteMethode = new JTextField[nbMethode];
 
-			this.FeuilleMethode    = new JButton[nbMethode];
-			this.GeleMethode       = new JButton[nbMethode];
-			this.AbstraitMethode   = new JButton[nbMethode];
-			this.statiqueMethode   = new JButton[nbMethode];
+			this.FeuilleMethode    = new JCheckBox[nbMethode];
+			this.GeleMethode       = new JCheckBox[nbMethode];
+			this.AbstraitMethode   = new JCheckBox[nbMethode];
+			this.statiqueMethode   = new JCheckBox[nbMethode];
 
 			this.btnVisiAttribut      = new JButton[nbAttribut];
 			this.btnVisiMethode       = new JButton[nbMethode ];
@@ -235,8 +237,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.TypesAttributs[cptAttribut] = new JTextField();
 
 				this.visibiliteAttribut[cptAttribut] = new JTextField();
-				this.finalAttribut     [cptAttribut] = new JButton("Non");
-				this.statiqueAttribut  [cptAttribut] = new JButton("Non");
+				this.finalAttribut     [cptAttribut] = new JCheckBox();
+				this.statiqueAttribut  [cptAttribut] = new JCheckBox();
 
 				this.Attributs     [cptAttribut].addActionListener(this);
 				this.TypesAttributs[cptAttribut].addActionListener(this);
@@ -278,10 +280,10 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.RetoursMethodes[cptMethode] = new JTextField();
 
 				this.visibiliteMethode[cptMethode] = new JTextField();
-				this.FeuilleMethode   [cptMethode] = new JButton("teste");
-				this.GeleMethode      [cptMethode] = new JButton("teste");
-				this.AbstraitMethode  [cptMethode] = new JButton("teste");
-				this.statiqueMethode  [cptMethode] = new JButton("teste");
+				this.FeuilleMethode   [cptMethode] = new JCheckBox();
+				this.GeleMethode      [cptMethode] = new JCheckBox();
+				this.AbstraitMethode  [cptMethode] = new JCheckBox();
+				this.statiqueMethode  [cptMethode] = new JCheckBox();
 
 				this.Parametres     [cptMethode] = new JTextField[nbParametre];
 
@@ -355,8 +357,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.Attributs         [cptAttribut].setText(this.ctrl.getNomAttribut(indice, cptAttribut));
 			this.TypesAttributs    [cptAttribut].setText(this.ctrl.getTypeAttribut(indice, cptAttribut));
 			this.visibiliteAttribut[cptAttribut].setText(a.getVisibiliteAttribut());
-			this.finalAttribut     [cptAttribut].setText(a.estFinale()   ? "Oui" : "Non");
-			this.statiqueAttribut  [cptAttribut].setText(a.estStatique() ? "Oui" : "Non");
+			this.finalAttribut     [cptAttribut].setSelected(a.estFinale());
+			this.statiqueAttribut  [cptAttribut].setSelected(a.estStatique());
 			this.actualiserBoutonVisibilite(this.btnVisiAttribut[cptAttribut], this.ctrl.estAttributVisible(indice, cptAttribut), "cet attribut");
 		}
 
@@ -373,7 +375,12 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.Methodes       [cptMethode].setText(this.ctrl.getNomMethode(indice, cptMethode));
 			this.RetoursMethodes[cptMethode].setText(retour);
 			this.actualiserBoutonVisibilite(this.btnVisiMethode[cptMethode], this.ctrl.estMethodeVisible(indice, cptMethode), "cette méthode");
-			this.visibiliteMethode[cptMethode].setText(this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode).getVisibiliteMethode());
+			metier.Methode methode = this.ctrl.getDiagramme().getClasse(indice).getMethode(cptMethode);
+			this.visibiliteMethode[cptMethode].setText(methode.getVisibiliteMethode());
+			this.FeuilleMethode[cptMethode].setSelected(methode.getEstFeuille());
+			this.GeleMethode[cptMethode].setSelected(methode.getEstGele());
+			this.AbstraitMethode[cptMethode].setSelected(methode.getEstAbstraite());
+			this.statiqueMethode[cptMethode].setSelected(methode.getEstStatique());
 			for (int cptParametre = 0 ; cptParametre < this.Parametres[cptMethode].length ; cptParametre++)
 				this.Parametres[cptMethode][cptParametre].setText(this.ctrl.getParametreMethode(indice, cptMethode, cptParametre));
 		}
@@ -384,6 +391,9 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		this.btnTousAttributs .setSelected(this.ctrl.tousAttributsAffiches(this.indiceClasse));
 		this.btnToutesMethodes.setSelected(this.ctrl.tousMethodesAffiches (this.indiceClasse));
 		this.btnTousLiens     .setSelected(this.ctrl.tousLiensAffiches    (this.indiceClasse));
+		this.actualiserStyleBoutonAffichage(this.btnTousAttributs);
+		this.actualiserStyleBoutonAffichage(this.btnToutesMethodes);
+		this.actualiserStyleBoutonAffichage(this.btnTousLiens);
 	}
 
 	private boolean structureModifiee()
@@ -447,8 +457,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		libelle.setPreferredSize(new Dimension(LARGEUR_LIBELLE, libelle.getPreferredSize().height));
 
-		ligne.add(libelle, BorderLayout.WEST  );
-		ligne.add(champ  , BorderLayout.CENTER);
+		ligne.add(libelle, BorderLayout.WEST);
+		ligne.add(champ, champ instanceof JCheckBox ? BorderLayout.EAST : BorderLayout.CENTER);
 
 		section.add(ligne);
 	}
@@ -563,12 +573,20 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	{
 		JToggleButton bouton = new JToggleButton(texte, true);
 
+		bouton.setUI(new BasicToggleButtonUI());
 		bouton.setToolTipText(info);
 		bouton.setFocusPainted(false);
 		bouton.setMargin(new Insets(2, 4, 2, 4));
+		bouton.setOpaque(true);
+		this.actualiserStyleBoutonAffichage(bouton);
 		bouton.addActionListener(this);
 
 		return bouton;
+	}
+
+	private void actualiserStyleBoutonAffichage(JToggleButton bouton)
+	{
+		bouton.setBackground(bouton.isSelected() ? new Color(200, 220, 255) : Color.LIGHT_GRAY);
 	}
 
 	private JPanel creerListeEmpilee()
@@ -895,16 +913,19 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 		if(e.getSource() == this.btnTousAttributs)
 		{
+			this.actualiserStyleBoutonAffichage(this.btnTousAttributs);
 			this.ctrl.appliquerAffichageAttributs(this.indiceClasse, this.btnTousAttributs.isSelected());
 			return;
 		}
 		if(e.getSource() == this.btnToutesMethodes)
 		{
+			this.actualiserStyleBoutonAffichage(this.btnToutesMethodes);
 			this.ctrl.appliquerAffichageMethodes(this.indiceClasse, this.btnToutesMethodes.isSelected());
 			return;
 		}
 		if(e.getSource() == this.btnTousLiens)
 		{
+			this.actualiserStyleBoutonAffichage(this.btnTousLiens);
 			this.ctrl.appliquerAffichageLiens(this.indiceClasse, this.btnTousLiens.isSelected());
 			return;
 		}
@@ -989,16 +1010,16 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			metier.Methode m = this.ctrl.getDiagramme().getClasse(this.indiceClasse).getMethode(cpt);
 
 			if (e.getSource() == this.FeuilleMethode[cpt])
-				m.setEstFeuille(!m.getEstFeuille());
+				m.setEstFeuille(this.FeuilleMethode[cpt].isSelected());
 
 			if (e.getSource() == this.GeleMethode[cpt])
-				m.setEstGele(!m.getEstGele());
+				m.setEstGele(this.GeleMethode[cpt].isSelected());
 
 			if (e.getSource() == this.AbstraitMethode[cpt])
-				m.setEstAbstraite(!m.getEstAbstraite());
+				m.setEstAbstraite(this.AbstraitMethode[cpt].isSelected());
 
 			if (e.getSource() == this.statiqueMethode[cpt])
-				m.setEstStatique(!m.getEstStatique());
+				m.setEstStatique(this.statiqueMethode[cpt].isSelected());
 		}
 
 		String erreur = null;
@@ -1025,10 +1046,10 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				a.setVisibiliteAttribut(this.visibiliteAttribut[cptAttribut].getText());
 
 			if (e.getSource() == this.finalAttribut[cptAttribut])
-				a.setFinale(!a.estFinale());
+				a.setFinale(this.finalAttribut[cptAttribut].isSelected());
 
 			if (e.getSource() == this.statiqueAttribut[cptAttribut])
-				a.setStatique(!a.estStatique());
+				a.setStatique(this.statiqueAttribut[cptAttribut].isSelected());
 			
 		}
 
