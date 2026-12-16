@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme nom="Diagramme de test complet - gestion de bibliothèque">
-  <classe id="Personne" nom="Personne" x="0" y="0" afficherAttributs="true" afficherMethodes="true" proprietes="abstract">
+  <classe id="Personne" nom="Personne" x="-27016" y="-17502" afficherAttributs="true" afficherMethodes="true" proprietes="abstract">
     <attribut nom="id" type="int" portee="instance" affiche="true" visibilite="private" proprietes="gele" />
     <attribut nom="nom" type="String" portee="instance" affiche="true" visibilite="private" />
     <attribut nom="email" type="String" portee="instance" affiche="true" visibilite="protege" />
@@ -54,7 +54,7 @@
     <methode nom="estEnRetard" portee="instance" affiche="true" visibilite="public" typeRetour="boolean" />
     <methode nom="calculerPenalite" portee="instance" affiche="true" visibilite="public" typeRetour="double" />
   </classe>
-  <classe id="Catalogue" nom="Catalogue" x="1080" y="70" afficherAttributs="true" afficherMethodes="true" stereotype="service">
+  <classe id="Catalogue" nom="Catalogue" x="5780" y="-1501" afficherAttributs="true" afficherMethodes="true" stereotype="service">
     <attribut nom="livres" type="List&lt;Livre&gt;" portee="instance" affiche="true" visibilite="private" />
     <attribut nom="VERSION" type="String" portee="classe" affiche="true" visibilite="public" proprietes="gele" />
     <methode nom="rechercherParTitre" portee="instance" affiche="true" visibilite="public" typeRetour="List&lt;Livre&gt;">
