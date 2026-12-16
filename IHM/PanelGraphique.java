@@ -53,6 +53,11 @@ public class PanelGraphique extends JPanel
 		this.fermerModification();
 	}
 
+	public void setPosition(int x, int y)
+	{
+		this.panelDiagramme.setPosition(x, y);
+	}
+
 	public void centrer()
 	{
 		this.panelDiagramme.centrer();

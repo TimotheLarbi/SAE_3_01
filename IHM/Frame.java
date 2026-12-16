@@ -203,6 +203,12 @@ public class Frame extends JFrame
 		}
 	}
 
+
+	public void setPosition(int x, int y)
+	{
+		this.panelGraphique.setPosition(x, y);
+	}
+
 	public void actualiserPanelGraphique()
 	{
 		this.panelGraphique.actualiser();
