@@ -759,7 +759,23 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		}
 		if (e.getSource() == this.propriete)
 		{
-			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(this.propriete.getText());
+			String proprietes = this.propriete.getText().toLowerCase();
+
+			if(!proprietes.trim().isEmpty()
+				&& !proprietes.contains("abstract")
+				&& !proprietes.contains("feuille")
+				&& !proprietes.contains("gele"))
+			{
+				JOptionPane.showMessageDialog(
+					this,
+					"Les propriétés doivent contenir « abstract », « feuille » ou « gele ».",
+					"Propriété invalide",
+					JOptionPane.WARNING_MESSAGE
+				);
+				return;
+			}
+
+			this.ctrl.getDiagramme().getClasse(this.indiceClasse).setPropriete(proprietes);
 		}
 
 		if(e.getSource() == this.btnAjouterAttribut)
