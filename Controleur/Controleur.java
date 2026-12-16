@@ -343,6 +343,8 @@ public class Controleur
 	public void setClasseSelectionnee(int indiceClasse)
 	{
 		this.setClasseSelectionnee(indiceClasse < 0 ? null : this.diagramme.getClasse(indiceClasse));
+		if (indiceClasse >= 0)
+			this.frame.setPosition(this.diagramme.getClasse(indiceClasse).getX(), this.diagramme.getClasse(indiceClasse).getY());
 	}
 
 	public void setClassesSelectionnees(List<Integer> indices)
@@ -896,15 +898,10 @@ public void depiler()
 
 	public boolean deplacerClasse ( int indice , int x , int y )
 	{
-		Classe c       = this.diagramme.getClasse(indice) ;
-		int    ancienX = c.getX();
-		int    ancienY = c.getY();
+		Classe c = this.diagramme.getClasse(indice) ;
 
-		if(!this.diagramme.deplacerClass(c, x, y))
-			return false;
-
-		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + ancienX + ";" + ancienY);
-		return true;
+		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
+		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
 
 	public void deplacerSelection(int dx, int dy)
@@ -1181,6 +1178,10 @@ public void depiler()
 	}
 	public boolean deplacerClasseSansEmpiler (int indice , int x, int y)
 	{
+		Classe c = this.diagramme.getClasse(indice) ;
+		c.setX(x);
+		c.setY(y);
+
 		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
 
