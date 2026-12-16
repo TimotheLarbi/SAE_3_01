@@ -1046,7 +1046,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		{
 			try
 			{
-				this.ctrl.getDiagramme().getClasse(this.indiceClasse).setX(Integer.parseInt(this.Coordonees[0].getText()));
+				this.ctrl.deplacerClasse(this.indiceClasse, Integer.parseInt(this.Coordonees[0].getText()), Integer.parseInt(this.Coordonees[1].getText()));
 			}
 			catch(NumberFormatException exception)
 			{
@@ -1058,7 +1058,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		{
 			try
 			{
-				this.ctrl.getDiagramme().getClasse(this.indiceClasse).setY(Integer.parseInt(this.Coordonees[1].getText()));
+				this.ctrl.deplacerClasse(this.indiceClasse, Integer.parseInt(this.Coordonees[0].getText()), Integer.parseInt(this.Coordonees[1].getText()));
 			}
 			catch(NumberFormatException exception)
 			{

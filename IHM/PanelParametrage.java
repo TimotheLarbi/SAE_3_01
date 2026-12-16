@@ -362,7 +362,10 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                     ctrl.setClassesSelectionnees(indices);
                 }
                 else
+                {
                     ctrl.setClasseSelectionnee(indiceClasse);
+                    ctrl.setPosition(indiceClasse);
+                }
 
                 this.majArbre();
                 return;

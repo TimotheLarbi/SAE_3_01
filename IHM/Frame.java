@@ -70,11 +70,6 @@ public class Frame extends JFrame
 		menuFichier.setMnemonic('F');
 		menuFichier.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-		JMenuItem menuNvFichier = new JMenuItem("Nouveau Fichier");
-		menuNvFichier.setMnemonic('N');
-		menuNvFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, KeyEvent.CTRL_DOWN_MASK));
-		menuFichier.add(menuNvFichier);
-
 		JMenuItem menuOuvrirFichier = new JMenuItem("Ouvrir un fichier...");
 		menuOuvrirFichier.setMnemonic('O');
 		menuOuvrirFichier.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, KeyEvent.CTRL_DOWN_MASK));
