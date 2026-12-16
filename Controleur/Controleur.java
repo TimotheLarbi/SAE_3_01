@@ -300,31 +300,39 @@ public class Controleur
 	public void setDiagramme         (Diagramme diagramme)                    { this.diagramme = diagramme;                                       }
 	public void setVisibiliteAttribut(int indiceClasse, int indiceAttribut, boolean visible)
 	{
+		Classe   c = this.diagramme.getClasse(indiceClasse);
+		Attribut a = c.getAttribut(indiceAttribut);
 		if (visible)
-    		this.diagramme.getClasse(indiceClasse).setAfficherAttributs(true);
-		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
-		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + visible);
+			c.setAfficherAttributs(true);
+		a.setVisible(visible);
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + visible, c, a);
 	}
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
 	{
+		Classe  c = this.diagramme.getClasse(indiceClasse);
+		Methode m = c.getMethode(indiceMethode);
 		if (visible)
-    		this.diagramme.getClasse(indiceClasse).setAfficherMethodes(true);
-		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
-		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + indiceClasse + ";" + indiceMethode + ";" + visible);
+			c.setAfficherMethodes(true);
+		m.setEstVisible(visible);
+		this.pile.empiler("MODIFIER_METHODE;MODIF_VISU_METH;" + visible, c, m);
 	}
 	public void setVisibiliteAttributSansEmpiler(int indiceClasse, int indiceAttribut, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut).setVisible(visible);
 		
 	}
-	public void setVisibiliteAttributSansEmpiler(Classe c, int indiceAttribut, boolean visible)
+	public void setVisibiliteAttributSansEmpiler(Classe c, Attribut a, boolean visible)
 	{
-		c.getAttribut(indiceAttribut).setVisible(visible);
+		a.setVisible(visible);
 		
 	}
 	public void setVisibiliteMethodeSansEmpiler(int indiceClasse, int indiceMethode, boolean visible)
 	{
 		this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode).setEstVisible(visible);
+	}
+	public void setVisibiliteMethodeSansEmpiler(Classe c, Methode m, boolean visible)
+	{
+		m.setEstVisible(visible);
 	}
 	public void setMode              (boolean deplacement, boolean selection, boolean lien)
 	{
@@ -680,7 +688,7 @@ public void depiler()
 		if (cible != null)
 		{
 			cible.ajouterMethode(m);
-			this.pile.empiler("AJOUT_METHODE;" + c.getId(), m);
+			this.pile.empiler("AJOUT_METHODE", c, m);
 			this.frame.getPanelParametrage().majArbre();
 			this.frame.repaint();
 		}
@@ -692,7 +700,7 @@ public void depiler()
 		if (cible != null)
 		{
 			cible.ajouterAttribut(a);
-			this.pile.empiler("AJOUT_ATTRIBUT;" + c.getId(), a);
+			this.pile.empiler("AJOUT_ATTRIBUT", c, a);
 			this.frame.getPanelParametrage().majArbre();
 			this.frame.repaint();
 		}
@@ -841,7 +849,7 @@ public void depiler()
 		if (cible != null)
 		{
 			cible.supprimerMethode(m);
-			this.pile.empiler("SUPPR_METHODE;" + c.getId(), m);
+			this.pile.empiler("SUPPR_METHODE", c, m);
 			this.frame.getPanelParametrage().majArbre();
 			this.frame.repaint();
 		}
@@ -853,7 +861,7 @@ public void depiler()
 		if (cible != null)
 		{
 			cible.supprimerAttribut(a);
-			this.pile.empiler("SUPPR_ATTRIBUT;" + c.getId(), a);
+			this.pile.empiler("SUPPR_ATTRIBUT", c, a);
 			this.frame.getPanelParametrage().majArbre();
 			this.frame.repaint();
 		}
@@ -889,7 +897,7 @@ public void depiler()
 
 	public void deplacerClasse(Classe c, int x, int y)
 	{
-		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
+		this.pile.empiler("DEPLACER_CLASSE;" + c.getX() + ";" + c.getY(), c);
 		c.setX(x);
 		c.setY(y);
 	}
@@ -898,7 +906,7 @@ public void depiler()
 	{
 		Classe c = this.diagramme.getClasse(indice) ;
 
-		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + c.getX() + ";" + c.getY());
+		this.pile.empiler("DEPLACER_CLASSE;" + c.getX() + ";" + c.getY(), c);
 		return this.diagramme.deplacerClass(this.diagramme.getClasse(indice), x, y);
 	}
 
@@ -911,7 +919,7 @@ public void depiler()
 	public void empilerDeplacement(int indice, int ancienX, int ancienY)
 	{
 		Classe c = this.diagramme.getClasse(indice);
-		this.pile.empiler("DEPLACER_CLASSE;" + c.getId() + ";" + ancienX + ";" + ancienY);
+		this.pile.empiler("DEPLACER_CLASSE;" + ancienX + ";" + ancienY, c);
 	}
 
 	public String modifierClasse(int indiceClasse, String texteChange )
@@ -933,7 +941,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
-		this.pile.empiler("MODIFIER_CLASSE;" + indiceClasse + ";" + ancienNom);
+		this.pile.empiler("MODIFIER_CLASSE;" + ancienNom, classe);
 		this.diagramme.renommerClasse(classe, texte);
 
 		return null;
@@ -1074,7 +1082,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
-		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_NOM_ATTRIBUT;" + indiceClasse + ";" + indiceAttribut + ";" + ancienNom);
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_NOM_ATTRIBUT;" + ancienNom, classe, attribut);
 		classe.modifierAttribut(attribut, texte);
 
 		return null;
@@ -1160,7 +1168,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
-		this.pile.empiler("MODIFIER_METHODE;MODIF_NOM_METHODE;" + indiceClasse + ";" + indiceMethode + ";" + ancienNom);
+		this.pile.empiler("MODIFIER_METHODE;MODIF_NOM_METHODE;" + ancienNom, classe, methode);
 		classe.modifierMethode(methode, texte);
 
 		return null;
@@ -1187,19 +1195,27 @@ public void depiler()
 	{
 		this.diagramme.getClasse(indiceClasse).modifierAttribut(this.diagramme.getClasse(indiceClasse).getAttribut(indiceAttribut), texteChange);
 	}
-	public void modifierAttributSansEmpiler(Classe c, int indiceAttribut, String texteChange)
+	public void modifierAttributSansEmpiler(Classe c, Attribut a, String texteChange)
 	{
-		c.modifierAttribut(c.getAttribut(indiceAttribut), texteChange);
+		c.modifierAttribut( a , texteChange);
 	}
 
 	public void modifierMethodeSansEmpiler(int indiceClasse, int indiceMethode, String texteChange)
 	{
 		this.diagramme.getClasse(indiceClasse).modifierMethode(this.diagramme.getClasse(indiceClasse).getMethode(indiceMethode), texteChange);
 	}
+	public void modifierMethodeSansEmpiler(Classe c , Methode m, String texteChange)
+	{
+		c.modifierMethode(m, texteChange);
+	}
 
 	public void modifierClasseSansEmpiler(int indiceClasse, String texteChange)
 	{
 		this.diagramme.renommerClasse(this.diagramme.getClasse(indiceClasse), texteChange);
+	}
+	public void modifierClasseSansEmpiler(Classe c, String texteChange)
+	{
+		this.diagramme.renommerClasse(c, texteChange);
 	}
 	/*------------------*
 	 * String
