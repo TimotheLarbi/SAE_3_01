@@ -9,6 +9,9 @@ import java.awt.GridLayout;
 import java.awt.Component;
 import java.awt.Image;
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 
 import java.awt.event.*;
 
@@ -25,6 +28,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
+import javax.swing.UIManager;
 import javax.swing.BoxLayout;
 
 public class PanelModification extends JPanel  implements ActionListener, MouseListener
@@ -38,6 +42,12 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private static final ImageIcon ICONE_SUPPRIMER = new ImageIcon(
 		new ImageIcon("./images/supprimer.png").getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)
 	);
+	private static final ImageIcon ICONE_REPLIE = creerIconeFleche(true );
+	private static final ImageIcon ICONE_DEPLIE = creerIconeFleche(false);
+
+	private static ArrayList<String> repliees       = new ArrayList<String>();
+	private static int               derniereClasse = -1;
+
 	private Frame frameMere;
 	private JTextField   nomClasse;
 	private JTextField   stereotype;
@@ -88,6 +98,10 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	private ArrayList<Integer> indicesAssociation;
 
+	private ArrayList<JButton> btnTitres          = new ArrayList<JButton>();
+	private ArrayList<JPanel>  contenusRepliables = new ArrayList<JPanel>();
+	private ArrayList<String>  clesRepliables     = new ArrayList<String>();
+
 	public PanelModification(Frame frameMere, int indiceClasse)
 	{
 		this.frameMere    = frameMere;
@@ -98,14 +112,21 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		{
 			this.ctrl = this.frameMere.getControleur();
 
+			if (indiceClasse != derniereClasse)
+			{
+				this.oublierRepliees("A");
+				this.oublierRepliees("M");
+				derniereClasse = indiceClasse;
+			}
+
 			int nbAttribut = this.ctrl.getNbAttribut(indiceClasse);
 			int nbMethode  = this.ctrl.getNbMethode(indiceClasse);
 
 			JPanel contenu            = this.preparerContenu    ();
 			JPanel sectionClasse      = this.creerSection       ("Classe");
 			JPanel sectionCoordonnees = this.creerSection       ("Coordonnees");
-			JPanel sectionAttribut    = this.creerSectionEmpilee("Attributs");
-			JPanel sectionMethode     = this.creerSectionEmpilee("Méthodes");
+			JPanel sectionAttribut    = this.creerListeEmpilee  ();
+			JPanel sectionMethode     = this.creerListeEmpilee  ();
 			JPanel sectionLiens       = this.creerSectionEmpilee("Liens");
 			JPanel sectionAffichage   = this.creerSectionAffichage();
 
@@ -202,7 +223,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 					this.ctrl.estAttributVisible(indiceClasse, cptAttribut),
 					"cet attribut");
 
-				JPanel attribut = this.creerSection("Attribut " + (cptAttribut + 1), this.btnSupprimerAttribut[cptAttribut], this.btnVisiAttribut[cptAttribut]);
+				JPanel attribut      = new JPanel(new GridLayout(0, 2, 5, 5));
+				JPanel carteAttribut = this.creerCarte("Attribut " + (cptAttribut + 1), "A" + cptAttribut, attribut, this.btnVisiAttribut[cptAttribut], this.btnSupprimerAttribut[cptAttribut]);
 
 				this.Attributs     [cptAttribut] = new JTextField();
 				this.TypesAttributs[cptAttribut] = new JTextField();
@@ -225,7 +247,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.ajouterChamp(attribut, "Final"     , this.finalAttribut     [cptAttribut]);
 				this.ajouterChamp(attribut, "statique"  , this.statiqueAttribut  [cptAttribut]);
 
-				sectionAttribut.add(attribut);
+				sectionAttribut.add(carteAttribut);
 			}
 
 			if(nbAttribut > 0)
@@ -244,7 +266,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 					this.ctrl.estMethodeVisible(indiceClasse, cptMethode),
 					"cette méthode");
 
-				JPanel methode     = this.creerSection("Méthode " + (cptMethode + 1), this.btnSupprimerMethode[cptMethode], this.btnVisiMethode[cptMethode]);
+				JPanel methode       = new JPanel(new GridLayout(0, 2, 5, 5));
+				JPanel carteMethode  = this.creerCarte("Méthode " + (cptMethode + 1), "M" + cptMethode, methode, this.btnVisiMethode[cptMethode], this.btnSupprimerMethode[cptMethode]);
 
 				this.Methodes       [cptMethode] = new JTextField();
 				this.RetoursMethodes[cptMethode] = new JTextField();
@@ -283,7 +306,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 					this.ajouterChamp(methode, "Paramètre " + (cptParametre + 1), this.Parametres[cptMethode][cptParametre]);
 				}
 
-				sectionMethode.add(methode);
+				sectionMethode.add(carteMethode);
 			}
 
 			if(nbMethode > 0)
@@ -304,8 +327,8 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			contenu.add(sectionAffichage);
 			contenu.add(sectionClasse);
 			contenu.add(sectionCoordonnees);
-			contenu.add(sectionAttribut);
-			contenu.add(sectionMethode);
+			contenu.add(this.creerRepliable("Attributs (" + nbAttribut + ")", "GA", sectionAttribut, null, 0));
+			contenu.add(this.creerRepliable("Méthodes (" + nbMethode + ")" , "GM", sectionMethode  , null, 0));
 			contenu.add(sectionLiens);
 
 			this.rafraichirClasse();
@@ -406,21 +429,100 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		section.add(champ);
 	}
 
-	private JPanel creerSection(String titre, JButton boutonSuppr, JButton boutonVisi)
+	private JPanel creerCarte(String titre, String cle, JPanel champs, JButton boutonVisi, JButton boutonSuppr)
 	{
-		JPanel section = new JPanel(new GridLayout(0, 2, 5, 5));
 		JPanel boutons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-		JLabel etiquette = new JLabel(titre);
 
-		section.setAlignmentX(Component.LEFT_ALIGNMENT);
-		section.setBorder(BorderFactory.createEtchedBorder());
-		etiquette.setFont(etiquette.getFont().deriveFont(java.awt.Font.BOLD));
 		boutons.add(boutonVisi);
 		boutons.add(boutonSuppr);
-		section.add(etiquette);
-		section.add(boutons);
 
-		return section;
+		return this.creerRepliable(titre, cle, champs, boutons, 20);
+	}
+
+	private JPanel creerRepliable(String titre, String cle, JPanel contenu, JPanel boutons, int retrait)
+	{
+		JButton btnTitre  = new JButton(titre);
+		JPanel  entete    = new JPanel(new BorderLayout());
+		JPanel  repliable = new JPanel(new BorderLayout());
+
+		btnTitre.setHorizontalAlignment(JButton.LEFT);
+		btnTitre.setBorderPainted(false);
+		btnTitre.setBorder(BorderFactory.createEmptyBorder(3, 3 + retrait, 3, 3));
+		btnTitre.setContentAreaFilled(false);
+		btnTitre.setOpaque(false);
+		btnTitre.setFocusPainted(false);
+		btnTitre.setIconTextGap(6);
+
+		entete.add(btnTitre, BorderLayout.CENTER);
+
+		if (boutons != null)
+			entete.add(boutons, BorderLayout.EAST);
+
+		repliable.setAlignmentX(Component.LEFT_ALIGNMENT);
+		repliable.setBorder(BorderFactory.createEtchedBorder());
+		repliable.add(entete  , BorderLayout.NORTH );
+		repliable.add(contenu , BorderLayout.CENTER);
+
+		this.appliquerRepli(btnTitre, contenu, repliees.contains(cle));
+
+		btnTitre.addActionListener(this);
+		this.btnTitres.add(btnTitre);
+		this.contenusRepliables.add(contenu);
+		this.clesRepliables.add(cle);
+
+		return repliable;
+	}
+
+	private void basculerRepli(int indice)
+	{
+		JButton btnTitre = this.btnTitres.get(indice);
+		JPanel  contenu  = this.contenusRepliables.get(indice);
+		String  cle      = this.clesRepliables.get(indice);
+		boolean replier  = contenu.isVisible();
+
+		if (replier)
+			repliees.add(cle);
+		else
+			repliees.remove(cle);
+
+		this.appliquerRepli(btnTitre, contenu, replier);
+		contenu.getParent().revalidate();
+		contenu.getParent().repaint();
+	}
+
+	private void oublierRepliees(String prefixe)
+	{
+		for (int cpt = repliees.size() - 1; cpt >= 0; cpt--)
+		{
+			if (repliees.get(cpt).startsWith(prefixe))
+				repliees.remove(cpt);
+		}
+	}
+
+	private void appliquerRepli(JButton btnTitre, JPanel contenu, boolean replie)
+	{
+		contenu.setVisible(!replie);
+		btnTitre.setIcon(replie ? ICONE_REPLIE : ICONE_DEPLIE);
+		btnTitre.setToolTipText(replie ? "Déplier" : "Replier");
+	}
+
+	private static ImageIcon creerIconeFleche(boolean versDroite)
+	{
+		BufferedImage image   = new BufferedImage(10, 10, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D    g2      = image.createGraphics();
+		Color         couleur = UIManager.getColor("Button.foreground");
+
+		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g2.setColor(couleur != null ? couleur : Color.DARK_GRAY);
+
+		if (versDroite)
+			g2.fillPolygon(new int[] { 2, 2, 8 }, new int[] { 0, 10, 5 }, 3);
+		else
+			g2.fillPolygon(new int[] { 0, 10, 5 }, new int[] { 2, 2, 8 }, 3);
+
+		g2.dispose();
+
+		return new ImageIcon(image);
 	}
 
 	private JPanel creerSectionAffichage()
@@ -442,6 +544,16 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 		bouton.addActionListener(this);
 
 		return bouton;
+	}
+
+	private JPanel creerListeEmpilee()
+	{
+		JPanel liste = new JPanel();
+
+		liste.setLayout(new BoxLayout(liste, BoxLayout.Y_AXIS));
+		liste.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		return liste;
 	}
 
 	private JPanel creerSectionEmpilee(String titre)
@@ -531,12 +643,14 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private void supprimerAttribut(int indiceAttribut)
 	{
 		this.ctrl.supprimerAttribut(this.indiceClasse, indiceAttribut);
+		this.oublierRepliees("A");
 		this.rafraichirPanelClasse();
 	}
 
 	private void supprimerMethode(int indiceMethode)
 	{
 		this.ctrl.supprimerMethode(this.indiceClasse, indiceMethode);
+		this.oublierRepliees("M");
 		this.rafraichirPanelClasse();
 	}
 
@@ -738,6 +852,15 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	public void actionPerformed(ActionEvent e)
 	{
+		for(int cpt = 0; cpt < this.btnTitres.size(); cpt++)
+		{
+			if(e.getSource() == this.btnTitres.get(cpt))
+			{
+				this.basculerRepli(cpt);
+				return;
+			}
+		}
+
 		if(e.getSource() == this.btnTousAttributs)
 		{
 			this.ctrl.appliquerAffichageAttributs(this.indiceClasse, this.btnTousAttributs.isSelected());
