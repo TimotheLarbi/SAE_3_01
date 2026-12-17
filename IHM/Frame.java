@@ -138,6 +138,14 @@ public class Frame extends JFrame
 		menuEditRefaire.addActionListener(e -> this.getControleur().appliquerRefaire());
 		menuEdition.add(menuEditRefaire);
 
+		menuEdition.addSeparator();
+
+		JMenuItem menuReorganiser = new JMenuItem("Réorganiser les classes");
+		menuReorganiser.setMnemonic('O');
+		menuReorganiser.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, KeyEvent.CTRL_DOWN_MASK));
+		menuReorganiser.addActionListener(e -> this.reorganiserClasses());
+		menuEdition.add(menuReorganiser);
+
 		menuBar.add(menuEdition);
 
 		// Menu Affichage
@@ -168,6 +176,22 @@ public class Frame extends JFrame
 
 
 		return menuBar;
+	}
+
+	private void reorganiserClasses()
+	{
+		Cursor curseurPrecedent = this.getCursor();
+
+		this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+
+		try
+		{
+			this.getControleur().appliquerReorganisation();
+		}
+		finally
+		{
+			this.setCursor(curseurPrecedent);
+		}
 	}
 
 	private void ouvrirFichier()

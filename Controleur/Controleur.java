@@ -943,6 +943,42 @@ public void depiler()
 		this.pile.empiler("DEPLACER_CLASSE;" + ancienX + ";" + ancienY, c);
 	}
 
+	public String getPositionsClasses()
+	{
+		String positions = "";
+
+		for(Classe c : this.diagramme.getEnsClasse())
+			positions += ";" + c.getId() + ";" + c.getX() + ";" + c.getY();
+
+		return positions;
+	}
+
+	public void setPositionsClasses(String action)
+	{
+		String[] parts = action.split(";", -1);
+
+		for(int cpt = 1; cpt + 2 < parts.length; cpt += 3)
+		{
+			Classe c = this.diagramme.getClasseParId(parts[cpt]);
+
+			if(c != null)
+				this.deplacerClasseSansEmpiler(c, Integer.parseInt(parts[cpt + 1]), Integer.parseInt(parts[cpt + 2]));
+		}
+	}
+
+	public void appliquerReorganisation()
+	{
+		String anciennes = this.getPositionsClasses();
+
+		this.diagramme.reorganiserClasses();
+
+		if(!anciennes.equals(this.getPositionsClasses()))
+			this.pile.empiler("REORGANISER" + anciennes);
+
+		this.frame.actualiserPanelGraphique();
+		this.rafraichirSelection();
+	}
+
 	public String modifierClasse(int indiceClasse, String texteChange )
 	{
 		Classe classe    = this.diagramme.getClasse(indiceClasse);
