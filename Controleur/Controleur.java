@@ -581,8 +581,12 @@ public void depiler()
 		String nom = this.nomNouvelleClasse();
 
 		this.ajouterClasse(nom, nom, null, "false", 0, 0, true, true);
+		int indiceClasse = this.getNbClasse() - 1;
+		this.setClasseSelectionnee(indiceClasse);
 		this.frame.getPanelParametrage().majArbre();
+		this.frame.validate();
 		this.frame.actualiserPanelGraphique();
+		this.setPosition(indiceClasse);
 	}
 
 	public void ajouterClasseAssociation(int indiceLien)

@@ -2,6 +2,7 @@ package IHM;
 
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Color;
 import java.awt.event.*;
 
 import javax.swing.BorderFactory;
@@ -61,6 +62,14 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 		this.btnAnnuler     = new JButton(new ImageIcon(new ImageIcon("./images/annuler.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 		this.btnRefaire     = new JButton(new ImageIcon(new ImageIcon("./images/refaire.png").getImage().getScaledInstance(16, 16, java.awt.Image.SCALE_SMOOTH)));
 
+		this.btnDeplacement.setToolTipText("Déplacement");
+		this.btnSelecMulti .setToolTipText("Sélection multiple");
+		this.btnRelier     .setToolTipText("Relier");
+		this.btnAjouter    .setToolTipText("Ajouter une classe");
+		this.btnSupprimer  .setToolTipText("Supprimer l'élément");
+		this.btnAnnuler    .setToolTipText("Annuler la dernière action");
+		this.btnRefaire    .setToolTipText("Rétablir");
+
 		this.labelX = new JLabel();
 		this.labelY = new JLabel();
 
@@ -88,6 +97,8 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 			btn.addMouseListener(this);
 			this.add(btn);
 		}
+
+		this.actualiserFondBoutonsMode();
 
 		this.add(this.labelX);
 		this.add(this.labelY);
@@ -137,6 +148,20 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 		this.btnDeplacement.setIcon(this.modeActif == this.btnDeplacement ? this.iconeDeplacementSelectionne : this.iconeDeplacement);
 		this.btnSelecMulti.setIcon(this.modeActif == this.btnSelecMulti ? this.iconeSelectionMultipleSelectionnee : this.iconeSelectionMultiple);
 		this.btnRelier.setIcon(this.modeActif == this.btnRelier ? this.iconeRelierSelectionne : this.iconeRelier);
+		this.actualiserFondBoutonsMode();
+	}
+
+	private void actualiserFondBoutonsMode()
+	{
+		JButton[] boutonsMode = {this.btnDeplacement, this.btnSelecMulti, this.btnRelier};
+
+		for(JButton bouton : boutonsMode)
+		{
+			boolean actif = bouton == this.modeActif;
+			bouton.setBackground(new Color(220, 220, 220));
+			bouton.setContentAreaFilled(actif);
+			bouton.setOpaque(actif);
+		}
 	}
 
 	public void coordSouris(int x, int y)
@@ -148,7 +173,7 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 	public void mouseEntered(MouseEvent e)
 	{
 		JButton bouton = (JButton) e.getSource();
-		bouton.setBackground(java.awt.Color.LIGHT_GRAY);
+		bouton.setBackground(new Color(220, 220, 220));
 		bouton.setContentAreaFilled(true);
 		bouton.setOpaque(true);
 	}
@@ -156,8 +181,9 @@ public class PanelOutils extends JPanel implements ActionListener, MouseListener
 	public void mouseExited(MouseEvent e)
 	{
 		JButton bouton = (JButton) e.getSource();
-		bouton.setContentAreaFilled(false);
-		bouton.setOpaque(false);
+		boolean actif = bouton == this.modeActif;
+		bouton.setContentAreaFilled(actif);
+		bouton.setOpaque(actif);
 	}
 
 	public void mouseClicked (MouseEvent e) {}
