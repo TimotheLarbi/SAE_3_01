@@ -1213,6 +1213,7 @@ public void depiler()
 		if(erreur != null)
 			return erreur;
 
+		this.pile.empiler( "MODIFIER_METHODE;MODIF_PARAM_METH;" + indiceParametre + ";" +  parametres[indiceParametre] , classe, methode );
 		classe.modifierParametreMethode(methode, indiceParametre, Verification.normaliserParametre(texte));
 
 		return null;
