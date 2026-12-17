@@ -294,7 +294,7 @@ public class Frame extends JFrame
 		try
 		{
 			this.ctrl.enregistrerDiagramme(fichier);
-			this.setTitle("FrameUML - " + fichier.getName());
+			this.setTitle("XUML - " + fichier.getName());
 		}
 		catch (java.io.IOException e)
 		{
