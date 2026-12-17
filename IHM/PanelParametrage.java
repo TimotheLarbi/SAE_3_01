@@ -38,6 +38,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
         this.txtNomCadre   = new JLabel ("Explorateur du diagramme");
         this.btnActualiser = new JButton(new ImageIcon(new ImageIcon("./images/rafraichir.png").getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH)));
+        this.btnActualiser.setToolTipText("Actualiser");
         this.btnActualiser.setBorderPainted(false);
         this.btnActualiser.setContentAreaFilled(false);
         this.btnActualiser.setOpaque(false);
@@ -380,7 +381,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
     {
         if(e.getSource() == this.btnActualiser)
         {
-            this.btnActualiser.setBackground(Color.LIGHT_GRAY);
+            this.btnActualiser.setBackground(new Color(220, 220, 220));
             this.btnActualiser.setContentAreaFilled(true);
             this.btnActualiser.setOpaque(true);
         }

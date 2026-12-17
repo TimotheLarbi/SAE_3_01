@@ -584,7 +584,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 	private void actualiserStyleBoutonAffichage(JToggleButton bouton)
 	{
-		bouton.setBackground(bouton.isSelected() ? new Color(200, 220, 255) : Color.LIGHT_GRAY);
+		bouton.setBackground(bouton.isSelected() ? new Color(160, 190, 230) : Color.LIGHT_GRAY);
 	}
 
 	private JPanel creerListeEmpilee()
@@ -1125,7 +1125,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	public void mouseEntered(MouseEvent e)
 	{
 		JButton bouton = (JButton) e.getSource();
-		bouton.setBackground(Color.LIGHT_GRAY);
+		bouton.setBackground(new Color(220, 220, 220));
 		bouton.setContentAreaFilled(true);
 		bouton.setOpaque(true);
 	}
