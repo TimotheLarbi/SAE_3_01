@@ -310,6 +310,46 @@ public class Controleur
 		a.setVisible(visible);
 		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + ancienneVisu, c, a);
 	}
+	public void setVisibiliteAttribut( int indiceClasse ,Attribut a, boolean visible)
+	{
+		Classe   c = this.diagramme.getClasse(indiceClasse);
+		Boolean ancienneVisu =  a.estVisible() ;
+		if (visible)
+			c.setAfficherAttributs(true);
+		a.setVisible(visible);
+		this.pile.empiler("MODIFIER_ATTRIBUT;MODIF_VISU_ATTRIBUT;" + ancienneVisu, c, a);
+	}
+	
+	public void setFinalAttribut(int indiceClasse, Attribut a, boolean finale)
+	{
+		Classe c = this.diagramme.getClasse(indiceClasse);
+
+		boolean ancienneValeur = a.estFinale();
+
+		if (ancienneValeur == finale)
+			return;
+
+		this.pile.empiler( "MODIFIER_ATTRIBUT;MODIF_FINAL_ATTRIBUT;" + ancienneValeur, c, a );
+
+		a.setFinale(finale);
+	}
+
+	
+	public void setStatiqueAttribut(int indiceClasse, Attribut a, boolean statique)
+	{
+		Classe c = this.diagramme.getClasse(indiceClasse);
+
+		boolean ancienneValeur = a.estStatique();
+
+		if (ancienneValeur == statique)
+			return;
+
+		this.pile.empiler( "MODIFIER_ATTRIBUT;MODIF_STATIQUE_ATTRIBUT;" + ancienneValeur, c, a );
+
+		a.setStatique(statique);
+	}
+
+
 	public void setVisibiliteMethode(int indiceClasse, int indiceMethode, boolean visible)
 	{
 		Classe  c = this.diagramme.getClasse(indiceClasse);

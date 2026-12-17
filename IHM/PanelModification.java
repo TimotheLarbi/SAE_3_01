@@ -1043,13 +1043,13 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				erreur = this.ctrl.modifierTypeAttribut(this.indiceClasse, cptAttribut, this.TypesAttributs[cptAttribut].getText());
 
 			if (e.getSource() == this.visibiliteAttribut[cptAttribut])
-				a.setVisibiliteAttribut(this.visibiliteAttribut[cptAttribut].getText());
+				 this.ctrl.setVisibiliteAttribut ( this.indiceClasse , a , Boolean.parseBoolean(this.visibiliteAttribut[cptAttribut].getText() ) ) ;
 
 			if (e.getSource() == this.finalAttribut[cptAttribut])
-				a.setFinale(this.finalAttribut[cptAttribut].isSelected());
+				this.ctrl.setFinalAttribut ( this.indiceClasse , a , this.finalAttribut[cptAttribut].isSelected() )  ;
 
 			if (e.getSource() == this.statiqueAttribut[cptAttribut])
-				a.setStatique(this.statiqueAttribut[cptAttribut].isSelected());
+				this.ctrl.setStatiqueAttribut ( this.indiceClasse , a , this.statiqueAttribut[cptAttribut].isSelected() )  ;
 			
 		}
 
