@@ -20,6 +20,7 @@ public class Controleur
 
 	private File    fichierCourant;
 	private Pile    pile ;
+	private ExportPDF exportPDF = new ExportPDF();
 
 	//private Classe  classeSelectionnee;
 	private List<Classe> classesSelectionnees;
@@ -489,9 +490,19 @@ public void depiler()
 		this.fichierCourant = fichier;
 	}
 
-	public void exporterPDF(File fichier, int largeur, int hauteur, byte[] rgb, double largeurPage, double hauteurPage) throws IOException
+	public void debuterExportPDF(int largeur, int hauteur, double largeurPage, double hauteurPage) throws IOException
 	{
-		new ExportPDF().ecrire(fichier, largeur, hauteur, rgb, largeurPage, hauteurPage);
+		this.exportPDF.debuter(largeur, hauteur, largeurPage, hauteurPage);
+	}
+
+	public void ajouterBandeExportPDF(int[] pixels, int nbLignes) throws IOException
+	{
+		this.exportPDF.ajouterBande(pixels, nbLignes);
+	}
+
+	public void terminerExportPDF(File fichier) throws IOException
+	{
+		this.exportPDF.terminer(fichier);
 	}
 
 	public void appliquerAffichageAttributs(int indiceClasse, boolean afficher)
@@ -934,6 +945,42 @@ public void depiler()
 	{
 		Classe c = this.diagramme.getClasse(indice);
 		this.pile.empiler("DEPLACER_CLASSE;" + ancienX + ";" + ancienY, c);
+	}
+
+	public String getPositionsClasses()
+	{
+		String positions = "";
+
+		for(Classe c : this.diagramme.getEnsClasse())
+			positions += ";" + c.getId() + ";" + c.getX() + ";" + c.getY();
+
+		return positions;
+	}
+
+	public void setPositionsClasses(String action)
+	{
+		String[] parts = action.split(";", -1);
+
+		for(int cpt = 1; cpt + 2 < parts.length; cpt += 3)
+		{
+			Classe c = this.diagramme.getClasseParId(parts[cpt]);
+
+			if(c != null)
+				this.deplacerClasseSansEmpiler(c, Integer.parseInt(parts[cpt + 1]), Integer.parseInt(parts[cpt + 2]));
+		}
+	}
+
+	public void appliquerReorganisation()
+	{
+		String anciennes = this.getPositionsClasses();
+
+		this.diagramme.reorganiserClasses();
+
+		if(!anciennes.equals(this.getPositionsClasses()))
+			this.pile.empiler("REORGANISER" + anciennes);
+
+		this.frame.actualiserPanelGraphique();
+		this.rafraichirSelection();
 	}
 
 	public String modifierClasse(int indiceClasse, String texteChange )

@@ -34,8 +34,10 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 	private static final double ANGLE_POINTE = Math.PI / 6;
 	private static final int    MARGE_EXPORT      = 20;
 	private static final double TAILLE_MAX_EXPORT = 14400;
-	private static final double RESOLUTION_EXPORT = 3;
-	private static final double PIXELS_MAX_EXPORT = 5000;
+	private static final double RESOLUTION_EXPORT = 4;
+	private static final double PIXELS_MAX_EXPORT = 200000000;
+	private static final int    HAUTEUR_BANDE     = 512;
+	private static final int    PIXELS_MAX_BANDE  = 8000000;
 	private static final float  EPAISSEUR_SELECTION = 3;
 	private static final int    MARGE_LIEN          = 6;
 	private static final int    ECART_LIEN          = 10;
@@ -1107,18 +1109,34 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		double plusGrand    = Math.max(zone.width, zone.height);
 		double echellePage  = Math.min(1.0, TAILLE_MAX_EXPORT / plusGrand);
-		double echelleImage = Math.min(RESOLUTION_EXPORT, PIXELS_MAX_EXPORT / plusGrand);
+		double echelleImage = Math.min(RESOLUTION_EXPORT, Math.sqrt(PIXELS_MAX_EXPORT / ((double) zone.width * zone.height)));
 		int    largeur      = Math.max(1, (int) Math.round(zone.width  * echelleImage));
 		int    hauteur      = Math.max(1, (int) Math.round(zone.height * echelleImage));
+		int    hauteurBande = Math.max(1, Math.min(HAUTEUR_BANDE, PIXELS_MAX_BANDE / largeur));
 
-		BufferedImage image = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_RGB);
+		this.ctrl.debuterExportPDF(largeur, hauteur, zone.width * echellePage, zone.height * echellePage);
+
+		for(int y = 0; y < hauteur; y += hauteurBande)
+		{
+			int nbLignes = Math.min(hauteurBande, hauteur - y);
+
+			this.ctrl.ajouterBandeExportPDF(this.dessinerBande(zone, echelleImage, largeur, y, nbLignes), nbLignes);
+		}
+
+		this.ctrl.terminerExportPDF(fichier);
+	}
+
+	private int[] dessinerBande(Rectangle zone, double echelle, int largeur, int y, int nbLignes)
+	{
+		BufferedImage image = new BufferedImage(largeur, nbLignes, BufferedImage.TYPE_INT_RGB);
 		Graphics2D    g2    = image.createGraphics();
 
 		g2.setColor(Color.WHITE);
-		g2.fillRect(0, 0, largeur, hauteur);
+		g2.fillRect(0, 0, largeur, nbLignes);
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON     );
 		g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-		g2.scale(echelleImage, echelleImage);
+		g2.translate(0, -y);
+		g2.scale(echelle, echelle);
 		g2.translate(-zone.x, -zone.y);
 		g2.setFont(this.getFont());
 
@@ -1126,21 +1144,6 @@ public class PanelDiagramme extends JPanel implements MouseListener, MouseMotion
 
 		g2.dispose();
 
-		byte[] rgb    = new byte[3 * largeur * hauteur];
-		int    indice = 0;
-
-		for(int y = 0; y < hauteur; y++)
-		{
-			for(int x = 0; x < largeur; x++)
-			{
-				Color couleur = new Color(image.getRGB(x, y));
-
-				rgb[indice++] = (byte) couleur.getRed();
-				rgb[indice++] = (byte) couleur.getGreen();
-				rgb[indice++] = (byte) couleur.getBlue();
-			}
-		}
-
-		this.ctrl.exporterPDF(fichier, largeur, hauteur, rgb, zone.width * echellePage, zone.height * echellePage);
+		return image.getRGB(0, 0, largeur, nbLignes, null, 0, largeur);
 	}
 }

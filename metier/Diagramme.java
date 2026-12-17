@@ -14,6 +14,10 @@ public class Diagramme
     private static final int MARGE_PLACEMENT = 40;
     private static final int ESPACE_GRILLE   = 60;
 
+    private static final int    ECART_REORGANISATION     = 80;
+    private static final int    DUREE_MAX_REORGANISATION = 3000;
+    private static final double DISTANCE_MIN_CLASSE      = 0.3;
+
     private String                nom;
     private List<Classe>          ensClasse;
     private List<Classe>          classesAPlacer;
@@ -182,6 +186,174 @@ public class Diagramme
         return false;
     }
     
+    /*---------------------------*
+	 * Reorganisation des Classe
+	 *---------------------------*/
+
+    public void reorganiserClasses()
+    {
+        int nbClasses = this.ensClasse.size();
+
+        if(nbClasses == 0) return;
+
+        this.classesAPlacer.clear();
+
+        int nbColonnes = (int) Math.ceil(Math.sqrt(nbClasses));
+        int nbLignes   = (nbClasses + nbColonnes - 1) / nbColonnes;
+        int[] place    = new int[nbClasses];
+
+        for(int cpt = 0; cpt < nbClasses; cpt++)
+            place[cpt] = cpt;
+
+        List<int[]> listeLiens = new ArrayList<int[]>();
+
+        for(Lien lien : this.ensLiens)
+        {
+            int source = this.ensClasse.indexOf(lien.source());
+            int cible  = this.ensClasse.indexOf(lien.cible ());
+
+            if(source != -1 && cible != -1)
+                listeLiens.add(new int[] { source, cible });
+        }
+
+        int[][] liens = listeLiens.toArray(new int[0][]);
+
+        long    fin          = System.currentTimeMillis() + DUREE_MAX_REORGANISATION;
+        int     meilleur     = this.compterCroisements(place, nbColonnes, liens, Integer.MAX_VALUE);
+        boolean amelioration = true;
+
+        while(amelioration && meilleur > 0)
+        {
+            amelioration = false;
+
+            for(int a = 0; a < nbClasses; a++)
+            {
+                for(int b = a + 1; b < nbClasses && System.currentTimeMillis() < fin; b++)
+                {
+                    this.echanger(place, a, b);
+
+                    int nb = this.compterCroisements(place, nbColonnes, liens, meilleur);
+
+                    if(nb < meilleur)
+                    {
+                        meilleur     = nb;
+                        amelioration = true;
+                    }
+                    else
+                    {
+                        this.echanger(place, a, b);
+                    }
+                }
+            }
+        }
+
+        int[] largeurColonne = new int[nbColonnes];
+        int[] hauteurLigne   = new int[nbLignes];
+
+        for(int cpt = 0; cpt < nbClasses; cpt++)
+        {
+            Classe classe  = this.ensClasse.get(cpt);
+            int    colonne = place[cpt] % nbColonnes;
+            int    ligne   = place[cpt] / nbColonnes;
+
+            largeurColonne[colonne] = Math.max(largeurColonne[colonne], classe.getLargeur());
+            hauteurLigne  [ligne  ] = Math.max(hauteurLigne  [ligne  ], classe.getHauteur());
+        }
+
+        int[] xColonne = new int[nbColonnes];
+        int[] yLigne   = new int[nbLignes];
+
+        xColonne[0] = MARGE_PLACEMENT;
+        yLigne  [0] = MARGE_PLACEMENT;
+
+        for(int cpt = 1; cpt < nbColonnes; cpt++)
+            xColonne[cpt] = xColonne[cpt - 1] + largeurColonne[cpt - 1] + ECART_REORGANISATION;
+
+        for(int cpt = 1; cpt < nbLignes; cpt++)
+            yLigne[cpt] = yLigne[cpt - 1] + hauteurLigne[cpt - 1] + ECART_REORGANISATION;
+
+        for(int cpt = 0; cpt < nbClasses; cpt++)
+        {
+            this.ensClasse.get(cpt).setX(xColonne[place[cpt] % nbColonnes]);
+            this.ensClasse.get(cpt).setY(yLigne  [place[cpt] / nbColonnes]);
+        }
+    }
+
+    private int compterCroisements(int[] place, int nbColonnes, int[][] liens, int limite)
+    {
+        int nb = 0;
+
+        for(int cpt1 = 0; cpt1 < liens.length && nb < limite; cpt1++)
+        {
+            int a = liens[cpt1][0];
+            int b = liens[cpt1][1];
+
+            for(int k = 0; k < place.length; k++)
+                if(k != a && k != b && a != b && this.passeSur(place[a], place[b], place[k], nbColonnes))
+                    nb++;
+
+            for(int cpt2 = cpt1 + 1; cpt2 < liens.length; cpt2++)
+            {
+                int c = liens[cpt2][0];
+                int d = liens[cpt2][1];
+
+                if(a == c || a == d || b == c || b == d) continue;
+
+                if(this.cote(place[a], place[b], place[c], nbColonnes) * this.cote(place[a], place[b], place[d], nbColonnes) <= 0
+                && this.cote(place[c], place[d], place[a], nbColonnes) * this.cote(place[c], place[d], place[b], nbColonnes) <= 0)
+                    nb++;
+            }
+        }
+
+        return nb;
+    }
+
+    /**
+     * Indique si le lien de la case a à la case b passe à moins de DISTANCE_MIN_CLASSE case de la case p.
+     */
+    private boolean passeSur(int a, int b, int p, int nbColonnes)
+    {
+        int dx = b % nbColonnes - a % nbColonnes;
+        int dy = b / nbColonnes - a / nbColonnes;
+        int px = p % nbColonnes - a % nbColonnes;
+        int py = p / nbColonnes - a / nbColonnes;
+
+        int longueur = dx * dx + dy * dy;
+        int avance   = px * dx + py * dy;
+        int ecart    = px * dy - py * dx;
+
+        return avance > 0 && avance < longueur && ecart * ecart < DISTANCE_MIN_CLASSE * DISTANCE_MIN_CLASSE * longueur;
+    }
+
+    /**
+     * Donne le côté du lien de la case a à la case b où se trouve la case p : -1 ou 1, et 0 si elle est sur le lien.
+     */
+    private int cote(int a, int b, int p, int nbColonnes)
+    {
+        int dx = b % nbColonnes - a % nbColonnes;
+        int dy = b / nbColonnes - a / nbColonnes;
+        int px = p % nbColonnes - a % nbColonnes;
+        int py = p / nbColonnes - a / nbColonnes;
+
+        int ecart = px * dy - py * dx;
+
+        if(ecart != 0) return Integer.signum(ecart);
+
+        int avance = px * dx + py * dy;
+
+        if(avance < 0) return -1;
+
+        return avance > dx * dx + dy * dy ? 1 : 0;
+    }
+
+    private void echanger(int[] tab, int a, int b)
+    {
+        int temp = tab[a];
+
+        tab[a] = tab[b];
+        tab[b] = temp;
+    }
+
     /*----------------------*
 	 * Gestion des Chemin
 	 *----------------------*/

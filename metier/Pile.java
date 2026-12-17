@@ -251,6 +251,18 @@ public class Pile
 					});
 				}
 			}
+			case "REORGANISER" ->
+			{
+				String actuelles = "REORGANISER" + this.ctrl.getPositionsClasses();
+
+				this.ctrl.setPositionsClasses(str);
+
+				this.empilerRefaire(() ->
+				{
+					this.ctrl.setPositionsClasses(actuelles);
+					this.empiler(str);
+				});
+			}
 			case "MODIFIER_CLASSE" ->
 			{
 				Classe c = (Classe) ensAction[1];

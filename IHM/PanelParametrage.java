@@ -487,6 +487,10 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
                 else
                 {
                     ctrl.setClasseSelectionnee(indiceClasse);
+
+                    if(indiceClique == indiceDebut)
+                        this.basculerRepli(ctrl.getNomClasse(indiceClasse) + "#C");
+
                     if(e.getClickCount() == 2)
                         ctrl.setPosition(indiceClasse);
                     
