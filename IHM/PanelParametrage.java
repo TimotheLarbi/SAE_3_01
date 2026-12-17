@@ -347,7 +347,17 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             this.panelArbre.getComponent(cpt).setVisible(!classeRepliee && !replie);
     }
 
-    private boolean basculerSiTitre(int indiceClasse, int decalage, int x, int nbLiens)
+    private boolean clicSurFleche(JLabel lbl, int x)
+    {
+        Icon fleche = lbl.getIcon();
+        if (fleche == null)
+            return false;
+
+        int debutFleche = Math.max(fleche.getIconWidth(), 14) - 14;
+        return x >= debutFleche && x < debutFleche + 14;
+    }
+
+    private boolean basculerSiTitre(int indiceClasse, int decalage, JLabel lbl, int x, int nbLiens)
     {
         Controleur.Controleur ctrl = this.frameMere.getControleur();
         String nomClasse = ctrl.getNomClasse(indiceClasse);
@@ -359,17 +369,17 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
             this.basculerRepli(nomClasse + "#C");
             return true;
         }
-        if (decalage == 1 && nbAttribut > 0)
+        if (decalage == 1 && nbAttribut > 0 && this.clicSurFleche(lbl, x))
         {
             this.basculerRepli(nomClasse + "#A");
             return true;
         }
-        if (decalage == 2 + nbAttribut && nbMethode > 0)
+        if (decalage == 2 + nbAttribut && nbMethode > 0 && this.clicSurFleche(lbl, x))
         {
             this.basculerRepli(nomClasse + "#M");
             return true;
         }
-        if (decalage == 3 + nbAttribut + nbMethode && nbLiens > 0)
+        if (decalage == 3 + nbAttribut + nbMethode && nbLiens > 0 && this.clicSurFleche(lbl, x))
         {
             this.basculerRepli(nomClasse + "#L");
             return true;
@@ -439,9 +449,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
         Component compClique = (Component) e.getSource();
 
         if (compClique == this.panelArbre)
-        {
-            compClique = this.panelArbre.getComponentAt(15, e.getY());
-        }
+            return;
 
         int indiceClique = this.panelArbre.getComponentZOrder(compClique);
         if (indiceClique < 1) return;
@@ -464,7 +472,7 @@ public class PanelParametrage extends JPanel implements ActionListener, MouseLis
 
             if (indiceClique >= indiceDebut && indiceClique < indiceFin)
             {
-                if (this.basculerSiTitre(indiceClasse, indiceClique - indiceDebut, e.getX(), nbLiensClasse))
+                if (this.basculerSiTitre(indiceClasse, indiceClique - indiceDebut, (JLabel) compClique, e.getX(), nbLiensClasse))
                 {
                     this.majArbre();
                     return;
