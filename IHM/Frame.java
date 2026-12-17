@@ -28,7 +28,7 @@ public class Frame extends JFrame
 	{
 		this.ctrl = ctrl;
 
-		this.setTitle("FrameUML");
+		this.setTitle("XUML");
 		this.setExtendedState(this.getExtendedState() | JFrame.MAXIMIZED_BOTH);
 		this.setMinimumSize(new Dimension(1100, 700));
 		this.setLocationRelativeTo(null);
@@ -213,7 +213,7 @@ public class Frame extends JFrame
 			{
 				this.ctrl.chargerDiagramme(fichierSelectionne);
 				this.actualiserPanelGraphique();
-				this.setTitle("FrameUML - " + fichierSelectionne.getName());
+				this.setTitle("XUML - " + fichierSelectionne.getName());
 			}
 			catch (java.io.IOException e)
 			{
