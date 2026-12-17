@@ -20,6 +20,7 @@ public class Controleur
 
 	private File    fichierCourant;
 	private Pile    pile ;
+	private ExportPDF exportPDF = new ExportPDF();
 
 	//private Classe  classeSelectionnee;
 	private List<Classe> classesSelectionnees;
@@ -489,9 +490,19 @@ public void depiler()
 		this.fichierCourant = fichier;
 	}
 
-	public void exporterPDF(File fichier, int largeur, int hauteur, byte[] rgb, double largeurPage, double hauteurPage) throws IOException
+	public void debuterExportPDF(int largeur, int hauteur, double largeurPage, double hauteurPage) throws IOException
 	{
-		new ExportPDF().ecrire(fichier, largeur, hauteur, rgb, largeurPage, hauteurPage);
+		this.exportPDF.debuter(largeur, hauteur, largeurPage, hauteurPage);
+	}
+
+	public void ajouterBandeExportPDF(int[] pixels, int nbLignes) throws IOException
+	{
+		this.exportPDF.ajouterBande(pixels, nbLignes);
+	}
+
+	public void terminerExportPDF(File fichier) throws IOException
+	{
+		this.exportPDF.terminer(fichier);
 	}
 
 	public void appliquerAffichageAttributs(int indiceClasse, boolean afficher)

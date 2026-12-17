@@ -10,17 +10,71 @@ import java.util.zip.DeflaterOutputStream;
 
 public class ExportPDF
 {
+	private int                   largeur;
+	private int                   hauteur;
+	private int                   nbLignesEcrites;
+	private double                largeurPage;
+	private double                hauteurPage;
+	private byte[]                ligne;
+	private ByteArrayOutputStream tampon;
+	private DeflaterOutputStream  compression;
+
 	/**
-	 * Méthode qui permet de créer un fichier PDF
+	 * Prépare l'export d'une image en niveaux de gris que l'on donnera ensuite bande par bande
 	 */
-	public void ecrire(File fichier, int largeur, int hauteur, byte[] rgb, double largeurPage, double hauteurPage) throws IOException
+	public void debuter(int largeur, int hauteur, double largeurPage, double hauteurPage) throws IOException
 	{
-		if(largeur <= 0 || hauteur <= 0 || rgb.length != 3 * largeur * hauteur)
+		if(largeur <= 0 || hauteur <= 0)
 			throw new IOException("L'image à exporter est invalide");
 
-		byte[] image   = this.compresser(rgb);
-		String taille  = String.format(Locale.ROOT, "%.2f %.2f", largeurPage, hauteurPage);
-		String dessin  = String.format(Locale.ROOT, "q %.2f 0 0 %.2f 0 0 cm /Im0 Do Q\n", largeurPage, hauteurPage);
+		this.largeur         = largeur;
+		this.hauteur         = hauteur;
+		this.largeurPage     = largeurPage;
+		this.hauteurPage     = hauteurPage;
+		this.nbLignesEcrites = 0;
+		this.ligne           = new byte[largeur];
+		this.tampon          = new ByteArrayOutputStream();
+		this.compression     = new DeflaterOutputStream(this.tampon);
+	}
+
+
+	/**
+	 * Compresse une bande de lignes de l'image (un entier RVB par pixel), sans garder les pixels en mémoire
+	 */
+	public void ajouterBande(int[] pixels, int nbLignes) throws IOException
+	{
+		if(this.compression == null || nbLignes <= 0 || pixels.length != nbLignes * this.largeur || this.nbLignesEcrites + nbLignes > this.hauteur)
+			throw new IOException("La bande de l'image à exporter est invalide");
+
+		for(int cptLigne = 0; cptLigne < nbLignes; cptLigne++)
+		{
+			for(int cptColonne = 0; cptColonne < this.largeur; cptColonne++)
+			{
+				int rvb = pixels[cptLigne * this.largeur + cptColonne];
+
+				this.ligne[cptColonne] = (byte) ((((rvb >> 16) & 255) * 30 + ((rvb >> 8) & 255) * 59 + (rvb & 255) * 11) / 100);
+			}
+
+			this.compression.write(this.ligne);
+		}
+
+		this.nbLignesEcrites += nbLignes;
+	}
+
+
+	/**
+	 * Termine la compression puis écrit le fichier PDF d'une page qui contient l'image
+	 */
+	public void terminer(File fichier) throws IOException
+	{
+		if(this.compression == null || this.nbLignesEcrites != this.hauteur)
+			throw new IOException("L'image à exporter est incomplète");
+
+		this.compression.close();
+
+		byte[] image   = this.tampon.toByteArray();
+		String taille  = String.format(Locale.ROOT, "%.2f %.2f", this.largeurPage, this.hauteurPage);
+		String dessin  = String.format(Locale.ROOT, "q %.2f 0 0 %.2f 0 0 cm /Im0 Do Q\n", this.largeurPage, this.hauteurPage);
 
 		ByteArrayOutputStream pdf    = new ByteArrayOutputStream();
 		int[]                 debuts = new int[6];
@@ -41,8 +95,8 @@ public class ExportPDF
 		this.ajouter(pdf, "4 0 obj\n<< /Length " + dessin.length() + " >>\nstream\n" + dessin + "endstream\nendobj\n");
 
 		debuts[5] = pdf.size();
-		this.ajouter(pdf, "5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + largeur + " /Height " + hauteur
-		                + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length " + image.length + " >>\nstream\n");
+		this.ajouter(pdf, "5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + this.largeur + " /Height " + this.hauteur
+		                + " /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length " + image.length + " >>\nstream\n");
 		pdf.writeBytes(image);
 		this.ajouter(pdf, "\nendstream\nendobj\n");
 
@@ -56,22 +110,8 @@ public class ExportPDF
 		this.ajouter(pdf, "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + debutTable + "\n%%EOF\n");
 
 		Files.write(fichier.toPath(), pdf.toByteArray());
-	}
 
-
-	/**
-	 * Compresse les données brutes de l'image au format DEFLATE.
-	 */
-	private byte[] compresser(byte[] rgb) throws IOException
-	{
-		ByteArrayOutputStream tampon = new ByteArrayOutputStream();
-
-		try(DeflaterOutputStream flux = new DeflaterOutputStream(tampon))
-		{
-			flux.write(rgb);
-		}
-
-		return tampon.toByteArray();
+		this.compression = null;
 	}
 
 
