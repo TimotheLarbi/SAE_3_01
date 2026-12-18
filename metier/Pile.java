@@ -503,6 +503,34 @@ public class Pile
 							this.empiler(str, c, m);
 						});
 					}
+					if (parts[1].equals("AJOUT_PARAM_METH"))
+					{
+						int    indiceParam = Integer.parseInt(parts[2]);
+						String paramAjoute = parts[3];
+
+						m.supprimerParametreMethode(indiceParam);
+
+						this.empilerRefaire(() ->
+						{
+							m.getParametreMethode().add(indiceParam, paramAjoute);
+							m.setNbParametre(m.getParametreMethode().size());
+							this.empiler(str, c, m);
+						});
+					}
+					if (parts[1].equals("SUPPR_PARAM_METH"))
+					{
+						int    indiceParam = Integer.parseInt(parts[2]);
+						String ancienParam = parts[3];
+
+						m.getParametreMethode().add(indiceParam, ancienParam);
+						m.setNbParametre(m.getParametreMethode().size());
+
+						this.empilerRefaire(() ->
+						{
+							m.supprimerParametreMethode(indiceParam);
+							this.empiler(str, c, m);
+						});
+					}
 				}
 			}
 			case "VISU_TOUS_ATTRIBUTS" ->
