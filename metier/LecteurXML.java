@@ -309,7 +309,7 @@ public class LecteurXML
 
 		ecrireProprietes(element, methode.getEstAbstraite(), methode.getEstGele(), methode.getEstFeuille());
 
-		String[] parametres = methode.getParametreMethode();
+		ArrayList<String> parametres = methode.getParametreMethode();
 		if (parametres == null)
 			return element;
 

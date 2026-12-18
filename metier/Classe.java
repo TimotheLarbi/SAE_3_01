@@ -66,6 +66,18 @@ public class Classe
 	public int                 getNbMethode   ()           { return this.methode .size()     ; }
 	public int                 getNbAttribut  ()           { return this.attribut.size()     ; }
 
+	public int                 getIndiceMethode ( Methode m ) 
+	{
+		int indice = 0 ;
+		for ( Methode methode : this.methode )
+		{
+			if ( methode.equals(m) ) return indice ;
+			indice ++ ;
+		}
+
+		return -1 ;
+	}
+
 	/*------------------*
 	 * Setters
 	 *-----------------*/
@@ -100,7 +112,7 @@ public class Classe
 	}
 	public void    modifierParametreMethode(Methode methode, int indiceParametre, String texteChange)
 	{
-		methode.getParametreMethode()[indiceParametre] = texteChange;
+		methode.getParametreMethode().set(indiceParametre , texteChange );
 	}
 	public void    modifierRetourMethode   (Methode methode, String texteChange)
 	{

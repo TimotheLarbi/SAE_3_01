@@ -130,16 +130,16 @@ public class Diagramme
 
             for(Methode methode : c.getEnsMethode())
             {
-                String[] parametres = methode.getParametreMethode();
+                ArrayList<String> parametres = methode.getParametreMethode();
 
                 methode.setRetourMethode(this.remplacerNomType(methode.getRetourMethode(), ancienNom, nouveauNom));
 
-                for(int cpt = 0; parametres != null && cpt < parametres.length; cpt++)
+                for(int cpt = 0; parametres != null && cpt < parametres.size() ; cpt++)
                 {
-                    int separateur = parametres[cpt].indexOf(" : ");
+                    int separateur = parametres.get(cpt).indexOf(" : ");
 
                     if(separateur != -1)
-                        parametres[cpt] = parametres[cpt].substring(0, separateur + 3) + this.remplacerNomType(parametres[cpt].substring(separateur + 3), ancienNom, nouveauNom);
+                        parametres.set(cpt ,  parametres.get(cpt).substring(0, separateur + 3) + this.remplacerNomType(parametres.get(cpt).substring(separateur + 3), ancienNom, nouveauNom) );
                 }
             }
         }

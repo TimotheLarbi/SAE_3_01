@@ -147,7 +147,7 @@ public class Controleur
 					if(i > 0)
 						ligne += ", ";
 
-					ligne += methode.getParametreMethode()[i];
+					ligne += methode.getParametreMethode().get(i);
 				}
 
 				ligne += ")";
@@ -733,6 +733,26 @@ public void depiler()
 	 *     Ajouter      *
 	 *------------------*/
 
+	public void ajouterParametreMethode ( Classe c , Methode m , String parametre )
+	{
+		int indiceNouveau = m.getNbParametre();
+    	m.ajoutParametreMethode(parametre);
+    	this.pile.empiler("MODIFIER_METHODE;AJOUT_PARAM_METH;" + indiceNouveau + ";" + parametre, c, m);
+	}
+	public void ajouterParametreMethode(int indiceClasse, int indiceMethode)
+	{
+		Classe  classe  = this.diagramme.getClasse(indiceClasse);
+		Methode methode = classe.getMethode(indiceMethode);
+
+		String nom = "param";
+		int suffixe = 1;
+
+		while (this.contientNomParametre(methode, nom))
+			nom = "param" + suffixe++;
+
+		this.ajouterParametreMethode(classe, methode, nom + " : String");
+	}
+
 	public void ajouterClasse(String id, String nom, String stereotype, String propriete, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
 		Classe c = new Classe(id, nom, stereotype, propriete, x, y, afficherAttributs, afficherMethodes);
@@ -800,6 +820,20 @@ public void depiler()
 		for(Methode methode : classe.getEnsMethode())
 			if(nom.equals(methode.getNomString()))
 				return true;
+
+		return false;
+	}
+
+	private boolean contientNomParametre(Methode methode, String nom)
+	{
+		for (int i = 0; i < methode.getNbParametre(); i++)
+		{
+			String param = methode.getStringParametre(i);
+			String nomExistant = param.contains(":") ? param.split(":")[0].trim() : param.trim();
+
+			if (nom.equals(nomExistant))
+				return true;
+		}
 
 		return false;
 	}
@@ -1236,24 +1270,24 @@ public void depiler()
 	{
 		Classe   classe     = this.diagramme.getClasse(indiceClasse);
 		Methode  methode    = classe.getMethode(indiceMethode);
-		String[] parametres = methode.getParametreMethode();
+		ArrayList<String> parametres = methode.getParametreMethode();
 		String   texte      = TexteChange.trim();
 
-		if(texte.equals(parametres[indiceParametre]))
+		if(texte.equals(parametres.get(indiceParametre)))
 			return null;
 
 		List<String> autresParametres = new ArrayList<String>();
 
-		for(int cpt = 0; cpt < parametres.length; cpt++)
+		for(int cpt = 0; cpt < parametres.size(); cpt++)
 			if(cpt != indiceParametre)
-				autresParametres.add(parametres[cpt]);
+				autresParametres.add(parametres.get(cpt));
 
 		String erreur = Verification.verifierParametre(texte, autresParametres);
 
 		if(erreur != null)
 			return erreur;
 
-		this.pile.empiler( "MODIFIER_METHODE;MODIF_PARAM_METH;" + indiceParametre + ";" +  parametres[indiceParametre] , classe, methode );
+		this.pile.empiler( "MODIFIER_METHODE;MODIF_PARAM_METH;" + indiceParametre + ";" +  parametres.get(indiceParametre) , classe, methode );
 		classe.modifierParametreMethode(methode, indiceParametre, Verification.normaliserParametre(texte));
 
 		return null;

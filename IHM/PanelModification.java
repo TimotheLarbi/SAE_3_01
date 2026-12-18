@@ -93,6 +93,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JTextField         txtRoleCible;
 	private JButton            btnAjouterAttribut;
 	private JButton            btnAjouterMethode;
+	private JButton[]          btnAjouterParametre;
 	private JButton[]          btnVisiAttribut;
 	private JButton[]          btnVisiMethode;
 	private JButton[]          btnSupprimerAttribut;
@@ -193,6 +194,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.btnVisiMethode       = new JButton[nbMethode ];
 			this.btnSupprimerAttribut = new JButton[nbAttribut];
 			this.btnSupprimerMethode  = new JButton[nbMethode ];
+			this.btnAjouterParametre  = new JButton[nbMethode ];
 
 			this.nomClasse = new JTextField();
 			this.nomClasse.addActionListener(this);
@@ -312,6 +314,17 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 					this.ajouterChamp(methode, "Paramètre " + (cptParametre + 1), this.Parametres[cptMethode][cptParametre]);
 				}
+				this.btnAjouterParametre[cptMethode] = new JButton("Ajouter un paramètre", iconeAjouter);
+				this.btnAjouterParametre[cptMethode].setBorderPainted(false);
+				this.btnAjouterParametre[cptMethode].setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
+				this.btnAjouterParametre[cptMethode].setContentAreaFilled(false);
+				this.btnAjouterParametre[cptMethode].setOpaque(false);
+				this.btnAjouterParametre[cptMethode].setFocusPainted(false);
+				this.btnAjouterParametre[cptMethode].setHorizontalAlignment(JButton.LEFT);
+				this.btnAjouterParametre[cptMethode].addMouseListener(this);
+				this.btnAjouterParametre[cptMethode].addActionListener(this);
+
+				methode.add(this.btnAjouterParametre[cptMethode]);
 
 				sectionMethode.add(carteMethode);
 			}
@@ -1020,6 +1033,13 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 
 			if (e.getSource() == this.statiqueMethode[cpt])
 				m.setEstStatique(this.statiqueMethode[cpt].isSelected());
+
+			if (e.getSource() == this.btnAjouterParametre[cpt])
+			{
+				this.ctrl.ajouterParametreMethode(this.indiceClasse, cpt);
+				this.rafraichirPanelClasse();
+				return;
+			}
 		}
 
 		String erreur = null;
