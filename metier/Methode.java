@@ -68,4 +68,13 @@ public class Methode
 
     public void ajoutParametreMethode     ( String parametre) { this.parametreMethode.add   (parametre);}
     public void supprimerParametreMethode ( String parametre) { this.parametreMethode.remove(parametre);}
+    public void supprimerParametreMethode (int indice)
+    {
+        if (indice < 0 || indice >= this.parametreMethode.size())
+            return;
+
+        this.parametreMethode.remove(indice);
+        this.nbParametre = this.parametreMethode.size();
+    }
+
 }

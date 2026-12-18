@@ -94,6 +94,7 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 	private JButton            btnAjouterAttribut;
 	private JButton            btnAjouterMethode;
 	private JButton[]          btnAjouterParametre;
+	private JButton[][]        btnSupprimerParametre;
 	private JButton[]          btnVisiAttribut;
 	private JButton[]          btnVisiMethode;
 	private JButton[]          btnSupprimerAttribut;
@@ -190,11 +191,12 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 			this.AbstraitMethode   = new JCheckBox[nbMethode];
 			this.statiqueMethode   = new JCheckBox[nbMethode];
 
-			this.btnVisiAttribut      = new JButton[nbAttribut];
-			this.btnVisiMethode       = new JButton[nbMethode ];
-			this.btnSupprimerAttribut = new JButton[nbAttribut];
-			this.btnSupprimerMethode  = new JButton[nbMethode ];
-			this.btnAjouterParametre  = new JButton[nbMethode ];
+			this.btnVisiAttribut       = new JButton[nbAttribut];
+			this.btnVisiMethode        = new JButton[nbMethode ];
+			this.btnSupprimerAttribut  = new JButton[nbAttribut];
+			this.btnSupprimerMethode   = new JButton[nbMethode ];
+			this.btnAjouterParametre   = new JButton[nbMethode ];
+			this.btnSupprimerParametre = new JButton[nbMethode ][];
 
 			this.nomClasse = new JTextField();
 			this.nomClasse.addActionListener(this);
@@ -306,13 +308,20 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.ajouterChamp(methode, "Abstrait"   , this.AbstraitMethode  [cptMethode] );
 				this.ajouterChamp(methode, "statique"   , this.statiqueMethode  [cptMethode] );
 
-
+				this.btnSupprimerParametre[cptMethode] = new JButton[nbParametre];
 				for (int cptParametre = 0 ; cptParametre < nbParametre ; cptParametre++)
 				{
 					this.Parametres[cptMethode][cptParametre] = new JTextField();
 					this.Parametres[cptMethode][cptParametre].addActionListener(this);
 
-					this.ajouterChamp(methode, "Paramètre " + (cptParametre + 1), this.Parametres[cptMethode][cptParametre]);
+					this.btnSupprimerParametre[cptMethode][cptParametre] = this.creerBoutonSupprimer("ce paramètre");
+
+					JPanel ligneParam = new JPanel(new BorderLayout(5, 0));
+					ligneParam.add(this.Parametres[cptMethode][cptParametre], BorderLayout.CENTER);
+					ligneParam.add(this.btnSupprimerParametre[cptMethode][cptParametre], BorderLayout.EAST);
+
+					this.ajouterChamp(methode, "Paramètre " + (cptParametre + 1), ligneParam);
+
 				}
 				this.btnAjouterParametre[cptMethode] = new JButton("Ajouter un paramètre", iconeAjouter);
 				this.btnAjouterParametre[cptMethode].setBorderPainted(false);
@@ -1039,6 +1048,15 @@ public class PanelModification extends JPanel  implements ActionListener, MouseL
 				this.ctrl.ajouterParametreMethode(this.indiceClasse, cpt);
 				this.rafraichirPanelClasse();
 				return;
+			}
+			for (int cptParam = 0; cptParam < this.btnSupprimerParametre[cpt].length; cptParam++)
+			{
+				if (e.getSource() == this.btnSupprimerParametre[cpt][cptParam])
+				{
+					this.ctrl.supprimerParametreMethode(this.indiceClasse, cpt, cptParam);
+					this.rafraichirPanelClasse();
+					return;
+				}
 			}
 		}
 

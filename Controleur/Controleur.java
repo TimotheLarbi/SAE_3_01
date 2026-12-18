@@ -752,6 +752,21 @@ public void depiler()
 
 		this.ajouterParametreMethode(classe, methode, nom + " : String");
 	}
+	public void supprimerParametreMethode(int indiceClasse, int indiceMethode, int indiceParametre)
+	{
+		Classe  classe  = this.diagramme.getClasse(indiceClasse);
+		Methode methode = classe.getMethode(indiceMethode);
+
+		if (indiceParametre < 0 || indiceParametre >= methode.getNbParametre())
+			return;
+
+		String ancienParametre = methode.getStringParametre(indiceParametre);
+		methode.supprimerParametreMethode(indiceParametre);
+
+		this.pile.empiler("MODIFIER_METHODE;SUPPR_PARAM_METH;" + indiceParametre + ";" + ancienParametre, classe, methode);
+		this.frame.getPanelParametrage().majArbre();
+		this.frame.repaint();
+	}
 
 	public void ajouterClasse(String id, String nom, String stereotype, String propriete, int x, int y, boolean afficherAttributs, boolean afficherMethodes)
 	{
