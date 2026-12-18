@@ -26,6 +26,7 @@ public class Controleur
 	private List<Classe> classesSelectionnees;
 	private int     indiceLienSelectionne = -1;
 	private List<Lien> liensMasques = new ArrayList<Lien>();
+	private int     nbParametresMax = 0;
 
 	public Controleur()
 	{
@@ -99,6 +100,9 @@ public class Controleur
 
 		return stereotype;
 	}
+	public int                getNbParametresMax  ()                    { return this.nbParametresMax;                         }
+	public void               setNbParametresMax  (int nbParametresMax) { this.nbParametresMax = Math.max(0, nbParametresMax); }
+
 	public List<String>       getLignesAttributs  (int indice)
 	{
 		Classe       classe    = this.diagramme.getClasse(indice);
@@ -140,15 +144,22 @@ public class Controleur
 
 			if(classe.estAfficherMethodes() && methode.estVisible())
 			{
-				String ligne = this.symbole(methode.getVisibiliteMethode()) + " " + methode.getNomString() + "(";
+				String ligne     = this.symbole(methode.getVisibiliteMethode()) + " " + methode.getNomString() + "(";
+				int    nbAffiche = methode.getNbParametre();
 
-				for(int i = 0; i < methode.getNbParametre(); i++)
+				if(this.nbParametresMax > 0 && this.nbParametresMax < nbAffiche)
+					nbAffiche = this.nbParametresMax;
+
+				for(int i = 0; i < nbAffiche; i++)
 				{
 					if(i > 0)
 						ligne += ", ";
 
 					ligne += methode.getParametreMethode().get(i);
 				}
+
+				if(nbAffiche < methode.getNbParametre())
+					ligne += ", ...";
 
 				ligne += ")";
 

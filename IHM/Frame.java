@@ -160,6 +160,11 @@ public class Frame extends JFrame
 		menuCentrer.addActionListener(e -> this.panelGraphique.centrer());
 		menuAffichage.add(menuCentrer);
 
+		JMenuItem menuLimiteParametres = new JMenuItem("Limiter les paramètres...");
+		menuLimiteParametres.setMnemonic('L');
+		menuLimiteParametres.addActionListener(e -> this.choisirLimiteParametres());
+		menuAffichage.add(menuLimiteParametres);
+
 		menuBar.add(menuAffichage);
 
 		// Menu Aide
@@ -192,6 +197,33 @@ public class Frame extends JFrame
 		{
 			this.setCursor(curseurPrecedent);
 		}
+	}
+
+	private void choisirLimiteParametres()
+	{
+		Object saisie = JOptionPane.showInputDialog(
+			this,
+			"Nombre maximum de paramètres affichés par méthode (0 = tous) :",
+			"Limiter les paramètres",
+			JOptionPane.QUESTION_MESSAGE,
+			null,
+			null,
+			String.valueOf(this.getControleur().getNbParametresMax())
+		);
+
+		if(saisie == null)
+			return;
+
+		String texte = saisie.toString().trim();
+
+		if(!texte.matches("\\d{1,3}"))
+		{
+			this.afficherErreur("Veuillez saisir un nombre entier entre 0 et 999.", "Valeur invalide");
+			return;
+		}
+
+		this.getControleur().setNbParametresMax(Integer.parseInt(texte));
+		this.actualiserPanelGraphique();
 	}
 
 	private void ouvrirFichier()
